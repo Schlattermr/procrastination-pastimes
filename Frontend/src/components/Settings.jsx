@@ -18,7 +18,7 @@ export const Sounds = () => {
 
   useEffect(() => {
     const wake = () => setAwake(true);
-    const press = (e) => e.target.closest?.('.button, .tile, .card[role="button"], button.slot') && play('press');
+    const press = (e) => e.target.closest?.('.button, .tile, .card[role="button"], button.slot, button.tap') && play('press');
     const look = () => setHidden(document.hidden);
     document.addEventListener('click', press);
     document.addEventListener('visibilitychange', look);

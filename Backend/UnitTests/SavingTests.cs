@@ -46,6 +46,24 @@ public class SavingTests
         Assert.NotEmpty(game.Hands);
     }
 
+    [Fact]
+    public void PuzzlesContinueAfterLoading()
+    {
+        var mines = new MinesweeperGame(MinesweeperLevel.Hard);
+        mines.Open(0);
+        mines = Copy(mines);
+        Assert.True(mines.IsOpen(0));
+        Assert.Equal(MinesweeperLevel.Hard, mines.Level);
+
+        var numbers = new TwentyFortyEightGame();
+        for (var i = 0; !numbers.IsStuck; i++)
+        {
+            numbers.Move((Direction)(i % 4));
+            if (i % 9 == 0) numbers = Copy(numbers);
+        }
+        Assert.True(numbers.Score > 0);
+    }
+
     [Theory]
     [InlineData(2)]
     [InlineData(6)]
@@ -58,6 +76,13 @@ public class SavingTests
         PlayToTheEnd(MemoryGame.Create(players, 0), _ => { });
         PlayToTheEnd(BlackjackTable.Create(players, 0), _ => { });
         PlayToTheEnd(VideoPokerTable.Create(players, 0), _ => { });
+        PlayToTheEnd(MexicanTrainGame.Create(players, 0), game => game.NextRound());
+        PlayToTheEnd(DominoesGame.Create(Math.Min(players, 4), 0), game => game.NextRound());
+        PlayToTheEnd(AllFivesGame.Create(Math.Min(players, 4), 0), game => game.NextRound());
+        PlayToTheEnd(FortyTwoGame.Create(4, 0), game => game.NextHand());
+        PlayToTheEnd(ConnectFourGame.Create(2, 0), _ => { });
+        PlayToTheEnd(CheckersGame.Create(2, 0), _ => { });
+        PlayToTheEnd(BattleshipGame.Create(2, 0), _ => { });
     }
 
     private static void PlayToTheEnd<T>(T game, Action<T> between) where T : class, ITableGame<T>

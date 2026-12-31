@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { play } from '../audio/sound';
-import { useCardFlow } from '../hooks/useCardFlow';
+import { play } from '../../audio/sound';
+import { useCardFlow } from '../../hooks/useCardFlow';
 import Rules from './Rules';
 
 // The machine a game is played on: its name in lights, a screen, and a control panel for the player's moves.

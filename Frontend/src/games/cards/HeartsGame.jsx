@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useReveal } from '../hooks/useRoom';
-import Cabinet from './Cabinet';
+import { useReveal } from '../../hooks/useRoom';
+import Cabinet from '../shared/Cabinet';
 import PlayingCard, { cardName } from './PlayingCard';
-import RoomGame, { outcomeOf, RoomResult } from './RoomGame';
+import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 
 const HeartsTable = ({ room, act, leave, error }) => {
   const { game, players, you, over } = room;

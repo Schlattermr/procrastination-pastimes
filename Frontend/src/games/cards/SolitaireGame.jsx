@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useGame } from '../hooks/useGame';
-import { play } from '../audio/sound';
-import { setDropped } from '../hooks/useCardFlow';
-import Cabinet from './Cabinet';
-import PixelArt from '../components/PixelArt';
+import { useGame } from '../../hooks/useGame';
+import { play } from '../../audio/sound';
+import { setDropped } from '../../hooks/useCardFlow';
+import Cabinet from '../shared/Cabinet';
+import PixelArt from '../../components/PixelArt';
 import PlayingCard, { cardName, SUITS } from './PlayingCard';
-import { DailyScores, Earned } from '../pages/RecordPage';
+import { DailyScores, Earned } from '../../pages/RecordPage';
 
 const SolitaireGame = () => {
   const daily = useSearchParams()[0].has('daily');

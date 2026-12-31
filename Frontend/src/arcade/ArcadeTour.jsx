@@ -1,38 +1,66 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useArcade } from './Arcade';
-import { GAMES } from '../games/catalog';
+import { enterRoom, roomOf, ROOMS } from '../games/catalog';
 import { FlowLink } from '../PageFlow';
 import { isCalm } from '../settings';
 import { play } from '../audio/sound';
 import GameScores from '../components/GameScores';
 import PixelArt from '../components/PixelArt';
 import { Streak } from '../pages/RecordPage';
-import Rules from '../games/Rules';
+import Rules from '../games/shared/Rules';
 
-const STOPS = [{ name: 'The whole arcade', short: 'Arcade', topper: 'arcade' }, ...GAMES];
-const around = (index) => (index + STOPS.length) % STOPS.length; // The arrows go round: before the first stop comes the last
+const START = { name: 'The whole room', short: 'Room', topper: 'arcade' };
 const DRAG = 6; // Pixels the pointer moves before a click becomes a drag
 const FLICK = 0.5; // Pixels per millisecond that count as a quick swipe
 
-// The arcade floor in 3D. It's a row of screen-wide stops that scrolls sideways, and the camera follows the scroll position.
+// The arcade in 3D: a switch for the rooms, and the machines of the current one
 const ArcadeTour = ({ leaders }) => {
+  const { room } = useArcade();
+  const { state } = useLocation();
+  const [index, setIndex] = useState(() => roomOf(state?.from));
+
+  useLayoutEffect(() => { room?.enter(index); }, [room]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goToRoom = (next) => {
+    if (next === index) return;
+    // Through the doorway on the right to the next room, or on the left to the one before it
+    const isNext = next === (index + 1) % ROOMS.length;
+    room?.enter(next, isNext ? 1 : -1);
+    enterRoom(next);
+    setIndex(next);
+  };
+
+  return (
+    <div className="tour">
+      <div className="room-switch" role="group" aria-label="Rooms">
+        {ROOMS.map(({ name }, i) => <button key={name} type="button" className="button quiet" aria-pressed={i === index} onClick={() => goToRoom(i)}>{name}</button>)}
+      </div>
+      <Row key={index} games={ROOMS[index].games} title={ROOMS[index].name} leaders={leaders} goToRoom={goToRoom} />
+    </div>
+  );
+};
+
+// It's a row of screen-wide stops that scrolls sideways, and the camera follows the scroll position.
+const Row = ({ games, title, leaders, goToRoom }) => {
   const { room } = useArcade();
   const navigate = useNavigate();
   const { state, pathname } = useLocation();
+  const stops = [START, ...games];
+  const count = stops.length;
   const trackRef = useRef(null);
   const drag = useRef(null);
   const gliding = useRef(0);
-  const [stop, setStop] = useState(() => GAMES.findIndex(({ path }) => path === state?.from) + 1);
+  const [stop, setStop] = useState(() => games.findIndex(({ path }) => path === state?.from) + 1);
   const firstStop = useRef(stop);
 
+  const around = useCallback((index) => (index + count) % count, [count]); // The arrows go round: before the first stop comes the last
   const goTo = useCallback((index) => {
     const track = trackRef.current;
-    const next = Math.min(Math.max(index, 0), GAMES.length);
+    const next = Math.min(Math.max(index, 0), count - 1);
     const far = Math.abs(next - track.scrollLeft / track.clientWidth) > 1.5;
     if (far) room?.leap(next); // Straight there, instead of past every machine in between
     track.scrollTo({ left: next * track.clientWidth, behavior: far || isCalm() ? 'instant' : 'smooth' });
-  }, [room]);
+  }, [room, count]);
 
   // While a swipe pulls the room along, the browser's own snapping is off: it would pick the next stop too eagerly
   const pull = useCallback((from, distance) => {
@@ -143,7 +171,7 @@ const ArcadeTour = ({ leaders }) => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
-  }, [room, goTo, pull, release]);
+  }, [room, goTo, around, pull, release]);
 
   // A mouse or finger drags the room along
   const onPointerDown = (e) => {
@@ -192,11 +220,15 @@ const ArcadeTour = ({ leaders }) => {
     const path = room?.pick(e.clientX, e.clientY);
     if (!path) return;
     play('press');
+    if (path.startsWith('room:')) {
+      goToRoom(Number(path.slice(5)));
+      return;
+    }
     navigate(path, { state: { from: pathname } });
   };
 
   return (
-    <div className="tour">
+    <>
       <div
         className="track"
         ref={trackRef}
@@ -210,9 +242,10 @@ const ArcadeTour = ({ leaders }) => {
       >
         <section className="stop overview">
           <h1>Procrastination Pastimes</h1>
-          <div className="daily"><Streak /><FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink></div>
+          <h2 className="visually-hidden">{title}</h2>
+          <div className="daily"><Streak />{games.some(({ slug }) => slug === 'solitaire') && <FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink>}</div>
         </section>
-        {GAMES.map((game) => (
+        {games.map((game) => (
           <section className={`stop ${game.slug}`} key={game.slug}>
             <div className="stop-text">
               <h2>{game.name}</h2>
@@ -232,7 +265,7 @@ const ArcadeTour = ({ leaders }) => {
       </div>
       <div className="stops" role="group" aria-label="Walk through the arcade">
         <button className="button quiet step" aria-label="Previous" onClick={() => goTo(around(stop - 1))}><Arrow /></button>
-        {STOPS.map(({ name, short, slug, path, topper }, i) => (
+        {stops.map(({ name, short, slug, path, topper }, i) => (
           <button
             key={name}
             className={`tile ${slug ?? ''}`}
@@ -247,7 +280,7 @@ const ArcadeTour = ({ leaders }) => {
         ))}
         <button className="button quiet step next" aria-label="Next" onClick={() => goTo(around(stop + 1))}><Arrow /></button>
       </div>
-    </div>
+    </>
   );
 };
 

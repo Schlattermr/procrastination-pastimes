@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import Cabinet from './Cabinet';
-import PixelArt from '../components/PixelArt';
+import Cabinet from '../shared/Cabinet';
+import PixelArt from '../../components/PixelArt';
 import PlayingCard, { cardName, SUITS } from './PlayingCard';
-import RoomGame, { outcomeOf, RoomResult } from './RoomGame';
+import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 
 const describe = ({ played, chosen, drew }) => {
   if (!played) return drew ? 'Drew a card' : 'Passed';

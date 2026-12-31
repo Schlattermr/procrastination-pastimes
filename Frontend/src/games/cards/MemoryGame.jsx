@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import Cabinet from './Cabinet';
+import Cabinet from '../shared/Cabinet';
 import PlayingCard from './PlayingCard';
-import RoomGame, { outcomeOf, RoomResult } from './RoomGame';
+import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 
 const FIRST_MS = 650;
 const BOTH_MS = 1150;

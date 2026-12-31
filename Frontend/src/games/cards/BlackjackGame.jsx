@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useGame } from '../hooks/useGame';
-import Cabinet from './Cabinet';
+import { useGame } from '../../hooks/useGame';
+import Cabinet from '../shared/Cabinet';
 import PlayingCard from './PlayingCard';
-import { Earned } from '../pages/RecordPage';
-import RoomGame, { outcomeOf, RoomResult } from './RoomGame';
+import { Earned } from '../../pages/RecordPage';
+import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 
 const BETS = [10, 20, 50, 100];
 const RESULTS = {

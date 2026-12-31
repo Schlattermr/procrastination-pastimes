@@ -28,6 +28,8 @@ GO
 
 -- more games
 INSERT INTO Games (GameName)
-SELECT GameName FROM (VALUES ('Crazy Eights'), ('Memory Match'), ('Hearts'), ('Video Poker')) AS added(GameName)
+SELECT GameName FROM (VALUES ('Crazy Eights'), ('Memory Match'), ('Hearts'), ('Video Poker'),
+    ('Connect Four'), ('Checkers'), ('Battleship'), ('Minesweeper'), ('2048'),
+    ('Dominoes'), ('All Fives'), ('Mexican Train'), ('42')) AS added(GameName)
 WHERE GameName NOT IN (SELECT GameName FROM Games);
 GO

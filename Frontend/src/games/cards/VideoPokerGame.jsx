@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useGame } from '../hooks/useGame';
+import { useGame } from '../../hooks/useGame';
 import { BetPicker, waitingFor } from './BlackjackGame';
-import Cabinet from './Cabinet';
+import Cabinet from '../shared/Cabinet';
 import PlayingCard from './PlayingCard';
-import { Earned } from '../pages/RecordPage';
-import RoomGame, { outcomeOf, RoomResult } from './RoomGame';
+import { Earned } from '../../pages/RecordPage';
+import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 
 const Prizes = ({ prizes, handName }) => (
   <ol className="prizes" aria-label="Prizes, times your bet">

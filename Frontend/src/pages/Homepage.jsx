@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api';
 import { useArcade } from '../arcade/Arcade';
-import { GAMES } from '../games/catalog';
+import { GAMES, ROOMS } from '../games/catalog';
 import { FlowLink } from '../PageFlow';
 import ArcadeTour from '../arcade/ArcadeTour';
 import GameScores from '../components/GameScores';
-import PlayingCard from '../games/PlayingCard';
+import Picture from '../games/shared/Picture';
 import { Streak } from './RecordPage';
 
 let poweredOn = false; // The lights only come on once per visit
@@ -34,22 +34,27 @@ const FlatFloor = ({ leaders }) => {
     <div className={`home ${startUp ? 'power-on' : ''}`}>
       <h1>Procrastination Pastimes</h1>
       <div className="daily"><Streak /><FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink></div>
-      <div className="floor">
-        {GAMES.map(({ name, slug, path, blurb, cards }) => (
-          <section className={`cabinet ${slug} ${state?.from === path ? 'zooms' : ''}`} data-path={path} key={slug}>
-            <div className="marquee"><h2>{name}</h2></div>
-            <div className="bezel">
-              <div className="screen">
-                <div className="fan" aria-hidden="true">
-                  {cards.map((card) => <PlayingCard key={`${card.number}-${card.suit}`} card={card} />)}
+      {ROOMS.map(({ name: room, games }) => (
+        <section key={room} aria-label={room}>
+          <h2 className="room-name">{room}</h2>
+          <div className="floor">
+            {games.map(({ name, slug, path, blurb, cards }) => (
+              <section className={`cabinet ${slug} ${state?.from === path ? 'zooms' : ''}`} data-path={path} key={slug}>
+                <div className="marquee"><h2>{name}</h2></div>
+                <div className="bezel">
+                  <div className="screen">
+                    <div className="fan" aria-hidden="true">
+                      {cards.map((card, i) => <Picture key={i} card={card} />)}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="deck"><FlowLink to={path} className="button">Play {name}</FlowLink></div>
-            <div className="cabinet-body"><p>{blurb}</p></div>
-          </section>
-        ))}
-      </div>
+                <div className="deck"><FlowLink to={path} className="button">Play {name}</FlowLink></div>
+                <div className="cabinet-body"><p>{blurb}</p></div>
+              </section>
+            ))}
+          </div>
+        </section>
+      ))}
       <section className="scores" aria-labelledby="scores-title">
         <h2 id="scores-title">Most wins</h2>
         <div className="score-tables">

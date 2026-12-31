@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
-import { GAMES } from './games/catalog';
+import { GAMES, ROOMS } from './games/catalog';
+import { layOut } from './games/dominoes/layout';
 import { changeSettings, DEFAULTS } from './settings';
 
 const solitaire = {
@@ -43,7 +44,7 @@ const blackjack = {
   canDouble: false, canSplit: false, won: false, lost: false,
 };
 
-const room = { show: vi.fn(), setStop: vi.fn(), leap: vi.fn(), setLeaders: vi.fn(), hover: vi.fn(), rest: vi.fn(), setQuality: vi.fn(), pick: vi.fn(() => '/solitaire'), dispose: vi.fn() };
+const room = { enter: vi.fn(), show: vi.fn(), setStop: vi.fn(), leap: vi.fn(), setLeaders: vi.fn(), hover: vi.fn(), rest: vi.fn(), setQuality: vi.fn(), pick: vi.fn(() => '/solitaire'), dispose: vi.fn() };
 const createRoom = vi.hoisted(() => vi.fn());
 vi.mock('./arcade/room', () => ({ createRoom }));
 
@@ -107,9 +108,12 @@ test('the 3D arcade shows every machine with its best players, and flies to the 
   createRoom.mockResolvedValue(room);
   open('/');
   expect(await screen.findByText('casey')).toBeInTheDocument();
-  for (const { name } of GAMES) {
-    expect(screen.getByRole('link', { name: `Play ${name}` })).toBeInTheDocument();
+  for (const { name, games } of ROOMS) {
+    fireEvent.click(screen.getByRole('button', { name }));
+    for (const game of games) expect(screen.getByRole('link', { name: `Play ${game.name}` })).toBeInTheDocument();
   }
+  expect(room.enter).toHaveBeenLastCalledWith(2, 1);
+  fireEvent.click(screen.getByRole('button', { name: 'Card Room' }));
   await waitFor(() => expect(room.show).toHaveBeenCalledWith({ kind: 'home' }, true));
   room.pick.mockReturnValue('/solitaire');
   fireEvent.click(screen.getByRole('heading', { name: 'Procrastination Pastimes' }));
@@ -133,8 +137,9 @@ test('every game has a rules card, which rests the 3D room while it is open', as
   HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
   open('/');
   await waitFor(() => expect(room.show).toHaveBeenCalled());
-  for (const [i, { name }] of GAMES.entries()) {
-    fireEvent.click(screen.getAllByRole('button', { name: 'Rules' })[i]);
+  for (const { name, slug } of GAMES) {
+    fireEvent.click(screen.getByRole('button', { name: ROOMS.find(({ games }) => games.some((game) => game.slug === slug)).name }));
+    fireEvent.click(within(document.querySelector(`.stop.${slug}`)).getByRole('button', { name: 'Rules' }));
     expect(screen.getByRole('dialog', { name: `${name} rules` })).toHaveTextContent('Goal');
     expect(room.rest).toHaveBeenLastCalledWith(true);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -429,9 +434,9 @@ test('the arrows in the 3D arcade go round at both ends', async () => {
   Object.defineProperty(track, 'clientWidth', { value: 100 });
   track.scrollTo = vi.fn();
   fireEvent.click(previous);
-  expect(track.scrollTo).toHaveBeenLastCalledWith({ left: GAMES.length * 100, behavior: 'instant' });
-  expect(room.leap).toHaveBeenLastCalledWith(GAMES.length);
-  track.scrollLeft = GAMES.length * 100;
+  expect(track.scrollTo).toHaveBeenLastCalledWith({ left: ROOMS[0].games.length * 100, behavior: 'instant' });
+  expect(room.leap).toHaveBeenLastCalledWith(ROOMS[0].games.length);
+  track.scrollLeft = ROOMS[0].games.length * 100;
   fireEvent.scroll(track);
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   expect(track.scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'instant' });
@@ -524,4 +529,96 @@ test('playing again fills the seats of people who left', async () => {
   open('/standoff');
   fireEvent.click(await screen.findByRole('button', { name: 'Play again' }));
   await waitFor(() => expect(bodyOf('/start')).toEqual({ computers: 1 }));
+});
+
+test('the doorway in the 3D arcade leads to the next room, and leaving a game goes back to its own', async () => {
+  allow3D();
+  createRoom.mockResolvedValue(room);
+  open('/homepage');
+  await waitFor(() => expect(room.show).toHaveBeenCalled());
+  room.pick.mockReturnValue('room:1');
+  fireEvent.click(screen.getByRole('heading', { name: 'Procrastination Pastimes' }));
+  expect(room.enter).toHaveBeenLastCalledWith(1, 1);
+  responses['minesweeper/easy'] = [200, minefield];
+  fireEvent.click(await screen.findByRole('link', { name: 'Play Minesweeper' }));
+  expect(await screen.findByText('Mines left: 1')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: 'Arcade' }));
+  expect(await screen.findByRole('button', { name: 'Game Room', pressed: true })).toBeInTheDocument();
+});
+
+const minefield = { id: 'mines-1', level: 'easy', columns: 2, cells: ['closed', 1, 'closed', 'closed'], minesLeft: 1, won: false, lost: false };
+test('minesweeper opens cells, and flags them in flag mode', async () => {
+  responses['minesweeper/easy'] = [200, minefield];
+  responses['minesweeper/mines-1/flag'] = [200, { ...minefield, cells: ['flag', 1, 'closed', 'closed'], minesLeft: 0 }];
+  responses['minesweeper/mines-1/open'] = [200, { ...minefield, cells: ['exploded', 1, 'closed', 'closed'], lost: true }];
+  open('/minesweeper');
+  fireEvent.click(await screen.findByRole('button', { name: 'Flag mode off' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Row 1, column 1: closed' }));
+  expect(await screen.findByText('Mines left: 0')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Flag mode on' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Row 2, column 1: closed' }));
+  expect(await screen.findByRole('heading', { name: 'Boom! That was a mine.' })).toBeInTheDocument();
+  expect(bodyOf('/open')).toEqual({ cell: 2 });
+});
+
+test('2048 slides with the arrow keys and goes on after winning', async () => {
+  const tiles = [{ id: 1, value: 1024, cell: 0 }, { id: 2, value: 1024, cell: 1 }];
+  const start = { id: 'n-1', tiles, joined: [], score: 0, moves: 0, won: false, stuck: false };
+  responses.twentyfortyeight = [200, start];
+  responses['twentyfortyeight/n-1/slide'] = [200, { ...start, tiles: [{ id: 1, value: 2048, cell: 0 }], joined: [{ id: 2, value: 1024, cell: 0 }], score: 2048, won: true }];
+  open('/2048');
+  await screen.findByText('Best tile: 1024');
+  fireEvent.keyDown(window, { key: 'ArrowLeft' });
+  expect(await screen.findByRole('heading', { name: 'You made 2048!' })).toBeInTheDocument();
+  expect(bodyOf('/slide')).toEqual({ direction: 'Left' });
+  fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+  expect(screen.queryByRole('heading', { name: 'You made 2048!' })).not.toBeInTheDocument();
+});
+
+test('a domino that fits on both ends asks where to put it', async () => {
+  const seat = { score: 0, tiles: 2, left: null, last: null };
+  const game = {
+    hand: [{ tile: [6, 4], ends: ['Left', 'Right'] }, { tile: [1, 0], ends: [] }], line: [[6, 5], [5, 4]], up: [], down: [], center: 0,
+    round: 1, goal: 100, boneyard: 3, endTotal: 10, turn: 0, roundOver: false, lastRound: null, seats: [seat, seat],
+  };
+  responses['dominoes/solo'] = [200, { ...standoff, game }];
+  responses['dominoes/ABCD/seat-1/play'] = [200, { ...standoff, game: { ...game, turn: 1 } }];
+  open('/dominoes');
+  fireEvent.click(await screen.findByRole('button', { name: 'Play solo' }));
+  fireEvent.click(await screen.findByRole('button', { name: '6-4' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Play on the left' }));
+  expect(await screen.findByText('Waiting for Computer…')).toBeInTheDocument();
+  expect(bodyOf('/play')).toEqual({ handIndex: 0, end: 'Left' });
+});
+
+test('dominoes never lie on top of each other, however long the line gets', () => {
+  let seed = 7;
+  const random = (most) => { seed = (seed * 16807) % 2147483647; return seed % most; };
+  for (let i = 0; i < 400; i++) {
+    const arm = (length, from) => Array.from({ length }, () => { const tile = [from, random(3) ? (from + 1) % 7 : from]; [, from] = tile; return tile; });
+    const fourWays = i % 2 === 0;
+    const right = arm(random(14), 3);
+    const left = arm(random(14), 3).map(([a, b]) => [b, a]).reverse();
+    const game = { line: [...left, [3, 3], ...right], center: left.length, up: fourWays ? arm(random(8), 3) : [], down: fourWays ? arm(random(8), 3) : [] };
+    const { tiles } = layOut(game, { narrow: i % 3 === 0, fourWays });
+    expect(tiles).toHaveLength(game.line.length + game.up.length + game.down.length);
+    tiles.forEach((a, n) => tiles.slice(n + 1).forEach((b) => {
+      expect(a.x + a.w <= b.x + 0.01 || b.x + b.w <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01, `${i}: ${a.key} and ${b.key}`).toBe(true);
+    }));
+  }
+});
+
+test('partners win 42 together', async () => {
+  sessionStorage.setItem('fortytwo-seat', 'ABCD/seat-1');
+  const play = (seat, tile) => ({ seat, tile });
+  responses['fortytwo/ABCD/seat-1'] = [200, {
+    ...standoff, over: true, winners: [0, 2], players: ['You', 'Computer 1', 'Computer 2', 'Computer 3'].map((name, i) => ({ name, computer: i > 0, away: false })),
+    game: {
+      hand: [], handNumber: 9, dealer: 3, bids: [30, 0, 0, 0], highBid: 30, bidder: 0, bidding: false, mustBid: false, trump: 6, led: null, turn: null, table: [],
+      lastTrick: { number: 40, plays: [play(0, [6, 6]), play(1, [6, 0]), play(2, [6, 1]), play(3, [5, 0])], winner: 0, points: 6 },
+      points: [31, 2], marks: [7, 3], goal: 7, handOver: true, lastHand: { bidder: 0, bid: 30, made: true, team: 0, marks: 1 },
+    },
+  }];
+  open('/fortytwo');
+  expect(await screen.findByRole('heading', { name: 'You and Computer 2 won!' })).toBeInTheDocument();
 });

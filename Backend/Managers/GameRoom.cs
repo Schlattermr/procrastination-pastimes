@@ -83,6 +83,10 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
         {
             seats.Add(new RoomSeat(computers == 1 ? "Computer" : $"Computer {i}", true));
         }
+        if (TGame.HasTeams && people.Count == 2)
+        {
+            (seats[1], seats[2]) = (seats[2], seats[1]); // Two friends play together, not against each other
+        }
 
         Game = TGame.Create(seats.Count, IsSolo ? 0 : Random.Shared.Next(seats.Count));
         Advance();

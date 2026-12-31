@@ -82,7 +82,7 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
         {
             var played = room.Play(seat, action);
             // Nothing can be played after the game ends, so this only happens once per game
-            if (played && room.IsSolo && room.IsFinished) wonSolo = room.Game!.Winners is [var winner] && room.Seats[winner] == seat;
+            if (played && room.IsSolo && room.IsFinished) wonSolo = IsWonBy(room, seat);
             return played;
         }, error);
 
@@ -91,6 +91,13 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
             await results.RecordAsync(User, gameName, won);
         }
         return result;
+    }
+
+    // Several winners are a draw, unless they are a team
+    private static bool IsWonBy(GameRoom<TGame> room, RoomSeat seat)
+    {
+        var winners = room.Game!.Winners;
+        return (winners.Count == 1 || TGame.HasTeams) && winners.Any(winner => room.Seats[winner] == seat);
     }
 
     private IActionResult Update(string code, Guid seatId, Func<GameRoom<TGame>, RoomSeat, bool> action, string error = "")

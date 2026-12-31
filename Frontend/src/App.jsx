@@ -7,19 +7,27 @@ import '@fontsource/barlow-semi-condensed/latin-700.css';
 import { api } from './api';
 import { Arcade } from './arcade/Arcade';
 import AuthPage from './pages/AuthPage';
-import BlackjackGame from './games/BlackjackGame';
-import CrazyEightsGame from './games/CrazyEightsGame';
+import BlackjackGame from './games/cards/BlackjackGame';
+import CrazyEightsGame from './games/cards/CrazyEightsGame';
 import Failure from './components/Failure';
-import HeartsGame from './games/HeartsGame';
+import HeartsGame from './games/cards/HeartsGame';
 import Homepage from './pages/Homepage';
-import MemoryGame from './games/MemoryGame';
-import PokerGame from './games/PokerGame';
+import MemoryGame from './games/cards/MemoryGame';
+import PokerGame from './games/cards/PokerGame';
 import RecordPage from './pages/RecordPage';
 import Settings, { MuteButton, Sounds } from './components/Settings';
-import SolitaireGame from './games/SolitaireGame';
-import StandoffGame from './games/StandoffGame';
-import VideoPokerGame from './games/VideoPokerGame';
-import { GAMES } from './games/catalog';
+import SolitaireGame from './games/cards/SolitaireGame';
+import StandoffGame from './games/cards/StandoffGame';
+import VideoPokerGame from './games/cards/VideoPokerGame';
+import BattleshipGame from './games/boards/BattleshipGame';
+import CheckersGame from './games/boards/CheckersGame';
+import ConnectFourGame from './games/boards/ConnectFourGame';
+import MinesweeperGame from './games/boards/MinesweeperGame';
+import TwentyFortyEightGame from './games/boards/TwentyFortyEightGame';
+import { AllFivesGame, DominoesGame } from './games/dominoes/DominoMatch';
+import FortyTwoGame from './games/dominoes/FortyTwoGame';
+import MexicanTrainGame from './games/dominoes/MexicanTrainGame';
+import { enterRoom, roomOf, ROOMS } from './games/catalog';
 import { FlowLink, PageFlow } from './PageFlow';
 import { UserProvider, useUser } from './UserContext';
 import './app.css';
@@ -27,6 +35,8 @@ import './app.css';
 const NavBar = () => {
   const { username, setUsername } = useUser();
   const { pathname } = useLocation();
+  const roomIndex = roomOf(pathname);
+  useEffect(() => enterRoom(roomIndex), [roomIndex]);
 
   // The games don't all fit on a small screen, so keep the current one in sight
   useEffect(() => {
@@ -49,7 +59,7 @@ const NavBar = () => {
     <nav className="nav">
       <FlowLink to="/homepage" className="nav-title">Arcade</FlowLink>
       <span className="nav-games">
-        {GAMES.map(({ name, slug, path }) => <FlowLink nav key={slug} to={path} className={slug}>{name}</FlowLink>)}
+        {ROOMS[roomIndex].games.map(({ name, slug, path }) => <FlowLink nav key={slug} to={path} className={slug}>{name}</FlowLink>)}
       </span>
       <span className="nav-user">
         <MuteButton />
@@ -84,6 +94,15 @@ const Pages = () => {
         <Route path="/hearts" element={<HeartsGame />} />
         <Route path="/memory" element={<MemoryGame />} />
         <Route path="/videopoker" element={<VideoPokerGame />} />
+        <Route path="/connectfour" element={<ConnectFourGame />} />
+        <Route path="/checkers" element={<CheckersGame />} />
+        <Route path="/battleship" element={<BattleshipGame />} />
+        <Route path="/minesweeper" element={<MinesweeperGame />} />
+        <Route path="/2048" element={<TwentyFortyEightGame />} />
+        <Route path="/dominoes" element={<DominoesGame />} />
+        <Route path="/allfives" element={<AllFivesGame />} />
+        <Route path="/mexicantrain" element={<MexicanTrainGame />} />
+        <Route path="/fortytwo" element={<FortyTwoGame />} />
         <Route path="*" element={<Navigate to="/homepage" replace />} />
       </Routes>
     </Failure>

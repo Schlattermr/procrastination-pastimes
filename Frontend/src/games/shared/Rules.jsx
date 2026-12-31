@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useArcade } from '../arcade/Arcade';
+import { useArcade } from '../../arcade/Arcade';
 
 // Before a game starts neither number is known, so both ways to play are explained
 const ChipGoal = ({ target, rounds }) => (
@@ -159,6 +159,151 @@ const RULES = {
         <li><strong>Pair</strong></li>
         <li><strong>High card</strong></li>
       </ol>
+    </>
+  ),
+  connectfour: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Be the first to get four of your discs in a row: across, up and down, or diagonally.</p>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Choose a column. Your disc falls to the lowest free place.</li>
+        <li>A full column takes no more discs. If the whole board fills up, it&apos;s a draw.</li>
+      </ul>
+    </>
+  ),
+  checkers: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Take all of the other player&apos;s pieces, or leave them without a move.</p>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Pieces move one square forward, diagonally.</li>
+        <li>Jump over a piece next to yours to take it. If you can jump you have to, but you may choose which jump.</li>
+        <li>If the same piece can jump again, it goes on.</li>
+      </ul>
+      <h3>Kings</h3>
+      <p>A piece that reaches the other side becomes a king, which ends your turn. Kings also move and jump backward.</p>
+      <h3>Draws</h3>
+      <p>It&apos;s a draw after 40 turns each in which nobody jumps or moves an ordinary piece.</p>
+    </>
+  ),
+  battleship: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Sink the other fleet before yours is gone.</p>
+      <h3>Hiding your ships</h3>
+      <ul>
+        <li>You have five ships, of 5, 4, 3, 3 and 2 cells. They can touch each other, but not overlap.</li>
+        <li>Tap a ship, then tap where its top or left end should go. You can also turn it, or shuffle the fleet.</li>
+      </ul>
+      <h3>Firing</h3>
+      <ul>
+        <li>Take turns firing one shot. You see right away whether it hit.</li>
+        <li>A ship sinks when all of its cells are hit, and then you see where it was.</li>
+      </ul>
+    </>
+  ),
+  minesweeper: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Open every cell that has no mine. Opening a mine ends the game.</p>
+      <h3>Finding the mines</h3>
+      <ul>
+        <li>A number tells how many of the eight cells around it have a mine.</li>
+        <li>The first cell you open is always safe, and so are the ones around it.</li>
+        <li>Mark mines with a flag: right-click, or turn on flag mode. Cells with a flag can&apos;t be opened by accident.</li>
+        <li>Once a number has as many flags around it, click it to open the rest of its neighbors.</li>
+      </ul>
+      <h3>Levels</h3>
+      <p>Easy has 10 mines, medium 24 and hard 42. All of them count for the leaderboard.</p>
+    </>
+  ),
+  twenty48: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Make a tile of 2048. After that you can go on for a higher score.</p>
+      <h3>Moving</h3>
+      <ul>
+        <li>Swipe, or use the arrow keys. All tiles slide to that side.</li>
+        <li>Two equal tiles that meet become one of twice the value, which is added to your score.</li>
+        <li>After every move a new 2 or, now and then, a 4 appears.</li>
+        <li>The game is over when the board is full and nothing fits together.</li>
+      </ul>
+    </>
+  ),
+  dominoes: ({ goal = 100 }) => (
+    <>
+      <h3>Goal</h3>
+      <p>Be the first to score {goal} points, over as many rounds as it takes.</p>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Everyone starts with seven tiles, or five if there are more than two players.</li>
+        <li>Add a tile to either end of the line. The numbers that touch must be the same.</li>
+        <li>If nothing fits, you draw until something does. If there is nothing left to draw, you pass.</li>
+      </ul>
+      <h3>Scoring</h3>
+      <ul>
+        <li>Whoever plays their last tile wins the round, and scores all the pips the others still hold.</li>
+        <li>If nobody can play, the fewest pips win the round, less the pips of the winner&apos;s own tiles. If that&apos;s a tie, nobody scores.</li>
+        <li>The winner of a round starts the next one.</li>
+      </ul>
+    </>
+  ),
+  allfives: ({ goal = 150 }) => (
+    <>
+      <h3>Goal</h3>
+      <p>Be the first to score {goal} points. Unlike in ordinary dominoes, most of them come during the round.</p>
+      <h3>Scoring as you play</h3>
+      <ul>
+        <li>Add up the open ends after your tile. If that&apos;s a multiple of five, you score it.</li>
+        <li>A double at an end counts both of its halves.</li>
+      </ul>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Everyone starts with seven tiles, or five if there are more than two players. The numbers that touch must be the same.</li>
+        <li>The first double can grow in four directions, once there is a tile on its left and its right.</li>
+        <li>If nothing fits, you draw until something does. If there is nothing left to draw, you pass.</li>
+      </ul>
+      <h3>End of a round</h3>
+      <p>Whoever plays their last tile also scores the pips the others still hold, rounded to a multiple of five. If nobody can play, the fewest pips win.</p>
+    </>
+  ),
+  mexicantrain: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Get rid of your tiles. The pips you are left with count against you, and the lowest total after five rounds wins.</p>
+      <h3>The trains</h3>
+      <ul>
+        <li>Every train starts from the engine, a double in the middle: 9-9 in the first round, then 8-8, down to 5-5.</li>
+        <li>Play one tile a turn on your own train or on the Mexican train, which belongs to everyone.</li>
+        <li>If nothing fits, draw a tile. If that doesn&apos;t fit either, your train opens, and everyone may play on it until you play on it yourself.</li>
+      </ul>
+      <h3>Doubles</h3>
+      <p>A double has to be covered with another tile right away. If you can&apos;t, the next players have to, before they can play anything else. You may also finish the round with a double.</p>
+      <h3>End of a round</h3>
+      <p>The round ends when someone runs out of tiles, or when nobody can play or draw.</p>
+    </>
+  ),
+  fortytwo: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Play with the partner across from you. The first team with seven marks wins.</p>
+      <h3>Points</h3>
+      <p>A hand is worth 42 points: one for each of the seven tricks, ten each for 5-5 and 6-4, and five each for 5-0, 4-1 and 3-2.</p>
+      <h3>Bidding</h3>
+      <ul>
+        <li>Everyone gets one chance to bid how many points their team will take, from 30 to 42. If all pass, the dealer has to bid 30 or more.</li>
+        <li>84 also means all 42 points, but for two marks.</li>
+        <li>The highest bidder chooses the trumps: a number, all doubles, or none.</li>
+        <li>If their team makes the bid it gets the mark, otherwise the other team does.</li>
+      </ul>
+      <h3>Tricks</h3>
+      <ul>
+        <li>The higher number of the first tile is the suit that everyone must follow if they can. Tiles with the trump number are always trumps.</li>
+        <li>The highest trump wins, or else the highest tile of the suit. The double is the highest of its suit.</li>
+        <li>Whoever takes the trick leads the next one. The hand ends as soon as the bid is made or lost.</li>
+      </ul>
     </>
   ),
 };

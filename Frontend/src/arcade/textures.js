@@ -47,6 +47,41 @@ const drawCard = (g, { number, suit }, width) => {
   drawSprite(g, FACES[number] ?? SUITS[suit], width * 0.42 - art, height * (number === 14 ? 0.3 : 0.43) - art, art, color);
 };
 
+const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8], [0, 2, 3, 4, 5, 6, 8], [0, 1, 2, 3, 5, 6, 7, 8], [0, 1, 2, 3, 4, 5, 6, 7, 8]];
+const drawDomino = (g, tile, height) => {
+  const width = height / 2;
+  g.fillStyle = '#fffaf0';
+  g.beginPath();
+  g.roundRect(-width / 2, -height / 2, width, height, width * 0.12);
+  g.fill();
+  g.shadowColor = 'transparent';
+  g.fillStyle = '#171225';
+  g.fillRect(-width * 0.38, -1.5, width * 0.76, 3);
+  tile.forEach((number, half) => PIPS[number].forEach((pip) => {
+    g.beginPath();
+    g.arc(((pip % 3) - 1) * width * 0.27, (half - 0.5) * width + (Math.floor(pip / 3) - 1) * width * 0.27, width * 0.1, 0, Math.PI * 2);
+    g.fill();
+  }));
+};
+
+// A tile with pixel art or text
+const drawPicture = (g, { sprite, text, color }, width) => {
+  g.fillStyle = '#fffaf0';
+  g.beginPath();
+  g.roundRect(-width / 2, -width * 0.7, width, width * 1.4, width * 0.07);
+  g.fill();
+  g.shadowColor = 'transparent';
+  if (sprite) {
+    drawSprite(g, sprite, -width * 0.36, -width * 0.36, width * 0.72, color);
+    return;
+  }
+  g.fillStyle = color;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `${width * 0.6}px Bungee, sans-serif`;
+  g.fillText(text, 0, 0);
+};
+
 export const marqueeTexture = (name, { paint, onPaint }) => {
   const [canvas, g] = canvasOf(1024, 320);
   g.fillStyle = paint;
@@ -144,7 +179,6 @@ export const glowTexture = () => {
   return textureOf(canvas);
 };
 
-// What a machine shows while nobody plays it: its cards being dealt, fanned out and gathered up again
 // The parts of a machine's screen, which screen.js puts together
 export const SCREEN = { width: 512, height: 384 };
 
@@ -173,7 +207,26 @@ export const cardTexture = (card) => {
   g.shadowColor = 'rgb(0 0 0 / 55%)';
   g.shadowBlur = 14;
   g.shadowOffsetY = 8;
-  drawCard(g, card, 128);
+  if (card.domino) drawDomino(g, card.domino, 178);
+  else if (card.number) drawCard(g, card, 128);
+  else drawPicture(g, card, 128);
+  return textureOf(canvas);
+};
+
+// The lit sign over a doorway
+export const doorTexture = (name) => {
+  const [canvas, g] = canvasOf(512, 128);
+  g.fillStyle = '#14161d';
+  g.fillRect(0, 0, 512, 128);
+  g.strokeStyle = '#ffe08a';
+  g.lineWidth = 6;
+  g.strokeRect(8, 8, 496, 112);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#ffb92e';
+  let size = 64;
+  do g.font = `${size -= 2}px Bungee, sans-serif`; while (g.measureText(name).width > 460);
+  g.fillText(name, 256, 68);
   return textureOf(canvas);
 };
 

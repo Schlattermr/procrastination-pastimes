@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import Cabinet from './Cabinet';
+import Cabinet from '../shared/Cabinet';
 import PlayingCard from './PlayingCard';
-import RoomGame, { RoomResult } from './RoomGame';
+import RoomGame, { RoomResult } from '../shared/RoomGame';
 
 const PokerGame = () => <RoomGame name="poker" title="Poker" Table={PokerTable} />;
 

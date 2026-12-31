@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useReveal } from '../hooks/useRoom';
-import Cabinet from './Cabinet';
+import { useReveal } from '../../hooks/useRoom';
+import Cabinet from '../shared/Cabinet';
 import PlayingCard from './PlayingCard';
-import RoomGame, { outcomeOf, RoomResult } from './RoomGame';
+import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 
 // Stays with the card when others are played, so only the new card is dealt in. The number tells two jokers apart.
 const keyOf = (hand, i) => {

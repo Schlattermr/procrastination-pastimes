@@ -1,10 +1,12 @@
 # Procrastination Pastimes
 
-A 3D arcade in the browser. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
+A 3D arcade in the browser, with 17 games in three rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
 
 ![The arcade: a row of glowing machines under a neon sign](docs/screenshots/arcade.jpg)
 
 ## The games
+
+### Card Room
 
 | Game | Players | Goal |
 |---|---|---|
@@ -17,12 +19,33 @@ A 3D arcade in the browser. Walk along the machines, pick one, and play alone, a
 | **Poker** | 1–6 | Texas Hold'em until one player has all the chips |
 | **Video Poker** | 1–6 | Jacks or better, with the same goals as Blackjack |
 
+### Game Room
+
+| Game | Players | Goal |
+|---|---|---|
+| **Connect Four** | 1–2 | Get four discs in a row |
+| **Checkers** | 1–2 | Take every piece, or leave the other player without a move |
+| **Battleship** | 1–2 | Find and sink the other fleet first |
+| **Minesweeper** | 1 | Open every cell without a mine, on three levels |
+| **2048** | 1 | Slide and join tiles until you make 2048 |
+
+### Domino Room
+
+| Game | Players | Goal |
+|---|---|---|
+| **Dominoes** | 1–4 | Match the ends and get rid of your tiles; first to 100 |
+| **All Fives** | 1–4 | Score whenever the ends add up to a multiple of five; first to 150 |
+| **Mexican Train** | 1–6 | Build your train, and have the fewest points after five rounds |
+| **42** | 1–4 | The Texas game of bids, trumps and tricks, in two teams; first to 7 marks |
+
 The computer fills empty seats, and every machine has a rules card.
 
 | | |
 |---|---|
 | ![A Blackjack machine up close](docs/screenshots/machine.jpg) | ![A hand of Hearts](docs/screenshots/hearts.jpg) |
 | ![A poker table with four computer players](docs/screenshots/poker.jpg) | ![A game of Solitaire](docs/screenshots/solitaire.jpg) |
+| ![The Domino Room, with a doorway to the next room](docs/screenshots/domino-room.jpg) | ![A game of Mexican Train](docs/screenshots/mexican-train.jpg) |
+| ![A game of Checkers](docs/screenshots/checkers.jpg) | ![A game of All Fives](docs/screenshots/all-fives.jpg) |
 
 ## What else it does
 

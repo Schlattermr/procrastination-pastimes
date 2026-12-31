@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { GAMES } from '../games/catalog';
+import { GAMES, ROOMS } from '../games/catalog';
 import { useSettings } from '../settings';
 
 // Devices that would draw the room without a graphics chip get the flat arcade floor instead
@@ -39,7 +39,7 @@ export const Arcade = ({ children }) => {
     const onLost = () => (losses < 3 ? setLosses(losses + 1) : setSupported(false));
     canvas.addEventListener('webglcontextlost', onLost);
     import('./room')
-      .then(({ createRoom }) => createRoom(canvas, GAMES))
+      .then(({ createRoom }) => createRoom(canvas, ROOMS))
       .then((made) => {
         if (gone) made.dispose();
         else setRoom(created = made);

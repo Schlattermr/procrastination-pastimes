@@ -1,4 +1,4 @@
-import PixelArt from '../components/PixelArt';
+import PixelArt from '../../components/PixelArt';
 
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 export const SUITS = ['clubs', 'diamonds', 'hearts', 'spades'];

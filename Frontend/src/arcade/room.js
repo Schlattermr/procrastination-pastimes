@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BoxGeometry, CatmullRomCurve3, Color, DirectionalLight, Fog, Frustum, Group, HemisphereLight, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  AdditiveBlending, BoxGeometry, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, Fog, Frustum, Group, HemisphereLight, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Raycaster, Scene, SpotLight,
   Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
@@ -7,13 +7,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { isCalm } from '../settings';
 import { bake } from './bake';
 import { buildCabinet, sharedMaterials, TOP, WIDTH } from './cabinet';
-import { floorTexture, glowTexture, signTexture } from './textures';
+import { doorTexture, floorTexture, glowTexture, signTexture } from './textures';
 
 // Where the machines stand: a shallow horseshoe, so the ones at the ends show their sides
-const RIGHT = [[0.76, 0, -0.08], [2.28, 0.06, -0.2], [3.8, 0.3, -0.34], [5.27, 0.8, -0.5]]; // x, z, turn
-const SPOTS = [...RIGHT.map(([x, z, turn]) => [-x, z, -turn]).reverse(), ...RIGHT];
+const GAP = 1.52; // From one machine to the next, in meters
+const BEND = [[0, 0, 0], [0.76, 0, 0.08], [2.28, 0.06, 0.2], [3.8, 0.3, 0.34], [5.32, 0.8, 0.5], [6.84, 1.6, 0.72]]; // Distance from the middle, z, turn
+const spotAt = (x) => {
+  const i = Math.max(BEND.findIndex(([distance]) => distance >= Math.abs(x) - 0.001), 1);
+  const [[from, z1, turn1], [to, z2, turn2]] = [BEND[i - 1], BEND[i]];
+  const share = (Math.abs(x) - from) / (to - from);
+  return { x, z: MathUtils.lerp(z1, z2, share), turn: -Math.sign(x) * MathUtils.lerp(turn1, turn2, share) };
+};
 const HALF_VISIBLE = 3.15; // Half of what the first view shows of the row, in meters. Pointing left or right shows the rest.
-const PAN = 2.9;
+const CROSSING = 0.38; // Seconds to walk out of a room, and again into the next one
+const EXPOSURE = 1.15;
+const WALLS = ['#1b2f66', '#1c4a52', '#4a2348']; // One color for each room
 const WALL_Z = -1.5;
 const FOV = 38;
 const FLIGHT = 0.8; // Seconds
@@ -34,13 +42,14 @@ const colorsOf = (slug) => { // app.css decides the paint
 
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-export const createRoom = async (canvas, games) => {
+// rooms: the rows of machines, of which one is shown at a time. The walls, floor and lights are the same ones every time.
+export const createRoom = async (canvas, rooms) => {
   await Promise.all([document.fonts.load('80px Bungee'), document.fonts.load('20px "Press Start 2P"')]).catch(() => {});
 
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = !small;
   const scene = new Scene();
   scene.background = new Color('#0a1128');
@@ -65,7 +74,7 @@ export const createRoom = async (canvas, games) => {
   };
 
   // The room: wall, wainscot, ceiling beams with strip lights
-  const wallPaint = new MeshLambertMaterial({ color: '#1b2f66' });
+  const wallPaint = new MeshLambertMaterial({ color: WALLS[0] });
   const box = (width, height, depth, material, x, y, z) => {
     const mesh = new Mesh(new BoxGeometry(width, height, depth), material);
     mesh.position.set(x, y, z);
@@ -104,57 +113,36 @@ export const createRoom = async (canvas, games) => {
   things.add(sign);
   const signGlow = addGlow(things, '#ff9a2e', 0, 3.24, WALL_Z + 0.2, 10, 2.8, 0.3);
 
-  // The machines
-  const shared = sharedMaterials();
-  const shadows = new Group();
-  const shade = new MeshBasicMaterial({ map: glow, color: '#000', transparent: true, opacity: 0.85, depthWrite: false });
-  const machines = games.map((game, i) => {
-    const colors = colorsOf(game.slug);
-    const cabinet = buildCabinet(game, colors, shared);
-    const [x, z, turn] = SPOTS[i];
-    cabinet.group.position.set(x, 0, z);
-    cabinet.group.rotation.y = turn;
-    things.add(cabinet.group);
-    cabinet.group.updateMatrixWorld();
+  sign.userData.live = true; // Hidden on upright phones
+  bake(things);
 
-    addGlow(things, colors.paint, x * 1.05, 1.7, WALL_Z + 0.12, 2.9, 4, 0.36); // Paints the wall in the machine's color
-    const shadow = new Mesh(new PlaneGeometry(1.9, 1.8), shade);
-    shadow.rotation.set(-Math.PI / 2, 0, turn);
-    shadow.position.set(x, 0.006, z);
-    shadows.add(shadow);
+  // A mirror image under a floor you can almost see through
+  const reflect = (original, unseen) => {
+    const mirror = original.clone();
+    mirror.scale.y = -1;
+    const twinOf = (thing) => {
+      const index = [];
+      for (let node = thing; node !== original; node = node.parent) index.unshift(node.parent.children.indexOf(node));
+      return index.reduce((node, i) => node.children[i], mirror);
+    };
+    for (const twin of unseen.map(twinOf)) twin.removeFromParent();
+    scene.add(mirror);
+    return mirror;
+  };
+  reflect(things, [sign, signGlow]); // Too high up to be seen in the floor
 
-    const target = new Mesh(new BoxGeometry(WIDTH + 0.1, TOP + 0.55, 1), new MeshBasicMaterial()); // What the pointer hits
-    target.position.y = (TOP + 0.55) / 2;
-    target.visible = false;
-    target.userData.live = true;
-    target.userData.path = game.path;
-    cabinet.group.add(target);
-    return { ...game, ...cabinet, colors, target, light: 0 };
-  });
-
-  // Every light makes every pixel more work, so neighbors share theirs
-  const lights = [];
-  for (let i = 0; i < machines.length; i += 2) {
-    const pair = machines.slice(i, i + 2);
-    const middle = (point) => pair.reduce((sum, { group }) => sum.add(group.localToWorld(new Vector3(...point))), new Vector3()).divideScalar(pair.length);
-    const tint = pair.map(({ colors }) => new Color(colors.paint)).reduce((one, other) => one.lerp(other, 0.5)).lerp(new Color('#fff'), 0.35);
-    const spill = new PointLight(tint, 0, 4.2, 1.6); // Light from the screens
-    spill.position.copy(middle([0, 1.45, 1.15]));
-    scene.add(spill);
-
+  // Every light makes every pixel more work, so neighbors share theirs, and all rows use the same ones
+  const lights = Array.from({ length: Math.ceil(Math.max(...rooms.map(({ games }) => games.length)) / 2) }, () => {
+    const spill = new PointLight('#fff', 0, 4.2, 1.6); // Light from the screens
     const lamp = new SpotLight('#ffe7c2', 0, 9, 0.5, 0.7, 1.4);
-    const { x, z } = middle([0, 0, 0]);
-    lamp.position.set(x * 0.86, 4.3, z + 2.8);
-    lamp.target.position.set(x, 0.3, z);
-    scene.add(lamp.target);
     lamp.castShadow = !small;
     lamp.shadow.mapSize.set(2048, 2048);
     lamp.shadow.radius = 5;
     lamp.shadow.bias = -0.0006;
     lamp.shadow.normalBias = 0.02;
-    scene.add(lamp);
-    lights.push({ pair, spill, lamp });
-  }
+    scene.add(spill, lamp, lamp.target);
+    return { spill, lamp, pair: [] };
+  });
 
   scene.add(new HemisphereLight('#7f9cf0', '#3a2a4a', 1));
   for (const x of [-7, 7]) { // Shows the sides of the machines
@@ -163,23 +151,6 @@ export const createRoom = async (canvas, games) => {
     scene.add(fill);
   }
 
-  sign.userData.live = true; // Hidden on upright phones
-  bake(things);
-  bake(shadows);
-  scene.add(shadows);
-
-  // A mirror image under a floor you can almost see through
-  const mirror = things.clone();
-  mirror.scale.y = -1;
-  scene.add(mirror);
-  const twinOf = (thing) => {
-    const index = [];
-    for (let node = thing; node !== things; node = node.parent) index.unshift(node.parent.children.indexOf(node));
-    return index.reduce((node, i) => node.children[i], mirror);
-  };
-  // Too high up to be seen in the floor, or on top of the control panel
-  const unseen = [sign, signGlow, ...machines.flatMap(({ topper, lamps }) => [topper, lamps])].map(twinOf);
-  for (const twin of unseen) twin.removeFromParent();
   const floorMap = floorTexture();
   floorMap.repeat.set(15, 11);
   const floor = new Mesh(new PlaneGeometry(24, 13.2), new MeshStandardMaterial({ map: floorMap, color: '#a9afc4', roughness: 0.3, transparent: true, opacity: 0.74 }));
@@ -188,11 +159,118 @@ export const createRoom = async (canvas, games) => {
   floor.receiveShadow = true;
   scene.add(floor);
 
+  const shared = sharedMaterials();
+  const shade = new MeshBasicMaterial({ map: glow, color: '#000', transparent: true, opacity: 0.85, depthWrite: false });
+  const doorway = new MeshBasicMaterial({ color: '#05070f' });
+  const target = (parent, width, height, path) => { // What the pointer hits
+    const mesh = new Mesh(new BoxGeometry(width, height, 1), new MeshBasicMaterial());
+    mesh.position.y = height / 2;
+    mesh.visible = false;
+    Object.assign(mesh.userData, { live: true, path });
+    parent.add(mesh);
+    return mesh;
+  };
+
+  // A row of machines with a doorway to another room at both ends
+  let leaders = [];
+  const buildRow = (index) => {
+    const { games } = rooms[index];
+    const group = new Group();
+    const shadows = new Group();
+    const edge = ((games.length + 1) / 2) * GAP;
+    const machines = games.map((game, i) => {
+      const colors = colorsOf(game.slug);
+      const cabinet = buildCabinet(game, colors, shared);
+      const { x, z, turn } = spotAt((i - (games.length - 1) / 2) * GAP);
+      cabinet.group.position.set(x, 0, z);
+      cabinet.group.rotation.y = turn;
+      group.add(cabinet.group);
+      cabinet.group.updateMatrixWorld();
+
+      addGlow(group, colors.paint, x * 1.05, 1.7, WALL_Z + 0.12, 2.9, 4, 0.36); // Paints the wall in the machine's color
+      const shadow = new Mesh(new PlaneGeometry(1.9, 1.8), shade);
+      shadow.rotation.set(-Math.PI / 2, 0, turn);
+      shadow.position.set(x, 0.006, z);
+      shadows.add(shadow);
+      return { ...game, ...cabinet, colors, target: target(cabinet.group, WIDTH + 0.1, TOP + 0.55, game.path), light: 0 };
+    });
+
+    const doors = [-1, 1].map((side) => {
+      const to = (index + side + rooms.length) % rooms.length;
+      const door = new Group();
+      const { x, z, turn } = spotAt(side * edge);
+      door.position.set(x, 0, z);
+      door.rotation.y = turn;
+      const part = (width, height, depth, material, px, py, pz = 0) => {
+        const mesh = new Mesh(new BoxGeometry(width, height, depth), material);
+        mesh.position.set(px, py, pz);
+        door.add(mesh);
+      };
+      const light = new MeshBasicMaterial({ color: '#ffb92e' });
+      part(1.04, 2.1, 0.02, doorway, 0, 1.05, -0.1);
+      for (const px of [-0.56, 0.56]) {
+        part(0.12, 2.2, 0.24, shared.plastic, px, 1.1);
+        part(0.03, 2.1, 0.02, light, px * 0.92, 1.05, 0.13);
+      }
+      part(1.24, 0.36, 0.26, shared.plastic, 0, 2.34);
+      const plate = new Mesh(new PlaneGeometry(1.16, 0.29), new MeshBasicMaterial({ map: doorTexture(rooms[to].name) }));
+      plate.position.set(0, 2.34, 0.14);
+      const arrow = new Mesh(new CylinderGeometry(0.19, 0.19, 0.03, 3), light);
+      arrow.rotation.set(Math.PI / 2, side * Math.PI / 2, 0, 'XYZ');
+      arrow.position.set(0, 1.25, -0.05);
+      door.add(plate, arrow);
+      addGlow(door, '#ff9a2e', 0, 1.3, 0.1, 1.9, 2.8, 0.22);
+      group.add(door);
+      return { path: `room:${to}`, group: door, target: target(door, 1.3, 2.6, `room:${to}`), plate, light };
+    });
+
+    bake(group);
+    bake(shadows);
+    scene.add(group, shadows);
+    const mirror = reflect(group, machines.flatMap(({ topper, lamps }) => [topper, lamps]));
+    const parts = [group, shadows, mirror];
+    for (const part of parts) {
+      part.updateMatrixWorld(true);
+      part.traverse((thing) => { thing.matrixAutoUpdate = false; });
+    }
+    for (const { topper } of machines) topper.matrixAutoUpdate = true;
+    const row = { index, machines, doors, parts, pan: Math.max(edge + 0.5 - HALF_VISIBLE, 0), litAt: null, drawn: false };
+    showLeaders(row);
+    return row;
+  };
+  const showLeaders = (row) => {
+    row.machines.forEach(({ name, screen }) => screen.setLeader(leaders.find((one) => one.GameName === name) ?? null));
+    row.drawn = false;
+  };
+
+  const rows = []; // Built when they are first entered
+  let row = null; // The one on screen
+  const enterRow = (index) => {
+    rows[index] ??= buildRow(index);
+    row = rows[index];
+    for (const other of rows) for (const part of other?.parts ?? []) part.visible = other === row;
+    row.litAt = null;
+    wallPaint.color.set(WALLS[index % WALLS.length]);
+    lights.forEach((light, i) => {
+      const pair = light.pair = row.machines.slice(i * 2, i * 2 + 2);
+      if (pair.length === 0) return;
+      const middle = (point) => pair.reduce((sum, { group }) => sum.add(group.localToWorld(new Vector3(...point))), new Vector3()).divideScalar(pair.length);
+      light.spill.color.copy(pair.map(({ colors }) => new Color(colors.paint)).reduce((one, other) => one.lerp(other, 0.5)).lerp(new Color('#fff'), 0.35));
+      light.spill.position.copy(middle([0, 1.45, 1.15]));
+      const { x, z } = middle([0, 0, 0]);
+      light.lamp.position.set(x * 0.86, 4.3, z + 2.8);
+      light.lamp.target.position.set(x, 0.3, z);
+      for (const thing of [light.spill, light.lamp, light.lamp.target]) {
+        thing.updateMatrix();
+        thing.updateMatrixWorld(true);
+      }
+    });
+    renderer.shadowMap.needsUpdate = true;
+  };
+
   // Positions are worked out once. Only the roof art turns.
   scene.updateMatrixWorld(true);
   scene.traverse((thing) => { thing.matrixAutoUpdate = false; });
-  for (const { topper } of machines) topper.matrixAutoUpdate = true;
-
   // Camera positions
   const poseAt = (machine, from, to) => ({
     position: machine.group.localToWorld(new Vector3(...from)),
@@ -202,10 +280,13 @@ export const createRoom = async (canvas, games) => {
     const portrait = camera.aspect < 0.85;
     if (index <= 0) {
       const distance = Math.min(Math.max(HALF_VISIBLE / (HALF_VIEW * camera.aspect) + 0.5, 6.1), 11);
-      if (portrait) return { position: new Vector3(-6.4, 1.9, 7.2), look: new Vector3(-4.3, 1.5, 0.2) }; // Down the row from its left end
+      if (portrait) { // Down the row from its left end
+        const left = row.machines[0].group.position.x;
+        return { position: new Vector3(left - 1.1, 1.9, 7.2), look: new Vector3(left + 1, 1.5, 0.2) };
+      }
       return { position: new Vector3(0, 1.75, distance), look: new Vector3(0, 1.72, 0) };
     }
-    const machine = machines[index - 1];
+    const machine = row.machines[index - 1];
     if (portrait) return poseAt(machine, [-1.4, 1.95, 5.6], [0, 0.92, 0]);
     const aside = Math.min(0.42 * camera.aspect, 0.85); // Leaves room for the text on the left
     return poseAt(machine, [-1.15 - aside * 0.4, 1.7, 3.95], [-aside, 1.36, 0]);
@@ -217,7 +298,7 @@ export const createRoom = async (canvas, games) => {
     const distance = height / (2 * HALF_VIEW * perMeter) + 0.45;
     const top = document.querySelector('.nav').offsetHeight + 34;
     const y = TOP - (height / 2 - top) / perMeter;
-    return poseAt(machines.find((machine) => machine.slug === slug), [0, y, distance], [0, y, 0]);
+    return poseAt(row.machines.find((machine) => machine.slug === slug), [0, y, distance], [0, y, 0]);
   };
 
   let view = { kind: 'home' };
@@ -238,7 +319,7 @@ export const createRoom = async (canvas, games) => {
   let started = null;
   let roof = 1; // Size of the roof art, which sinks away while playing
   let last = 0;
-  let drawn = false; // Whether every machine's screen has a picture
+  let crossing = null; // On the way to another room: { to, side, start }
   let frame = 0;
   let slow = 0;
   let smooth = 0;
@@ -253,6 +334,7 @@ export const createRoom = async (canvas, games) => {
 
   const render = (now) => {
     frame = 0;
+    if (!row) return; // Nobody said yet what to show
     const time = now / 1000;
     if (time - last < (mode === 'light' ? 1 / 32 : FRAME) - 0.002) {
       wake();
@@ -262,6 +344,28 @@ export const createRoom = async (canvas, games) => {
     last = time;
     started ??= time;
     const calm = isCalm();
+
+    // Out through the doorway while the lights go down, and into the next room while they come up again
+    let walk = 0;
+    if (crossing) {
+      crossing.start ??= time;
+      let t = (time - crossing.start) / CROSSING;
+      if (t >= 1 && crossing.to !== null) {
+        enterRow(crossing.to);
+        crossing.to = null;
+        crossing.start = time - CROSSING * 0.999; // Building the machines may have taken a while
+        t = 1;
+        flight = null;
+        stop = crossing.stop;
+        pan = 0;
+        jump();
+      }
+      const near = Math.min(Math.abs(1 - t), 1); // 1 in the middle of a room, 0 in between
+      if (!calm) walk = crossing.side * (t < 1 ? 1 : -1) * (1 - ease(near)) * 3;
+      renderer.toneMappingExposure = EXPOSURE * ease(near);
+      if (t >= 2) crossing = null;
+    }
+    const { machines, doors } = row;
 
     const to = goal();
     if (flight) {
@@ -283,26 +387,28 @@ export const createRoom = async (canvas, games) => {
     let aside = 0;
     if (view.kind === 'home' && stop < 1 && camera.aspect >= 0.85) {
       const target = machines.find(({ path }) => path === hovered)?.group.position.x;
-      if (peeking && target !== undefined) aside = MathUtils.clamp(target * 0.7, -PAN, PAN);
-      else if (pointed) aside = Math.abs(pointer.x) > 0.35 ? Math.sign(pointer.x) * MathUtils.smoothstep(Math.abs(pointer.x), 0.35, 0.95) * PAN : 0;
-      else if (!calm) aside = Math.sin(Math.max(time - started - 3, 0) * 0.16) * PAN * 0.8;
+      if (peeking && target !== undefined) aside = MathUtils.clamp(target * 0.7, -row.pan, row.pan);
+      else if (pointed) aside = Math.abs(pointer.x) > 0.35 ? Math.sign(pointer.x) * MathUtils.smoothstep(Math.abs(pointer.x), 0.35, 0.95) * row.pan : 0;
+      else if (!calm) aside = Math.sin(Math.max(time - started - 3, 0) * 0.16) * row.pan * 0.8;
       aside *= 1 - MathUtils.smoothstep(stop, 0, 1);
     }
     pan = calm ? aside : MathUtils.damp(pan, aside, 2.2, step);
-    camera.position.x += pan + sway.x * 0.22;
+    camera.position.x += pan + walk + sway.x * 0.22;
     camera.position.y -= sway.y * 0.1;
-    camera.lookAt(pose.look.x + pan, pose.look.y, pose.look.z);
+    camera.lookAt(pose.look.x + pan + walk, pose.look.y, pose.look.z);
 
     const playing = view.kind === 'game';
     const focus = Math.round(stop) - 1;
     const age = time - started;
+    row.litAt ??= time;
+    const lit = time - row.litAt;
     machines.forEach((machine, i) => {
       const { topper } = machine;
       let on = 1;
       if (playing ? view.slug !== machine.slug : view.kind === 'home' && focus >= 0 && focus !== i) on = 0.5;
       if (hovered === machine.path) on = 1.35;
       // The lights come on one machine after the other, with a flicker
-      const since = age - 0.25 - i * 0.13;
+      const since = lit - 0.25 - i * 0.13;
       if (!calm && since < 0.45) on *= since < 0 ? 0 : since < 0.08 ? 1 : since < 0.2 ? 0.25 : 0.9;
       machine.light = calm || since < 0.45 ? on : MathUtils.damp(machine.light, on, 7, step);
       machine.setLight(machine.light);
@@ -311,8 +417,9 @@ export const createRoom = async (canvas, games) => {
         machine.lightButton(Math.floor(time * 3 + i) % 6);
       }
     });
+    for (const { path, plate } of doors) plate.material.color.setScalar(hovered === path ? 1.5 : 1);
     for (const { pair, spill, lamp } of lights) {
-      const light = pair.reduce((sum, machine) => sum + machine.light, 0) / pair.length;
+      const light = pair.reduce((sum, machine) => sum + machine.light, 0) / Math.max(pair.length, 1);
       spill.intensity = 3 * light;
       lamp.intensity = 38 * light;
     }
@@ -324,9 +431,9 @@ export const createRoom = async (canvas, games) => {
     camera.updateMatrixWorld();
     inView.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const { screen, target } of machines) {
-      if (!drawn || (!calm && (!playing || flight) && inView.intersectsObject(target))) screen.draw(renderer, calm ? 3 : time);
+      if (!row.drawn || (!calm && (!playing || flight) && inView.intersectsObject(target))) screen.draw(renderer, calm ? 3 : time);
     }
-    drawn = true;
+    row.drawn = true;
     renderer.render(scene, camera);
     renderer.shadowMap.autoUpdate = false; // Nothing that casts a shadow moves far, so one drawing is enough
 
@@ -348,7 +455,7 @@ export const createRoom = async (canvas, games) => {
     }
 
     // Once the page's own machine covers the view, or nothing moves, there is nothing left to draw
-    const settled = !flight && pose.position.distanceTo(to.position) < 0.002 && (resting || sway.length() < 0.004);
+    const settled = !flight && !crossing && pose.position.distanceTo(to.position) < 0.002 && (resting || sway.length() < 0.004);
     if (!(settled && (resting || view.kind !== 'home' || calm) && age > 2)) wake();
   };
   const wake = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(render); };
@@ -372,14 +479,13 @@ export const createRoom = async (canvas, games) => {
     pose.look.copy(look);
   };
   resize();
-  jump();
 
   const ray = new Raycaster();
   const pick = (x, y) => {
-    if (view.kind !== 'home') return null;
+    if (view.kind !== 'home' || !row || crossing) return null;
     const { left, top, width, height } = canvas.getBoundingClientRect();
     ray.setFromCamera(new Vector2(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2), camera);
-    return ray.intersectObjects(machines.map((machine) => machine.target))[0]?.object.userData.path ?? null;
+    return ray.intersectObjects([...row.machines, ...row.doors].map((one) => one.target))[0]?.object.userData.path ?? null;
   };
 
   const onPointer = (e) => {
@@ -403,19 +509,38 @@ export const createRoom = async (canvas, games) => {
       }
       wake();
     },
-    setStop: (value) => { stop = MathUtils.clamp(value, 0, machines.length); wake(); },
+    setStop: (value) => {
+      if (crossing?.to != null) crossing.stop = value; // For the room behind the door
+      else stop = MathUtils.clamp(value, 0, row?.machines.length ?? value);
+      wake();
+    },
+    // Walks to another room. side is 1 for the doorway on the right and -1 for the one on the left.
+    enter: (index, side = 1) => {
+      if (crossing?.to != null) {
+        crossing.to = index;
+      } else if (!row || view.kind !== 'home') {
+        if (row?.index !== index) enterRow(index);
+      } else if (row.index !== index) {
+        crossing = { to: index, side, start: null, stop: 0 };
+      }
+      wake();
+    },
     leap: (value) => {
       flight = { from: { position: pose.position.clone(), look: pose.look.clone() }, between: stop >= 1 && value >= 1 };
       stop = value;
       wake();
     },
-    setLeaders: (rows) => {
-      machines.forEach(({ name, screen }) => screen.setLeader(rows.find((row) => row.GameName === name) ?? null));
-      drawn = false;
+    setLeaders: (next) => {
+      leaders = next;
+      rows.forEach(showLeaders);
       wake();
     },
     show: (next, instantly = false) => {
       const between = view.kind === 'game' && next.kind === 'game';
+      const index = next.kind === 'game' ? rooms.findIndex(({ games }) => games.some(({ slug }) => slug === next.slug)) : crossing?.to ?? row?.index ?? 0;
+      if (row?.index !== index) enterRow(index);
+      crossing = null;
+      renderer.toneMappingExposure = EXPOSURE;
       view = next;
       hovered = null;
       if (instantly) jump();
@@ -431,7 +556,7 @@ export const createRoom = async (canvas, games) => {
         geometry?.dispose();
         for (const one of [material].flat()) { one?.map?.dispose(); one?.dispose(); }
       });
-      for (const { screen } of machines) screen.dispose();
+      for (const { machines } of rows.filter(Boolean)) for (const { screen } of machines) screen.dispose();
       scene.environment.dispose();
       renderer.dispose();
     },

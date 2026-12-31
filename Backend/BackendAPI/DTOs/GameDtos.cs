@@ -22,6 +22,29 @@ public record PokerActionDto([property: JsonConverter(typeof(JsonStringEnumConve
 
 public record PokerNextDto(int AfterHand);
 
+public record ConnectFourDropDto(int Column);
+
+public record CheckersMoveDto(int From, int To);
+
+public record ShipDto(int Size, int Cell, bool Across);
+
+public record BattleshipPlaceDto([Required, Length(5, 5)] ShipDto[] Ships);
+
+/// <summary>A place on the board, counted row by row from the top left</summary>
+public record CellDto(int Cell);
+
+public record SlideDto([property: JsonConverter(typeof(JsonStringEnumConverter<Direction>))] Direction Direction);
+
+public record DominoPlayDto(int HandIndex, [property: JsonConverter(typeof(JsonStringEnumConverter<DominoEnd>))] DominoEnd End);
+
+public record TrainPlayDto(int HandIndex, int Train);
+
+public record NextRoundDto(int AfterRound);
+
+public record FortyTwoBidDto(int Amount);
+
+public record FortyTwoTrumpDto(int Trump);
+
 public record BetDto(int Bet);
 
 public record RoomStartDto(int Computers);
@@ -34,4 +57,11 @@ public record CardDto(int Number, int Suit)
 
     // Face-down cards are sent as null, so the browser never knows what they are
     public static CardDto? IfFaceUp(Card? card) => card is { FacingUp: true } ? From(card) : null;
+}
+
+/// <summary>Dominoes are sent as their two numbers</summary>
+public static class DominoDto
+{
+    public static int[] From(Domino tile) => [tile.High, tile.Low];
+    public static int[] From(PlacedDomino tile) => [tile.From, tile.To];
 }

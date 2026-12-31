@@ -1,6 +1,7 @@
-// The machines on the arcade floor, from left to right. "topper" is the pixel art on a machine's roof. "slug" picks a machine's
-// colors in app.css. "seats" is the fewest and most players of a game that people can play together.
-export const GAMES = [
+// The machines of the arcade, from left to right. "topper" is the pixel art on a machine's roof. "slug" picks a machine's
+// colors in app.css. "seats" is the fewest and most players of a game that people can play together. "cards" are the pictures on
+// its screen: playing cards, dominoes, or tiles with pixel art or text.
+const CARD_GAMES = [
   {
     name: 'Solitaire', slug: 'solitaire', path: '/solitaire', topper: 'spades',
     blurb: 'Classic Klondike, one card at a time, with undo.',
@@ -42,3 +43,73 @@ export const GAMES = [
     cards: [{ number: 10, suit: 3 }, { number: 11, suit: 3 }, { number: 12, suit: 3 }, { number: 13, suit: 3 }],
   },
 ];
+
+const BOARD_GAMES = [
+  {
+    name: 'Connect Four', slug: 'connectfour', path: '/connectfour', topper: 'four', seats: [2, 2],
+    blurb: 'Drop your discs and get four in a row, against the computer or a friend.',
+    cards: [{ sprite: 'disc', color: '#d92b2b' }, { sprite: 'disc', color: '#e59a00' }, { sprite: 'disc', color: '#d92b2b' }],
+  },
+  {
+    name: 'Checkers', slug: 'checkers', path: '/checkers', topper: 'queen', seats: [2, 2],
+    blurb: 'Jump over their pieces and get yours crowned, against the computer or a friend.',
+    cards: [{ sprite: 'disc', color: '#171225' }, { sprite: 'queen', color: '#c81d25' }],
+  },
+  {
+    name: 'Battleship', slug: 'battleship', path: '/battleship', topper: 'ship', seats: [2, 2],
+    blurb: 'Hide your fleet, and find theirs first. Against the computer or a friend.',
+    cards: [{ sprite: 'ship', color: '#33507a' }, { sprite: 'blast', color: '#d92b2b' }],
+  },
+  {
+    name: 'Minesweeper', slug: 'minesweeper', path: '/minesweeper', topper: 'mine',
+    blurb: 'Clear the field without setting off a mine. Three sizes, and the first try is always safe.',
+    cards: [{ text: '1', color: '#1c5fbd' }, { sprite: 'mine', color: '#171225' }, { sprite: 'flag', color: '#c81d25' }],
+  },
+  {
+    name: '2048', slug: 'twenty48', path: '/2048', topper: 'plus',
+    blurb: 'Slide the tiles together, and double them all the way up to 2048.',
+    cards: [{ text: '20', color: '#b5541c' }, { text: '48', color: '#8a5a00' }],
+  },
+];
+
+const DOMINO_GAMES = [
+  {
+    name: 'Dominoes', slug: 'dominoes', path: '/dominoes', topper: 'domino', seats: [2, 4],
+    blurb: 'Match the ends and be the first to run out of tiles. For 1 to 4 players.',
+    cards: [{ domino: [6, 4] }, { domino: [4, 4] }, { domino: [4, 1] }],
+  },
+  {
+    name: 'All Fives', slug: 'allfives', path: '/allfives', topper: 'five', seats: [2, 4],
+    blurb: 'Dominoes in four directions. Score whenever the ends add up to a multiple of five. For 1 to 4 players.',
+    cards: [{ domino: [5, 5] }, { domino: [5, 0] }],
+  },
+  {
+    name: 'Mexican Train', slug: 'mexicantrain', path: '/mexicantrain', topper: 'train', seats: [2, 6],
+    blurb: 'Build your train from the middle, and hop on everyone else’s when they get stuck. For 1 to 6 players.',
+    cards: [{ domino: [9, 9] }, { domino: [9, 7] }, { domino: [7, 2] }],
+  },
+  {
+    name: '42', slug: 'fortytwo', path: '/fortytwo', topper: 'star', seats: [4, 4], teams: true,
+    blurb: 'The Texan game of bids, tricks and trumps, in two teams of two. The computer fills empty seats.',
+    cards: [{ domino: [6, 4] }, { domino: [5, 5] }],
+  },
+];
+
+// Every room has its own row of machines
+export const ROOMS = [
+  { name: 'Card Room', games: CARD_GAMES },
+  { name: 'Game Room', games: BOARD_GAMES },
+  { name: 'Domino Room', games: DOMINO_GAMES },
+];
+export const GAMES = ROOMS.flatMap(({ games }) => games);
+
+const ROOM_KEY = 'arcade-room';
+const roomWith = (path) => ROOMS.findIndex(({ games }) => games.some((game) => game.path === path));
+export const enterRoom = (index) => sessionStorage.setItem(ROOM_KEY, index);
+// The room a page belongs to: the one with this game, or else the one the player was in last
+export const roomOf = (path) => {
+  const index = roomWith(path);
+  if (index >= 0) return index;
+  const last = Number(sessionStorage.getItem(ROOM_KEY));
+  return ROOMS[last] ? last : 0;
+};

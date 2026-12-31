@@ -6,6 +6,9 @@ public interface ITableGame<TSelf> where TSelf : ITableGame<TSelf>
     static virtual int MinSeats => 2;
     static virtual int MaxSeats => 6;
 
+    /// <summary>Four players in two teams, with partners across from each other. A team wins together.</summary>
+    static virtual bool HasTeams => false;
+
     static abstract TSelf Create(int players, int firstSeat);
 
     /// <summary>Whose turn it is, or null if the game isn't waiting for a particular player</summary>

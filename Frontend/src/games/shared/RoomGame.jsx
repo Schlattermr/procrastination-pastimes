@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { GAMES } from './catalog';
-import { useRoom } from '../hooks/useRoom';
-import { useUser } from '../UserContext';
+import { GAMES } from '../catalog';
+import { useRoom } from '../../hooks/useRoom';
+import { useUser } from '../../UserContext';
 import Cabinet from './Cabinet';
 import Invite from './Invite';
-import { Earned } from '../pages/RecordPage';
+import { Earned } from '../../pages/RecordPage';
 
 const NAME_KEY = 'player-name'; // So friends only type their name once
 
-const seatsOf = (name) => GAMES.find(({ slug }) => slug === name).seats;
+const gameWith = (name) => GAMES.find(({ slug }) => slug === name);
+const seatsOf = (name) => gameWith(name).seats;
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 // A game for several players: the menu, the lobby, and then the game's own Table.
@@ -97,7 +98,7 @@ const Menu = ({ game, title, enter, error, playAlone, soloText }) => {
                 {range(fewest - 1, most - 1).map((n) => <option key={n} value={n}>{n || 'None, play alone'}</option>)}
               </select>
             </label>
-          ) : <p>Against {opponents} computers.</p>)}
+          ) : <p>{gameWith(game).teams ? 'With a computer as your partner, against two others.' : opponents === 1 ? 'Against the computer.' : `Against ${opponents} computers.`}</p>)}
           <button className="button">Play solo</button>
           <p className="muted">Solo wins count for the leaderboard.</p>
         </form>
@@ -151,6 +152,7 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
             <li key={player.name}>{player.name}{i === you && ' (you)'}{player.away && ' (away)'}</li>
           ))}
         </ul>
+        {gameWith(name).teams && <p className="muted">Two friends play as a team. With more, the first and third to join are partners.</p>}
         {isHost ? (
           <form className="menu" onSubmit={(e) => { e.preventDefault(); act('start', { computers }); }}>
             {fewest < max - people ? (
