@@ -115,20 +115,20 @@ export const floorTexture = () => {
 };
 
 export const signTexture = () => {
-  const [canvas, g] = canvasOf(2048, 512);
+  const [canvas, g] = canvasOf(2048, 224);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.lineJoin = 'round';
-  [['Procrastination', 140, 200], ['Pastimes', 370, 200]].forEach(([text, y, size]) => {
-    g.font = `${size}px Bungee, sans-serif`;
-    g.fillStyle = '#a3480f';
-    for (let i = 14; i > 0; i--) g.fillText(text, 1024, y + i);
-    g.fillStyle = '#ffb92e';
-    g.fillText(text, 1024, y);
-    g.lineWidth = 5;
-    g.strokeStyle = '#ffe9a8';
-    g.strokeText(text, 1024, y);
-  });
+  const text = 'Procrastination Pastimes';
+  let size = 180;
+  do g.font = `${size -= 2}px Bungee, sans-serif`; while (g.measureText(text).width > 1990);
+  g.fillStyle = '#a3480f';
+  for (let i = 12; i > 0; i--) g.fillText(text, 1024, 108 + i);
+  g.fillStyle = '#ffb92e';
+  g.fillText(text, 1024, 108);
+  g.lineWidth = 4;
+  g.strokeStyle = '#ffe9a8';
+  g.strokeText(text, 1024, 108);
   return textureOf(canvas);
 };
 
@@ -162,7 +162,7 @@ export const glassTexture = (glass) => {
 
 export const scanlineTexture = () => {
   const [canvas, g] = canvasOf(SCREEN.width, SCREEN.height);
-  g.fillStyle = 'rgb(0 0 0 / 13%)';
+  g.fillStyle = 'rgb(0 0 0 / 6%)';
   for (let y = 0; y < 384; y += 4) g.fillRect(0, y, 512, 1.5);
   return textureOf(canvas);
 };

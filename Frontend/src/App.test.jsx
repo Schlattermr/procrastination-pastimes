@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
 import { GAMES } from './games';
+import { changeSettings, DEFAULTS } from './settings';
 
 const solitaire = {
   id: 'game-1', stockCount: 24, discardCount: 0, discard: null, moves: 0, canUndo: false, canFinish: false, won: false,
@@ -42,7 +43,7 @@ const blackjack = {
   canDouble: false, canSplit: false, won: false, lost: false,
 };
 
-const room = { show: vi.fn(), setStop: vi.fn(), setLeaders: vi.fn(), hover: vi.fn(), rest: vi.fn(), pick: vi.fn(() => '/solitaire'), dispose: vi.fn() };
+const room = { show: vi.fn(), setStop: vi.fn(), leap: vi.fn(), setLeaders: vi.fn(), hover: vi.fn(), rest: vi.fn(), setQuality: vi.fn(), pick: vi.fn(() => '/solitaire'), dispose: vi.fn() };
 const createRoom = vi.hoisted(() => vi.fn());
 vi.mock('./arcade/room', () => ({ createRoom }));
 
@@ -60,6 +61,7 @@ const reply = (status, data) => ({ ok: status < 400, status, text: async () => J
 beforeEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  changeSettings(DEFAULTS);
   localStorage.clear();
   sessionStorage.clear();
   responses = {
@@ -92,9 +94,10 @@ test('the homepage shows every game and the leaderboard', async () => {
 
 test('a cabinet opens its game, and the sound setting is remembered', async () => {
   open('/');
-  fireEvent.click(screen.getByRole('button', { name: 'Sound off' }));
-  expect(screen.getByRole('button', { name: 'Sound on' })).toBeInTheDocument();
-  expect(localStorage.getItem('sound')).toBe('on');
+  expect(screen.getByRole('button', { name: 'Sound', pressed: true })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sound' }));
+  expect(screen.getByRole('button', { name: 'Sound', pressed: false })).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('settings')).muted).toBe(true);
   fireEvent.click(screen.getByRole('link', { name: 'Play Solitaire' }));
   expect(await screen.findByText('Moves: 0')).toBeInTheDocument();
 });
@@ -235,6 +238,7 @@ test('blackjack deals the chosen bet and shows the result', async () => {
     ...dealt, chips: 600, dealer: [{ number: 10, suit: 1 }, { number: 8, suit: 1 }], dealerTotal: 18, activeHand: null, hands: [{ ...hand, result: 'win' }],
   }];
   open('/blackjack');
+  fireEvent.click(screen.getByRole('button', { name: 'Play solo' }));
   fireEvent.click(await screen.findByRole('button', { name: '100' }));
   fireEvent.click(screen.getByRole('button', { name: 'Deal' }));
   expect(await screen.findByLabelText('Face-down card')).toBeInTheDocument();
@@ -378,10 +382,89 @@ test('video poker replaces the cards that are not held', async () => {
   responses['videopoker/vp/deal'] = [200, game];
   responses['videopoker/vp/draw'] = [200, { ...game, holding: false, paid: 50, chips: 500 }];
   open('/videopoker');
+  fireEvent.click(screen.getByRole('button', { name: 'Play solo' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Deal' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Jack of clubs' }));
   fireEvent.click(screen.getByRole('button', { name: 'Jack of diamonds' }));
   fireEvent.click(screen.getByRole('button', { name: 'Draw 3' }));
   expect(await screen.findByText('Jacks or better! You win 50.')).toBeInTheDocument();
   expect(bodyOf('/draw')).toEqual({ held: [0, 1] });
+});
+
+test('the register page ticks off the password rules', async () => {
+  open('/register');
+  expect(screen.queryAllByText('(done)', { exact: false })).toHaveLength(0);
+  fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'longname' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'LongName' } });
+  expect(screen.getByText('At least 8 characters')).toHaveClass('met');
+  expect(screen.getByText('Not your username')).not.toHaveClass('met');
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'green otter lamp' } });
+  fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'green otter lamp' } });
+  expect(screen.getByText('Not your username')).toHaveClass('met');
+  expect(screen.getByText('The same in both boxes')).toHaveClass('met');
+});
+
+test('settings apply at once, are remembered, and can be reset', async () => {
+  HTMLDialogElement.prototype.showModal ??= function showModal() { this.open = true; };
+  open('/homepage');
+  fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+  fireEvent.click(screen.getByRole('switch', { name: /Four colors/ }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Largest' }));
+  fireEvent.click(screen.getByRole('switch', { name: /Movement/ }));
+  const page = document.documentElement;
+  expect(page).toHaveClass('four-colors', 'calm');
+  expect(page.dataset.text).toBe('largest');
+  expect(JSON.parse(localStorage.getItem('settings'))).toMatchObject({ fourColors: true, text: 'largest', motion: false });
+  fireEvent.click(screen.getByRole('button', { name: 'Reset all settings' }));
+  expect(page).not.toHaveClass('four-colors');
+  expect(page.dataset.text).toBe('normal');
+});
+
+test('the arrows in the 3D arcade go round at both ends', async () => {
+  allow3D();
+  createRoom.mockResolvedValue(room);
+  open('/homepage');
+  const previous = await screen.findByRole('button', { name: 'Previous' });
+  const track = document.querySelector('.track');
+  Object.defineProperty(track, 'clientWidth', { value: 100 });
+  track.scrollTo = vi.fn();
+  fireEvent.click(previous);
+  expect(track.scrollTo).toHaveBeenLastCalledWith({ left: GAMES.length * 100, behavior: 'instant' });
+  expect(room.leap).toHaveBeenLastCalledWith(GAMES.length);
+  track.scrollLeft = GAMES.length * 100;
+  fireEvent.scroll(track);
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(track.scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'instant' });
+});
+
+test('blackjack with friends has rounds instead of a goal, and plays at the same time', async () => {
+  const seat = { chips: 1200, playing: true, bet: 0, hands: [], activeHand: null };
+  const game = { round: 3, rounds: 10, betting: true, dealer: [], dealerTotal: null, canDouble: false, canSplit: false, seats: [seat, { ...seat, chips: 700, bet: 20 }] };
+  const table = { ...lobby, game };
+  const hand = { cards: [{ number: 10, suit: 0 }, { number: 6, suit: 1 }], total: 16, bet: 50, result: null };
+  responses['blackjacktable/join/ABCD'] = [200, table];
+  responses['blackjacktable/ABCD/seat-1'] = [200, table];
+  responses['blackjacktable/ABCD/seat-1/bet'] = [200, { ...table, game: { ...game, betting: false, dealer: [{ number: 9, suit: 0 }, null], seats: [{ ...seat, chips: 1150, hands: [hand], activeHand: 0 }, { ...seat, hands: [{ ...hand, bet: 20 }] }] } }];
+  open('/blackjack?join=ABCD');
+  fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'casey' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Join game ABCD' }));
+  expect(await screen.findByText('Round 3 of 10')).toBeInTheDocument();
+  expect(screen.queryByText(/Goal/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Bet' }));
+  expect(await screen.findByText('Hit or stand?')).toBeInTheDocument();
+  expect(screen.getByLabelText('Face-down card')).toBeInTheDocument();
+  expect(bodyOf('/bet')).toEqual({ bet: 50 });
+});
+
+test('video poker with friends shows how they did, and waits for them', async () => {
+  const hand = [1, 2, 3, 4, 5].map((number) => ({ number, suit: number % 4 }));
+  const seat = { chips: 450, playing: true, finished: false, bet: 50, hand, holding: true, handName: null, paid: 0 };
+  const table = { ...lobby, game: { round: 1, rounds: 10, prizes: [], seats: [seat, { ...seat, finished: true, holding: false, handName: 'Flush', paid: 300 }] } };
+  responses['videopokertable/ABCD/seat-1'] = [200, table];
+  responses['videopokertable/ABCD/seat-1/draw'] = [200, { ...table, game: { ...table.game, seats: [{ ...seat, finished: true, holding: false }, { ...seat }] } }];
+  sessionStorage.setItem('videopokertable-seat', 'ABCD/seat-1');
+  open('/videopoker');
+  expect(await screen.findByText('Flush: +300')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Draw 5' }));
+  expect(await screen.findByText('No prize this time. Waiting for sam…')).toBeInTheDocument();
 });

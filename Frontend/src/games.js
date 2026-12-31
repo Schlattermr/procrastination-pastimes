@@ -22,8 +22,8 @@ export const GAMES = [
     cards: [{ number: 12, suit: 2 }, { number: 12, suit: 1 }],
   },
   {
-    name: 'Blackjack', slug: 'blackjack', path: '/blackjack', topper: 'jack',
-    blurb: 'Beat the dealer to 21, and turn 500 chips into 1,000.',
+    name: 'Blackjack', slug: 'blackjack', path: '/blackjack', topper: 'jack', seats: [2, 6],
+    blurb: 'Beat the dealer to 21. Turn 500 chips into 1,000 alone, or out-earn up to 5 friends.',
     cards: [{ number: 1, suit: 3 }, { number: 11, suit: 2 }],
   },
   {
@@ -37,8 +37,8 @@ export const GAMES = [
     cards: [{ number: 11, suit: 2 }, { number: 12, suit: 2 }, { number: 13, suit: 2 }, { number: 1, suit: 2 }],
   },
   {
-    name: 'Video Poker', slug: 'videopoker', path: '/videopoker', topper: 'bolt',
-    blurb: 'Hold your best cards, draw once, and turn 500 chips into 1,000. Jacks or better pays.',
+    name: 'Video Poker', slug: 'videopoker', path: '/videopoker', topper: 'bolt', seats: [2, 6],
+    blurb: 'Hold your best cards and draw once. Turn 500 chips into 1,000 alone, or out-earn up to 5 friends.',
     cards: [{ number: 10, suit: 3 }, { number: 11, suit: 3 }, { number: 12, suit: 3 }, { number: 13, suit: 3 }],
   },
 ];

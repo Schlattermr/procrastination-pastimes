@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { GAMES } from './games';
+import { useSettings } from './settings';
 
 // Devices that would draw the room without a graphics chip get the flat arcade floor instead
 const canShowRoom = () => {
@@ -16,12 +17,14 @@ const viewOf = (path) => {
   return { kind: ['/login', '/register', '/record'].includes(path) ? 'desk' : 'home' };
 };
 
-const ArcadeContext = createContext({ is3D: false, room: null });
+const ArcadeContext = createContext({ supported: false, is3D: false, room: null });
 export const useArcade = () => useContext(ArcadeContext);
 
 // Draws the 3D arcade behind every page, and flies the camera when the page changes.
 export const Arcade = ({ children }) => {
-  const [is3D, setIs3D] = useState(canShowRoom);
+  const [supported, setSupported] = useState(canShowRoom);
+  const settings = useSettings();
+  const is3D = supported && settings.room !== 'off';
   const [room, setRoom] = useState(null);
   const canvasRef = useRef(null);
   const { pathname } = useLocation();
@@ -39,11 +42,13 @@ export const Arcade = ({ children }) => {
       })
       .catch((error) => {
         console.error(error);
-        if (!gone) setIs3D(false);
+        if (!gone) setSupported(false);
       });
     return () => {
       gone = true;
       created?.dispose();
+      setRoom(null);
+      shown.current = null;
     };
   }, [is3D]);
 
@@ -59,8 +64,10 @@ export const Arcade = ({ children }) => {
     shown.current = view;
   }, [room, pathname]);
 
+  useEffect(() => room?.setQuality(settings.room), [room, settings]);
+
   return (
-    <ArcadeContext value={{ is3D, room }}>
+    <ArcadeContext value={{ supported, is3D, room }}>
       {is3D && <canvas ref={canvasRef} className={`arcade-room ${room ? 'lit' : ''} ${viewOf(pathname).kind === 'home' ? '' : 'dimmed'}`} aria-hidden="true" />}
       {children}
     </ArcadeContext>

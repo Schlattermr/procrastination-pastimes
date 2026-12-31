@@ -60,7 +60,7 @@ const FlatFloor = ({ leaders }) => {
             </div>
           ))}
         </div>
-        <p className="muted">For games with several players, only wins against the computer count.</p>
+        <p className="muted">For games with several players, only solo wins count.</p>
       </section>
     </div>
   );

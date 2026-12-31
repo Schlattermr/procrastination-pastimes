@@ -12,17 +12,26 @@ const NAME_KEY = 'player-name'; // So friends only type their name once
 const seatsOf = (name) => GAMES.find(({ slug }) => slug === name).seats;
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-// A game for several players: the menu, the lobby, and then the game's own Table
-const RoomGame = ({ name, title, Table }) => {
-  const { room, loading, error, enter, act, leave } = useRoom(name);
+// A game for several players: the menu, the lobby, and then the game's own Table.
+// If playing alone is a different game, Solo shows it, soloText describes it, and api names the controller of the shared one.
+const RoomGame = ({ name, title, Table, Solo, soloText, api = name }) => {
+  const { room, loading, error, enter, act, leave } = useRoom(api);
+  const [params] = useSearchParams();
+  const soloKey = `${name}-solo`; // So a reload doesn't go back to the menu
+  const [alone, setAlone] = useState(() => sessionStorage.getItem(soloKey) !== null);
+
+  if (alone && !room && !loading && !params.has('join')) {
+    return <Solo leave={() => { sessionStorage.removeItem(soloKey); setAlone(false); }} />;
+  }
+  const playAlone = Solo && (() => { sessionStorage.setItem(soloKey, 'yes'); setAlone(true); });
 
   if (loading) return <Cabinet game={name} title={title}><p className="status" role="status">Dealing…</p></Cabinet>;
-  if (!room) return <Menu game={name} title={title} enter={enter} error={error} />;
+  if (!room) return <Menu game={name} title={title} enter={enter} error={error} playAlone={playAlone} soloText={soloText} />;
   if (!room.game) return <Lobby name={name} title={title} room={room} act={act} leave={leave} error={error} />;
   return <Table room={room} act={act} leave={leave} error={error} />;
 };
 
-const Menu = ({ game, title, enter, error }) => {
+const Menu = ({ game, title, enter, error, playAlone, soloText }) => {
   const [params, setParams] = useSearchParams();
   const { username } = useUser();
   const [fewest, most] = seatsOf(game);
@@ -67,16 +76,17 @@ const Menu = ({ game, title, enter, error }) => {
     <Cabinet game={game} title={title}>
       <p role="alert" className="error">{error}</p>
       <div className="menus">
-        <form className="menu" onSubmit={submit(() => enter('solo', { computers: opponents }))}>
+        <form className="menu" onSubmit={submit(playAlone ?? (() => enter('solo', { computers: opponents })))}>
           <h2>Solo</h2>
-          {fewest < most ? (
+          {playAlone && <p>{soloText}</p>}
+          {!playAlone && (fewest < most ? (
             <label>
               Computer opponents
               <select value={opponents} onChange={(e) => setOpponents(Number(e.target.value))}>
                 {range(fewest - 1, most - 1).map((n) => <option key={n} value={n}>{n || 'None, play alone'}</option>)}
               </select>
             </label>
-          ) : <p>Against {opponents} computers.</p>}
+          ) : <p>Against {opponents} computers.</p>)}
           <button className="button">Play solo</button>
           <p className="muted">Solo wins count for the leaderboard.</p>
         </form>
@@ -151,8 +161,9 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
   );
 };
 
-// How a finished game went for this player. More than one winner is a draw.
+// How a finished game went for this player. More than one winner is a draw, and none means only computers are left.
 export const outcomeOf = ({ over, winners, you }, nameOf) => {
+  if (over && winners.length === 0) return { outcome: 'lose', title: "You're out of chips." };
   if (!over || winners.length !== 1) return { outcome: null, title: "It's a draw!" };
   return winners[0] === you ? { outcome: 'win', title: 'You won!' } : { outcome: 'lose', title: `${nameOf(winners[0])} won.` };
 };

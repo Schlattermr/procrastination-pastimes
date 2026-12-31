@@ -3,15 +3,17 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useArcade } from '../Arcade';
 import { GAMES } from '../games';
 import { FlowLink } from '../PageFlow';
+import { isCalm } from '../settings';
 import { play } from '../sound';
 import GameScores from './GameScores';
+import PixelArt from './PixelArt';
 import { Streak } from './Progress';
 import Rules from './Rules';
 
-const STOPS = ['The whole arcade', ...GAMES.map(({ name }) => name)];
+const STOPS = [{ name: 'The whole arcade', short: 'Arcade', topper: 'arcade' }, ...GAMES];
+const around = (index) => (index + STOPS.length) % STOPS.length; // The arrows go round: before the first stop comes the last
 const DRAG = 6; // Pixels the pointer moves before a click becomes a drag
 const FLICK = 0.5; // Pixels per millisecond that count as a quick swipe
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The arcade floor in 3D. It's a row of screen-wide stops that scrolls sideways, and the camera follows the scroll position.
 const ArcadeTour = ({ leaders }) => {
@@ -27,8 +29,10 @@ const ArcadeTour = ({ leaders }) => {
   const goTo = useCallback((index) => {
     const track = trackRef.current;
     const next = Math.min(Math.max(index, 0), GAMES.length);
-    track.scrollTo({ left: next * track.clientWidth, behavior: calm() ? 'instant' : 'smooth' });
-  }, []);
+    const far = Math.abs(next - track.scrollLeft / track.clientWidth) > 1.5;
+    if (far) room?.leap(next); // Straight there, instead of past every machine in between
+    track.scrollTo({ left: next * track.clientWidth, behavior: far || isCalm() ? 'instant' : 'smooth' });
+  }, [room]);
 
   // While a swipe pulls the room along, the browser's own snapping is off: it would pick the next stop too eagerly
   const pull = useCallback((from, distance) => {
@@ -123,7 +127,7 @@ const ArcadeTour = ({ leaders }) => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!step || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
-      goTo(current + step);
+      goTo(around(current + step));
     };
     const onResize = () => track.scrollTo({ left: current * track.clientWidth, behavior: 'instant' });
 
@@ -207,7 +211,6 @@ const ArcadeTour = ({ leaders }) => {
         <section className="stop overview">
           <h1>Procrastination Pastimes</h1>
           <div className="daily"><Streak /><FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink></div>
-          <p>Pick a machine to play, or scroll to walk along the row.</p>
         </section>
         {GAMES.map((game) => (
           <section className={`stop ${game.slug}`} key={game.slug}>
@@ -221,18 +224,28 @@ const ArcadeTour = ({ leaders }) => {
               <div className="stop-scores">
                 <h3>Most wins</h3>
                 <GameScores game={game} leaders={leaders} />
-                {game.seats && <p className="muted">Only wins against the computer count.</p>}
+                {game.seats && <p className="muted">Only solo wins count.</p>}
               </div>
             </div>
           </section>
         ))}
       </div>
       <div className="stops" role="group" aria-label="Walk through the arcade">
-        <button className="button quiet step" aria-label="Previous" disabled={stop === 0} onClick={() => goTo(stop - 1)}><Arrow /></button>
-        {STOPS.map((name, i) => (
-          <button key={name} className={`dot ${GAMES[i - 1]?.slug ?? ''}`} aria-label={name} aria-current={i === stop || undefined} onClick={() => goTo(i)} />
+        <button className="button quiet step" aria-label="Previous" onClick={() => goTo(around(stop - 1))}><Arrow /></button>
+        {STOPS.map(({ name, short, slug, path, topper }, i) => (
+          <button
+            key={name}
+            className={`tile ${slug ?? ''}`}
+            aria-label={name}
+            aria-current={i === stop || undefined}
+            onClick={() => goTo(i)}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && room?.hover(path ?? null, true)}
+            onPointerLeave={() => room?.hover(null)}
+          >
+            <PixelArt name={topper} /><span>{short ?? name}</span>
+          </button>
         ))}
-        <button className="button quiet step next" aria-label="Next" disabled={stop === GAMES.length} onClick={() => goTo(stop + 1)}><Arrow /></button>
+        <button className="button quiet step next" aria-label="Next" onClick={() => goTo(around(stop + 1))}><Arrow /></button>
       </div>
     </div>
   );

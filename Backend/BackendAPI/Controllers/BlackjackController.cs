@@ -64,6 +64,14 @@ public class BlackjackController(GameManager<BlackjackGame> games, ResultRecorde
         return Ok(view);
     }
 
+    internal static object HandView(BlackjackHand hand) => new
+    {
+        cards = hand.Cards.Select(CardDto.From).ToList(),
+        total = hand.Total,
+        bet = hand.Bet,
+        result = hand.Result
+    };
+
     private static object View(Guid id, BlackjackGame game) => new
     {
         id,
@@ -72,13 +80,7 @@ public class BlackjackController(GameManager<BlackjackGame> games, ResultRecorde
         // The dealer's second card stays hidden until the round is over
         dealer = game.Dealer.Cards.Select((card, i) => i == 0 || game.IsRoundOver ? CardDto.From(card) : null).ToList(),
         dealerTotal = game.IsRoundOver && game.Dealer.Cards.Count > 0 ? game.Dealer.Total : (int?)null,
-        hands = game.Hands.Select(hand => new
-        {
-            cards = hand.Cards.Select(CardDto.From).ToList(),
-            total = hand.Total,
-            bet = hand.Bet,
-            result = hand.Result
-        }).ToList(),
+        hands = game.Hands.Select(HandView).ToList(),
         activeHand = game.ActiveHand,
         canDouble = game.CanDouble,
         canSplit = game.CanSplit,

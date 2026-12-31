@@ -39,6 +39,8 @@ AddPersistent(new RoomManager<PokerGame>());
 AddPersistent(new RoomManager<CrazyEightsGame>());
 AddPersistent(new RoomManager<HeartsGame>());
 AddPersistent(new RoomManager<MemoryGame>());
+AddPersistent(new RoomManager<BlackjackTable>());
+AddPersistent(new RoomManager<VideoPokerTable>());
 builder.Services.AddHostedService<GameSaver>();
 
 void AddPersistent<T>(T store) where T : class, IPersistent

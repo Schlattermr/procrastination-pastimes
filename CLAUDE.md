@@ -1,6 +1,6 @@
 # CardGameApp
 
-Card games (Solitaire, Blackjack and Video Poker for one player; Crazy Eights, Standoff, Memory Match, Hearts and Poker for several): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
+Card games (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Blackjack, Hearts, Poker and Video Poker for several): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
 
 ## Commands
 
@@ -31,9 +31,10 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/components/Progress.jsx`: the record page, and what a player earned after a game
 - `Frontend/src/components/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
 - `Frontend/src/components/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games.js` lists the machines, and `app.css` holds the design tokens and each machine's colors
-- `Frontend/src/arcade/`: the 3D room (three.js, loaded separately from the rest). `room.js` has the lights, camera positions and drawing loop, `cabinet.js` the machines, `textures.js` everything printed on them, `screen.js` the moving pictures on their screens. `bake.js` joins all meshes that never change; mark a mesh `userData.live` if it has to stay separate. A new machine needs a spot in `SPOTS`; neighbors share their lights, because every light slows down every pixel. `Arcade.jsx` shows it behind every page and flies the camera when the route changes; `ArcadeTour.jsx` is the homepage on top of it, where the sideways scroll position moves the camera. The room stops drawing during a game or while a rules card is open
+- `Frontend/src/arcade/`: the 3D room (three.js, loaded separately from the rest). `room.js` has the lights, camera positions and drawing loop, `cabinet.js` the machines, `textures.js` everything printed on them, `screen.js` the moving pictures on their screens. `bake.js` joins all meshes that never change; mark a mesh `userData.live` if it has to stay separate. A new machine needs a spot in `SPOTS`; neighbors share their lights, because every light slows down every pixel. `Arcade.jsx` shows it behind every page and flies the camera when the route changes; `ArcadeTour.jsx` is the homepage on top of it, where the sideways scroll position moves the camera and the first stop pans towards the pointer. The room stops drawing during a game or while a rules card is open
+- `Frontend/src/settings.js` holds the player's settings (`components/Settings.jsx` is the screen) and puts them on `<html>` as classes for `app.css`. Use `isCalm()` and `.calm` for reduced motion, not the media query, and never lower the room's resolution below `QUALITIES`: it looks grainy
 - Without WebGL or a graphics chip the homepage is `FlatFloor` in `Homepage.jsx`; keep both working. The tests run without WebGL
-- `Frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `sound.js` makes the sounds, off by default
+- `Frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `sound.js` makes the sounds and `music.js` the two tunes, which are written there as notes; no audio files
 - `csce361.sql`: schema and seed data; not safe to run twice. `csce361-updates.sql`: later changes, run after it; every statement must be safe to run again
 - `.github/workflows/checks.yml`: tests, builds and vulnerability checks on every push, on Linux, so paths are case-sensitive there. Pin actions to a commit
 
@@ -43,7 +44,7 @@ Stop a running API before building the solution; it locks its own output files.
 - The browser calls `/api` on port 3000, and Vite passes it on to the API at 5013. Don't bind the API itself to the network.
 - Take the user's identity from the session cookie (`User.Identity`), never from the request body. Seats in room games are separate: each browser window holds a secret seat id, so one browser can fill several seats. Never send a seat id to other players.
 - Game rules run on the server, which also records wins (`ResultRecorder`). The browser only sends moves, and never receives hidden cards.
-- A login only works while its id is in `LoginSessions` (in memory; only hashes of the ids are saved). Registering rejects the passwords in `common-passwords.txt`.
+- A login only works while its id is in `LoginSessions` (in memory; only hashes of the ids are saved). Registering rejects the passwords in `common-passwords.txt`; the register page lists the rules of `RegisterDto`, so change them together.
 - Vite sends the pages' security headers (`vite.config.js`). `npm run lan` has a strict content security policy: anything loaded from another site has to be added there.
 - Don't return exception messages to clients; log them with `ILogger`.
 - Files containing JSX must end in `.jsx`, or the Vite build fails.
@@ -54,6 +55,7 @@ Stop a running API before building the solution; it locks its own output files.
 
 ## Gotchas
 
+- Blackjack and Video Poker are two games each: solo (`BlackjackGame`, `VideoPokerGame`) has a goal of 1,000 chips and is an ordinary one-player game, and multiplayer (`BlackjackTable`, `VideoPokerTable`) is a room game of ten rounds without a goal. The tables pass no game name to `RoomController`, so they have no solo rooms and never record results. In `RoomGame.jsx`, `Solo` and `api` connect the two.
 - A new game needs a row in the `Games` table, added in `csce361-updates.sql`, or its results aren't saved.
 - Of the room games, only solo games count for the leaderboard and a player's record, since anyone could win multiplayer against their own windows.
 - Players of room games who leave, or aren't heard from for 2 minutes, are played by the computer.

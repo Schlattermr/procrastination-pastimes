@@ -6,7 +6,8 @@ public record VideoPokerPrize(string Name, int Pays);
 /// Video poker, "jacks or better": five cards, hold what you like, and draw once. Prizes are times the bet.
 /// Reach the target to win the game; the game is lost when you can't afford the smallest bet.
 /// </summary>
-public class VideoPokerGame
+/// <param name="target">The chips to reach, or null to keep playing</param>
+public class VideoPokerGame(int? target)
 {
     public const int StartingChips = 500;
     public const int TargetChips = 1000;
@@ -20,6 +21,7 @@ public class VideoPokerGame
         new("Straight", 4), new("Three of a kind", 3), new("Two pair", 2), new("Jacks or better", 1)
     ];
 
+    private readonly int? target = target;
     private List<Card> deck = [];
 
     public int Chips { get; private set; } = StartingChips;
@@ -34,8 +36,10 @@ public class VideoPokerGame
 
     /// <summary>What the finished hand paid</summary>
     public int Won { get; private set; }
-    public bool IsWon => !IsHolding && Chips >= TargetChips;
+    public bool IsWon => !IsHolding && Chips >= target;
     public bool IsLost => !IsHolding && Chips < MinBet;
+
+    public VideoPokerGame() : this(TargetChips) { }
 
     public bool Deal(int bet) => Deal(bet, Deck.NewShuffled(GameType.Solitaire));
 

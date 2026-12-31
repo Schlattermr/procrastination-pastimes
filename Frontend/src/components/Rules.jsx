@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useArcade } from '../Arcade';
 
+// Before a game starts neither number is known, so both ways to play are explained
+const ChipGoal = ({ target, rounds }) => (
+  <>
+    <p>You start with 500 chips.</p>
+    {!rounds && <p>{target ? 'Reach' : 'Solo: reach'} {(target ?? 1000).toLocaleString('en-US')} to win the game.</p>}
+    {!target && <p>{rounds ? 'The' : 'Multiplayer: the'} most chips after {rounds ?? 10} rounds wins. Everyone plays at the same time, and there is no limit to what you can win.</p>}
+  </>
+);
+
 // What each game's rules card says. "facts" holds what only a game in progress knows.
 const RULES = {
   solitaire: () => (
@@ -87,10 +96,10 @@ const RULES = {
       </ul>
     </>
   ),
-  videopoker: ({ target = 1000 }) => (
+  videopoker: (facts) => (
     <>
       <h3>Goal</h3>
-      <p>You start with 500 chips. Reach {target.toLocaleString('en-US')} to win the game.</p>
+      <ChipGoal {...facts} />
       <h3>Each hand</h3>
       <ul>
         <li>Bet, and get five cards. Choose the ones you want to hold.</li>
@@ -110,10 +119,10 @@ const RULES = {
       </ul>
     </>
   ),
-  blackjack: ({ target = 1000 }) => (
+  blackjack: (facts) => (
     <>
       <h3>Goal</h3>
-      <p>You start with 500 chips. Reach {target.toLocaleString('en-US')} to win the game.</p>
+      <ChipGoal {...facts} />
       <h3>Each hand</h3>
       <ul>
         <li>Get closer to 21 than the dealer without going over. Face cards are worth 10, and aces 1 or 11.</li>

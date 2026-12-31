@@ -4,6 +4,7 @@ import {
   Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { isCalm } from '../settings';
 import { bake } from './bake';
 import { buildCabinet, sharedMaterials, TOP, WIDTH } from './cabinet';
 import { floorTexture, glowTexture, signTexture } from './textures';
@@ -11,12 +12,14 @@ import { floorTexture, glowTexture, signTexture } from './textures';
 // Where the machines stand: a shallow horseshoe, so the ones at the ends show their sides
 const RIGHT = [[0.76, 0, -0.08], [2.28, 0.06, -0.2], [3.8, 0.3, -0.34], [5.27, 0.8, -0.5]]; // x, z, turn
 const SPOTS = [...RIGHT.map(([x, z, turn]) => [-x, z, -turn]).reverse(), ...RIGHT];
-const HALF_ROW = 5.9; // From the middle to the edge of the last machine, seen from the front
+const HALF_VISIBLE = 3.15; // Half of what the first view shows of the row, in meters. Pointing left or right shows the rest.
+const PAN = 2.9;
 const WALL_Z = -1.5;
 const FOV = 38;
 const FLIGHT = 0.8; // Seconds
 const MAX_PIXELS = 2.8e6; // Enough for a sharp picture without filling every pixel of a 4K screen
 const FRAME = 1 / 80; // Shortest time between frames, so fast displays don't double the work
+const QUALITIES = [1, 0.87, 0.75]; // Share of the pixels in each direction. Less than this looks blurry.
 const HALF_VIEW = Math.tan(MathUtils.degToRad(FOV / 2));
 
 const colorsOf = (slug) => { // app.css decides the paint
@@ -35,7 +38,6 @@ export const createRoom = async (canvas, games) => {
   await Promise.all([document.fonts.load('80px Bungee'), document.fonts.load('20px "Press Start 2P"')]).catch(() => {});
 
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
-  const gentle = window.matchMedia('(prefers-reduced-motion: reduce)');
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -97,10 +99,10 @@ export const createRoom = async (canvas, games) => {
   neon([[0, 0.36], [0.3, 0], [0, -0.36], [-0.3, 0]], '#3fd28b', -5.6, 3.3, true);
   neon(wave, '#4fd0f5', 5.6, 3.3);
 
-  const sign = new Mesh(new PlaneGeometry(6.4, 1.6), new MeshBasicMaterial({ map: signTexture(), transparent: true }));
-  sign.position.set(0, 3.5, WALL_Z + 0.35);
+  const sign = new Mesh(new PlaneGeometry(7.3, 0.8), new MeshBasicMaterial({ map: signTexture(), transparent: true }));
+  sign.position.set(0, 3.24, WALL_Z + 0.35);
   things.add(sign);
-  const signGlow = addGlow(things, '#ff9a2e', 0, 3.5, WALL_Z + 0.2, 10, 3.6, 0.3);
+  const signGlow = addGlow(things, '#ff9a2e', 0, 3.24, WALL_Z + 0.2, 10, 2.8, 0.3);
 
   // The machines
   const shared = sharedMaterials();
@@ -199,9 +201,9 @@ export const createRoom = async (canvas, games) => {
   const stationPose = (index) => {
     const portrait = camera.aspect < 0.85;
     if (index <= 0) {
-      const distance = Math.min(Math.max(HALF_ROW / (HALF_VIEW * camera.aspect) + 1.25, 7), 13);
+      const distance = Math.min(Math.max(HALF_VISIBLE / (HALF_VIEW * camera.aspect) + 0.5, 6.1), 11);
       if (portrait) return { position: new Vector3(-6.4, 1.9, 7.2), look: new Vector3(-4.3, 1.5, 0.2) }; // Down the row from its left end
-      return { position: new Vector3(0, 1.8, distance), look: new Vector3(0, 1.95, 0) };
+      return { position: new Vector3(0, 1.75, distance), look: new Vector3(0, 1.72, 0) };
     }
     const machine = machines[index - 1];
     if (portrait) return poseAt(machine, [-1.4, 1.95, 5.6], [0, 0.92, 0]);
@@ -232,13 +234,19 @@ export const createRoom = async (canvas, games) => {
   const pose = { position: new Vector3(), look: new Vector3() };
   let flight = null; // { from, start }
   let hovered = null;
+  let peeking = false; // Pointing at a machine's tile instead of the machine
   let started = null;
   let roof = 1; // Size of the roof art, which sinks away while playing
   let last = 0;
   let drawn = false; // Whether every machine's screen has a picture
   let frame = 0;
   let slow = 0;
-  let quality = 1;
+  let smooth = 0;
+  let patience = 240; // Smooth frames before trying more pixels again
+  let level = 0; // In QUALITIES
+  let mode = 'auto';
+  let pan = 0;
+  let pointed = false; // Whether there is a mouse to follow
   const inView = new Frustum();
   const pointer = new Vector2();
   const sway = new Vector2();
@@ -246,14 +254,14 @@ export const createRoom = async (canvas, games) => {
   const render = (now) => {
     frame = 0;
     const time = now / 1000;
-    if (time - last < FRAME - 0.002) {
+    if (time - last < (mode === 'light' ? 1 / 32 : FRAME) - 0.002) {
       wake();
       return;
     }
     const step = Math.min(time - last, 0.1);
     last = time;
     started ??= time;
-    const calm = gentle.matches;
+    const calm = isCalm();
 
     const to = goal();
     if (flight) {
@@ -271,9 +279,19 @@ export const createRoom = async (canvas, games) => {
     if (view.kind === 'home' && !calm) sway.lerp(pointer, 1 - Math.exp(-step * 3));
     else sway.multiplyScalar(calm ? 0 : Math.exp(-step * 6));
     camera.position.copy(pose.position);
-    camera.position.x += sway.x * 0.22;
+    // In front of the whole row, the camera walks to the side the visitor points at, or strolls by itself
+    let aside = 0;
+    if (view.kind === 'home' && stop < 1 && camera.aspect >= 0.85) {
+      const target = machines.find(({ path }) => path === hovered)?.group.position.x;
+      if (peeking && target !== undefined) aside = MathUtils.clamp(target * 0.7, -PAN, PAN);
+      else if (pointed) aside = Math.abs(pointer.x) > 0.35 ? Math.sign(pointer.x) * MathUtils.smoothstep(Math.abs(pointer.x), 0.35, 0.95) * PAN : 0;
+      else if (!calm) aside = Math.sin(Math.max(time - started - 3, 0) * 0.16) * PAN * 0.8;
+      aside *= 1 - MathUtils.smoothstep(stop, 0, 1);
+    }
+    pan = calm ? aside : MathUtils.damp(pan, aside, 2.2, step);
+    camera.position.x += pan + sway.x * 0.22;
     camera.position.y -= sway.y * 0.1;
-    camera.lookAt(pose.look);
+    camera.lookAt(pose.look.x + pan, pose.look.y, pose.look.z);
 
     const playing = view.kind === 'game';
     const focus = Math.round(stop) - 1;
@@ -313,11 +331,20 @@ export const createRoom = async (canvas, games) => {
     renderer.shadowMap.autoUpdate = false; // Nothing that casts a shadow moves far, so one drawing is enough
 
     // Fewer pixels on devices that can't keep up
-    slow = step > 0.028 && step < 0.1 ? slow + 1 : Math.max(slow - 0.5, 0);
-    if (slow > 25 && quality > 0.5) {
-      quality *= 0.8;
-      slow = 0;
-      resize();
+    if (mode === 'auto') {
+      const late = age > 2.5 && step > 0.028 && step < 0.1; // Not while the page is still loading
+      slow = late ? slow + 1 : Math.max(slow - 0.5, 0);
+      smooth = late ? 0 : smooth + 1;
+      if (slow > 25 && level < QUALITIES.length - 1) {
+        level++;
+        patience *= 2;
+        slow = smooth = 0;
+        resize();
+      } else if (level > 0 && smooth > patience) { // Something else was keeping the graphics chip busy
+        level--;
+        smooth = 0;
+        resize();
+      }
     }
 
     // Once the page's own machine covers the view, or nothing moves, there is nothing left to draw
@@ -329,8 +356,9 @@ export const createRoom = async (canvas, games) => {
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
-    const most = Math.min(window.devicePixelRatio, small ? 1.5 : 2, Math.sqrt(MAX_PIXELS / (width * height)));
-    renderer.setPixelRatio(most * quality);
+    const wanted = mode === 'sharp' ? Math.max(window.devicePixelRatio, 1.5) : window.devicePixelRatio;
+    const most = Math.min(wanted, small ? 1.5 : 2, Math.sqrt((mode === 'sharp' ? 2 : 1) * MAX_PIXELS / (width * height)));
+    renderer.setPixelRatio(most * QUALITIES[level]);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -355,18 +383,32 @@ export const createRoom = async (canvas, games) => {
   };
 
   const onPointer = (e) => {
-    if (e.pointerType === 'mouse') pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    if (e.pointerType !== 'mouse') return;
+    pointed = true;
+    pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
   };
   window.addEventListener('resize', resize);
   window.addEventListener('pointermove', onPointer);
   document.addEventListener('visibilitychange', wake);
-  gentle.addEventListener('change', wake);
 
   return {
     pick,
     rest: (value) => { resting = value; wake(); },
-    hover: (path) => { hovered = path; wake(); },
+    hover: (path, peek = false) => { hovered = path; peeking = peek; wake(); },
+    setQuality: (next) => {
+      if (next !== mode) {
+        mode = next;
+        level = 0;
+        resize();
+      }
+      wake();
+    },
     setStop: (value) => { stop = MathUtils.clamp(value, 0, machines.length); wake(); },
+    leap: (value) => {
+      flight = { from: { position: pose.position.clone(), look: pose.look.clone() }, between: stop >= 1 && value >= 1 };
+      stop = value;
+      wake();
+    },
     setLeaders: (rows) => {
       machines.forEach(({ name, screen }) => screen.setLeader(rows.find((row) => row.GameName === name) ?? null));
       drawn = false;
@@ -385,7 +427,6 @@ export const createRoom = async (canvas, games) => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointer);
       document.removeEventListener('visibilitychange', wake);
-      gentle.removeEventListener('change', wake);
       scene.traverse(({ geometry, material }) => {
         geometry?.dispose();
         for (const one of [material].flat()) { one?.map?.dispose(); one?.dispose(); }

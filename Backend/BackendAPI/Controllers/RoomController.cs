@@ -9,9 +9,10 @@ namespace BackendAPI.Controllers;
 // Everything that games with several players have in common: solo games, lobbies, polling and leaving.
 // Players are identified by their seat's secret id rather than their login, so guests can play
 // and several windows of the same browser can each have their own seat.
+// gameName is null if playing alone is a different game with its own controller; then there are no solo rooms and nothing is recorded.
 [ApiController]
 [Route("api/[controller]")]
-public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultRecorder results, string gameName) : ControllerBase
+public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultRecorder results, string? gameName) : ControllerBase
     where TGame : class, ITableGame<TGame>
 {
     /// <summary>What one player may see. Never include hidden cards that aren't theirs.</summary>
@@ -21,6 +22,7 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
     [EnableRateLimiting("newGame")]
     public IActionResult Solo(RoomStartDto start)
     {
+        if (gameName == null) return NotFound();
         var room = rooms.Create(isSolo: true);
         lock (room)
         {
@@ -83,7 +85,7 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
             return played;
         }, error);
 
-        if (wonSolo is { } won)
+        if (wonSolo is { } won && gameName != null)
         {
             await results.RecordAsync(User, gameName, won);
         }

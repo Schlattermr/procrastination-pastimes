@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { isCalm } from './settings';
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 let dropped = false;
@@ -31,7 +32,7 @@ export function useCardFlow() {
     const now = { places: new Map(), backs: new Set(), ids: new Map() };
     const { places, backs, ids } = last.current;
     const canAnimate = Boolean(root.animate);
-    const gentle = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const gentle = isCalm();
     let dealt = 0;
     let moved = false;
 

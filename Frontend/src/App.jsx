@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import '@fontsource/bungee/latin-400.css';
 import '@fontsource/press-start-2p/latin-400.css';
@@ -14,31 +14,14 @@ import Homepage from './components/Homepage';
 import MemoryGame from './components/MemoryGame';
 import PokerGame from './components/PokerGame';
 import RecordPage from './components/Progress';
+import Settings, { MuteButton, Sounds } from './components/Settings';
 import SolitaireGame from './components/SolitaireGame';
 import StandoffGame from './components/StandoffGame';
 import VideoPokerGame from './components/VideoPokerGame';
 import { GAMES } from './games';
 import { FlowLink, PageFlow } from './PageFlow';
-import { isSoundOn, play, setSoundOn } from './sound';
 import { UserProvider, useUser } from './UserContext';
 import './app.css';
-
-const SoundButton = () => {
-  const [on, setOn] = useState(isSoundOn);
-
-  // Every button and card clicks when pressed
-  useEffect(() => {
-    const press = (e) => e.target.closest?.('.button, .card[role="button"], button.slot') && play('press');
-    document.addEventListener('click', press);
-    return () => document.removeEventListener('click', press);
-  }, []);
-
-  const toggle = () => {
-    setSoundOn(!on);
-    setOn(!on);
-  };
-  return <button className="button quiet" onClick={toggle}>Sound {on ? 'on' : 'off'}</button>;
-};
 
 const NavBar = () => {
   const { username, setUsername } = useUser();
@@ -64,7 +47,8 @@ const NavBar = () => {
         {GAMES.map(({ name, slug, path }) => <FlowLink nav key={slug} to={path} className={slug}>{name}</FlowLink>)}
       </span>
       <span className="nav-user">
-        <SoundButton />
+        <MuteButton />
+        <Settings />
         {username ? (
           <>
             <FlowLink to="/record" className="nav-name">{username}</FlowLink>
@@ -82,6 +66,7 @@ const App = () => (
   <UserProvider>
     <Arcade>
       <PageFlow />
+      <Sounds />
       <a className="skip-link" href="#main">Skip to the game</a>
       <NavBar />
       <main id="main" tabIndex={-1}>
