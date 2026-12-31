@@ -13,7 +13,8 @@ const block = (message) => {
 const isConnectionString = (line) =>
   /(?:server|data source|user id|uid|database|initial catalog)\s*=/i.test(line) &&
   /(?:password|pwd)\s*=\s*(?![<*${"'\s;])[^;"'\s]+/i.test(line);
-const LITERAL = /(?:password|passwd|pwd|secret|api_?key|access_?token)["']?\s*[:=]\s*(["'])(?![<*${])[^"'\s]{4,}\1/i;
+// The autocomplete values new-password and current-password are labels for the browser, not passwords
+const LITERAL = /(?:password|passwd|pwd|secret|api_?key|access_?token)["']?\s*[:=]\s*(["'])(?!(?:new|current)-password\1)(?![<*${])[^"'\s]{4,}\1/i;
 // Formats that are always credentials: private keys, and GitHub, AWS, Anthropic, Slack, Google and npm tokens
 const KNOWN_TOKEN =
   /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_\w{50}|AKIA[A-Z0-9]{16}|sk-ant-[\w-]{20}|xox[abprs]-[\w-]{10}|AIza[\w-]{35}|npm_[A-Za-z0-9]{36})/;

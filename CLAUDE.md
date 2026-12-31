@@ -7,11 +7,11 @@ Card games (Solitaire and Blackjack for one player; Standoff and Poker for 1 to 
 Run from the repo root unless noted.
 
 - API: `dotnet run --project Backend/BackendAPI/BackendAPI.csproj` (http://localhost:5013)
-- Frontend: `npm start` in `frontend/` (http://localhost:3000)
-- Share on the local network: `npm run lan` in `frontend/` (serves the built app, not the source)
+- Frontend: `npm start` in `Frontend/` (http://localhost:3000)
+- Share on the local network: `npm run lan` in `Frontend/` (serves the built app, not the source)
 - Backend tests: `dotnet test Backend/UnitTests/UnitTests.csproj`
-- Frontend tests: `npm test -- --run` in `frontend/` (plain `npm test` stays in watch mode)
-- Build everything: `dotnet build CardGameApp.sln`, and `npm run build` in `frontend/`
+- Frontend tests: `npm test -- --run` in `Frontend/` (plain `npm test` stays in watch mode)
+- Build everything: `dotnet build CardGameApp.sln`, and `npm run build` in `Frontend/`
 
 Stop a running API before building the solution; it locks its own output files.
 
@@ -22,17 +22,15 @@ Stop a running API before building the solution; it locks its own output files.
 - `Backend/Engines`: game rules and models, no I/O; covered by `Backend/UnitTests`. `SolitaireGame`, `BlackjackGame`, `StandoffGame` and `PokerGame` are the entry points. Games with several players implement `ITableGame`
 - `Backend/Accessors`: all SQL, using parameterized queries through `DatabaseUtilities`
 - `Backend/View`: leftover MVC project, not used by the React app
-- `frontend/src/components`: one component per page, plus `PlayingCard`
-- `Backend/BackendAPI/Controllers/RoomController.cs` and `frontend/src/components/RoomGame.jsx`: menu, lobby and seats shared by Standoff and Poker
-- `frontend/src/useGame.js` (one-player games) and `useRoom.js` (Standoff and Poker, polls every second in multiplayer): all server requests go through `api.js`
-- `frontend/src/components/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
-- `frontend/src/components/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games.js` lists the machines, and `app.css` holds the design tokens and each machine's colors
-- `frontend/src/arcade/`: the 3D room (three.js, loaded separately from the rest). `room.js` has the lights, camera positions and drawing loop, `cabinet.js` the machines, `textures.js` everything printed on them. `bake.js` joins all meshes that never change; mark a mesh `userData.live` if it has to stay separate. `Arcade.jsx` shows it behind every page and flies the camera when the route changes; `ArcadeTour.jsx` is the homepage on top of it, where the sideways scroll position moves the camera. The room draws at half speed when nobody moves it, and stops during a game or while a rules card is open
+- `Frontend/src/components`: one component per page, plus `PlayingCard`
+- `Backend/BackendAPI/Controllers/RoomController.cs` and `Frontend/src/components/RoomGame.jsx`: menu, lobby and seats shared by Standoff and Poker
+- `Frontend/src/useGame.js` (one-player games) and `useRoom.js` (Standoff and Poker, polls every second in multiplayer): all server requests go through `api.js`
+- `Frontend/src/components/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
+- `Frontend/src/components/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games.js` lists the machines, and `app.css` holds the design tokens and each machine's colors
+- `Frontend/src/arcade/`: the 3D room (three.js, loaded separately from the rest). `room.js` has the lights, camera positions and drawing loop, `cabinet.js` the machines, `textures.js` everything printed on them. `bake.js` joins all meshes that never change; mark a mesh `userData.live` if it has to stay separate. `Arcade.jsx` shows it behind every page and flies the camera when the route changes; `ArcadeTour.jsx` is the homepage on top of it, where the sideways scroll position moves the camera. The room draws at half speed when nobody moves it, and stops during a game or while a rules card is open
 - Without WebGL or a graphics chip the homepage is `FlatFloor` in `Homepage.jsx`; keep both working. The tests run without WebGL
-- `frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `sound.js` makes the sounds, off by default
+- `Frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `sound.js` makes the sounds, off by default
 - `csce361.sql`: schema and seed data; not safe to run twice
-
-Git tracks both `Backend/` and `backend/` paths. They are the same folder on Windows; don't try to "fix" the casing in passing.
 
 ## Rules
 

@@ -44,10 +44,10 @@ If it is already set, leave it alone unless the API can't connect in step 5.
 
 ## 4. Packages and tests
 
-- `npm ci` in `frontend/`
+- `npm ci` in `Frontend/`
 - `dotnet build CardGameApp.sln`
 - `dotnet test Backend/UnitTests/UnitTests.csproj`
-- `npm test -- --run` in `frontend/`
+- `npm test -- --run` in `Frontend/`
 
 ## 5. Check that it runs
 

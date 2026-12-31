@@ -36,8 +36,8 @@ const suites = [
   },
   {
     name: 'frontend',
-    matches: (file) => /^frontend\/.*\.(jsx?|css|html|json)$/.test(file),
-    check: () => run('Frontend tests', 'npm test -- --run', 'frontend'),
+    matches: (file) => /^Frontend\/.*\.(jsx?|css|html|json)$/.test(file),
+    check: () => run('Frontend tests', 'npm test -- --run', 'Frontend'),
   },
 ];
 
