@@ -43,6 +43,7 @@ const useFlow = () => {
 
 export const FlowLink = ({ to, nav = false, ...props }) => {
   const flow = useFlow();
+  const { pathname } = useLocation();
   const Element = nav ? NavLink : Link;
-  return <Element to={to} onClick={(e) => flow(e, to)} {...props} />;
+  return <Element to={to} state={{ from: pathname }} onClick={(e) => flow(e, to)} {...props} />;
 };

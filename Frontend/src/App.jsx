@@ -9,6 +9,7 @@ import { Arcade } from './Arcade';
 import AuthPage from './components/AuthPage';
 import BlackjackGame from './components/BlackjackGame';
 import CrazyEightsGame from './components/CrazyEightsGame';
+import Failure from './components/Failure';
 import HeartsGame from './components/HeartsGame';
 import Homepage from './components/Homepage';
 import MemoryGame from './components/MemoryGame';
@@ -29,8 +30,12 @@ const NavBar = () => {
 
   // The games don't all fit on a small screen, so keep the current one in sight
   useEffect(() => {
-    document.querySelector('.nav-games .active')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
-  }, [pathname]);
+    const show = () => document.querySelector('.nav-games .active')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+    show();
+    document.fonts?.ready.then(show); // The names change width with their font
+    window.addEventListener('resize', show); // Such as turning a phone
+    return () => window.removeEventListener('resize', show);
+  }, [pathname, username]);
 
   const logOut = async () => {
     try {
@@ -62,6 +67,29 @@ const NavBar = () => {
   );
 };
 
+const Pages = () => {
+  const { pathname } = useLocation();
+  return (
+    <Failure key={pathname}>
+      <Routes>
+        <Route path="/homepage" element={<Homepage />} />
+        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/record" element={<RecordPage />} />
+        <Route path="/standoff" element={<StandoffGame />} />
+        <Route path="/blackjack" element={<BlackjackGame />} />
+        <Route path="/poker" element={<PokerGame />} />
+        <Route path="/solitaire" element={<SolitaireGame />} />
+        <Route path="/crazyeights" element={<CrazyEightsGame />} />
+        <Route path="/hearts" element={<HeartsGame />} />
+        <Route path="/memory" element={<MemoryGame />} />
+        <Route path="/videopoker" element={<VideoPokerGame />} />
+        <Route path="*" element={<Navigate to="/homepage" replace />} />
+      </Routes>
+    </Failure>
+  );
+};
+
 const App = () => (
   <UserProvider>
     <Arcade>
@@ -70,21 +98,7 @@ const App = () => (
       <a className="skip-link" href="#main">Skip to the game</a>
       <NavBar />
       <main id="main" tabIndex={-1}>
-        <Routes>
-          <Route path="/homepage" element={<Homepage />} />
-          <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-          <Route path="/register" element={<AuthPage key="register" mode="register" />} />
-          <Route path="/record" element={<RecordPage />} />
-          <Route path="/standoff" element={<StandoffGame />} />
-          <Route path="/blackjack" element={<BlackjackGame />} />
-          <Route path="/poker" element={<PokerGame />} />
-          <Route path="/solitaire" element={<SolitaireGame />} />
-          <Route path="/crazyeights" element={<CrazyEightsGame />} />
-          <Route path="/hearts" element={<HeartsGame />} />
-          <Route path="/memory" element={<MemoryGame />} />
-          <Route path="/videopoker" element={<VideoPokerGame />} />
-          <Route path="*" element={<Navigate to="/homepage" replace />} />
-        </Routes>
+        <Pages />
       </main>
     </Arcade>
   </UserProvider>

@@ -46,7 +46,9 @@ const MemoryTable = ({ room, act, leave, error }) => {
     title = `All pairs in ${game.turnCount} turns${outcome === 'win' ? '!' : `. Try for ${game.limit}.`}`;
   }
 
-  let status = yourTurn ? 'Your turn. Turn over two cards.' : `${nameOf(game.turn)} is next…`;
+  let status = '';
+  if (yourTurn) status = 'Your turn. Turn over two cards.';
+  else if (!over) status = `${nameOf(game.turn)} is next…`; // Afterwards it's nobody's turn
   if (next) status = both ? `${nameOf(next.seat)} ${next.match ? 'found a pair!' : `${next.seat === you ? 'have' : 'has'} no match.`}` : `${nameOf(next.seat)} ${next.seat === you ? 'turn' : 'turns'} over a card…`;
   else if (yourTurn && game.pick) status = 'Where is its match?';
 

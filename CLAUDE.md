@@ -29,6 +29,7 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/useGame.js` (one-player games) and `useRoom.js` (room games, polls every second in multiplayer; `useReveal` keeps a finished round on screen for a moment): all server requests go through `api.js`
 - `Frontend/src/components/Invite.jsx`: invite link and QR code. `/network-address` in `vite.config.js` tells it the address other devices can reach
 - `Frontend/src/components/Progress.jsx`: the record page, and what a player earned after a game
+- `Frontend/src/components/Failure.jsx`: catches a page that crashes, so the rest of the site stays. `Close.jsx`: the close button (and Escape) of the pages on top of the arcade, such as the login and the record
 - `Frontend/src/components/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
 - `Frontend/src/components/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games.js` lists the machines, and `app.css` holds the design tokens and each machine's colors
 - `Frontend/src/arcade/`: the 3D room (three.js, loaded separately from the rest). `room.js` has the lights, camera positions and drawing loop, `cabinet.js` the machines, `textures.js` everything printed on them, `screen.js` the moving pictures on their screens. `bake.js` joins all meshes that never change; mark a mesh `userData.live` if it has to stay separate. A new machine needs a spot in `SPOTS`; neighbors share their lights, because every light slows down every pixel. `Arcade.jsx` shows it behind every page and flies the camera when the route changes; `ArcadeTour.jsx` is the homepage on top of it, where the sideways scroll position moves the camera and the first stop pans towards the pointer. The room stops drawing during a game or while a rules card is open
@@ -55,6 +56,7 @@ Stop a running API before building the solution; it locks its own output files.
 
 ## Gotchas
 
+- When a room game is over, nobody is next: `game.turn` is null, so don't look up a name with it.
 - Blackjack and Video Poker are two games each: solo (`BlackjackGame`, `VideoPokerGame`) has a goal of 1,000 chips and is an ordinary one-player game, and multiplayer (`BlackjackTable`, `VideoPokerTable`) is a room game of ten rounds without a goal. The tables pass no game name to `RoomController`, so they have no solo rooms and never record results. In `RoomGame.jsx`, `Solo` and `api` connect the two.
 - A new game needs a row in the `Games` table, added in `csce361-updates.sql`, or its results aren't saved.
 - Of the room games, only solo games count for the leaderboard and a player's record, since anyone could win multiplayer against their own windows.

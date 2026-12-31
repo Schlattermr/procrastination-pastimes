@@ -1,32 +1,38 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { api } from '../api';
 import { useUser } from '../UserContext';
+import Close from './Close';
 
 const days = (count) => `${count} ${count === 1 ? 'day' : 'days'}`;
 
 // The logged-in player's record: null while loading or for guests, undefined if that failed
 export const useStats = () => {
-  const { username } = useUser();
+  const { username, setUsername } = useUser();
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
     if (!username) return undefined;
     let gone = false;
     api('stats')
-      .then(({ ok, data }) => !gone && setStats(ok ? data : undefined))
+      .then(({ ok, status, data }) => {
+        if (gone) return;
+        if (status === 401) setUsername(null); // The login has run out
+        else setStats(ok ? data : undefined);
+      })
       .catch(() => !gone && setStats(undefined));
     return () => { gone = true; };
-  }, [username]);
+  }, [username, setUsername]);
 
   return username ? stats : null;
 };
 
 // Shown when a game that counts is over: what the player earned with it
 export const Earned = ({ won }) => {
+  const { pathname } = useLocation();
   const { username } = useUser();
   const stats = useStats();
-  if (!username) return won && <p><Link to="/login">Log in</Link> before your next win to keep your record and get on the leaderboard.</p>;
+  if (!username) return won && <p><Link to="/login" state={{ from: pathname }}>Log in</Link> before your next win to keep your record and get on the leaderboard.</p>;
   const earned = stats?.achievements.filter(({ isNew }) => isNew) ?? [];
   return (
     <>
@@ -69,19 +75,22 @@ export const DailyScores = () => {
 // The player's own page
 const RecordPage = () => {
   const { username } = useUser();
+  const { state } = useLocation(); // Where to go back to
   const stats = useStats();
 
   if (!username) {
     return (
       <div className="auth record">
+        <Close />
         <h1>Your record</h1>
-        <p><Link to="/login">Log in</Link> to keep track of your wins, streaks and achievements.</p>
+        <p><Link to="/login" state={state}>Log in</Link> to keep track of your wins, streaks and achievements.</p>
       </div>
     );
   }
   if (!stats) {
     return (
       <div className="auth record">
+        <Close />
         <h1>Your record</h1>
         <p role="status">{stats === null ? 'Loading…' : "Your record isn't available right now."}</p>
       </div>
@@ -90,6 +99,7 @@ const RecordPage = () => {
 
   return (
     <div className="auth record">
+      <Close />
       <h1>{username}</h1>
       <dl className="streaks">
         <div><dt>Winning streak</dt><dd>{days(stats.dayStreak)}</dd></div>

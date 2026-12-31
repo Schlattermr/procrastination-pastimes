@@ -27,10 +27,12 @@ export function useRoom(name) {
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(() => sessionStorage.getItem(storageKey) !== null);
   const [error, setError] = useState('');
+  const acting = useRef(0); // Moves that are on their way
   const latest = useRef(0); // Ignore responses that arrive after a newer request was sent
 
   const request = useCallback(async (path, body) => {
     const number = ++latest.current;
+    if (body) acting.current++;
     try {
       const response = await api(`${name}/${path}`, body ? { method: 'POST', body } : undefined);
       if (number !== latest.current) return response.ok;
@@ -49,6 +51,8 @@ export function useRoom(name) {
     } catch {
       if (number === latest.current) setError(OFFLINE);
       return false;
+    } finally {
+      if (body) acting.current--;
     }
   }, [name, storageKey]);
 
@@ -66,8 +70,21 @@ export function useRoom(name) {
 
   // Pick up where this window left off
   useEffect(() => {
-    const seat = sessionStorage.getItem(storageKey);
-    if (seat) request(seat).finally(() => setLoading(false));
+    let gone = false;
+    let timer;
+    const load = async () => {
+      const seat = sessionStorage.getItem(storageKey);
+      const found = !seat || await request(seat);
+      if (gone) return;
+      // The seat is only forgotten if the game is gone. Otherwise the server may be restarting, so keep trying.
+      if (!found && sessionStorage.getItem(storageKey) !== null) timer = setTimeout(load, POLL_MS * 2);
+      else setLoading(false);
+    };
+    load();
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
   }, [request, storageKey]);
 
   // Keep up with the other players
@@ -77,7 +94,7 @@ export function useRoom(name) {
     let waiting = false;
     const poll = async () => {
       const seat = sessionStorage.getItem(storageKey);
-      if (waiting || !seat) return;
+      if (waiting || acting.current || !seat) return;
       waiting = true;
       await request(seat);
       waiting = false;

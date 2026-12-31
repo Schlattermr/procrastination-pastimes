@@ -1,4 +1,7 @@
 namespace Accessors;
+
+public record UserRow(int UserId, string Username);
+
 /*
  *  Handles all data operations related to user information, such as retrieving user profiles, 
  *  creating accounts, validating login credentials, and managing user sessions.
@@ -24,11 +27,11 @@ public class UserAccessor
     }
 
     /*
-     *  Gets userId from username
+     *  Finds a user, and their username as they registered it: upper and lower case don't matter for logging in
      */
-    public async Task<int?> GetUserIdAsync(string username, string connectionString)
+    public async Task<UserRow?> FindAsync(string username, string connectionString)
     {
-        var query = "SELECT UserId FROM Users WHERE Username = @Username";
+        var query = "SELECT UserId, Username FROM Users WHERE Username = @Username";
         var parameters = new Dictionary<string, object>
         {
             {"@Username", username}
@@ -36,11 +39,7 @@ public class UserAccessor
 
         var result = await DatabaseUtilities.ExecuteQueryAsync(query, parameters, connectionString);
 
-        if(result.Count > 0) {
-            return (int?)result[0]["UserId"];
-        } else {
-            return null;    // Return null if there is no user with that username
-        }
+        return result.Count > 0 ? new UserRow((int)result[0]["UserId"], (string)result[0]["Username"]) : null;
     }
 
     /*

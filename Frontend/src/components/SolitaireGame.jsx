@@ -30,7 +30,7 @@ const Klondike = ({ daily }) => {
 
   const move = async (source, to) => {
     const result = await run('move', { ...source, to });
-    if (!result) {
+    if (result === false) {
       setMessage("That card can't go there.");
       setDropped(false);
       play('bad');

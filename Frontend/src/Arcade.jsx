@@ -26,6 +26,7 @@ export const Arcade = ({ children }) => {
   const settings = useSettings();
   const is3D = supported && settings.room !== 'off';
   const [room, setRoom] = useState(null);
+  const [losses, setLosses] = useState(0); // Times the graphics chip dropped the picture, for example after the computer slept
   const canvasRef = useRef(null);
   const { pathname } = useLocation();
   const shown = useRef(null);
@@ -34,8 +35,11 @@ export const Arcade = ({ children }) => {
     if (!is3D) return undefined;
     let created;
     let gone = false;
+    const canvas = canvasRef.current;
+    const onLost = () => (losses < 3 ? setLosses(losses + 1) : setSupported(false));
+    canvas.addEventListener('webglcontextlost', onLost);
     import('./arcade/room')
-      .then(({ createRoom }) => createRoom(canvasRef.current, GAMES))
+      .then(({ createRoom }) => createRoom(canvas, GAMES))
       .then((made) => {
         if (gone) made.dispose();
         else setRoom(created = made);
@@ -46,11 +50,12 @@ export const Arcade = ({ children }) => {
       });
     return () => {
       gone = true;
+      canvas.removeEventListener('webglcontextlost', onLost);
       created?.dispose();
       setRoom(null);
       shown.current = null;
     };
-  }, [is3D]);
+  }, [is3D, losses]);
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('is-3d', is3D);
@@ -68,7 +73,7 @@ export const Arcade = ({ children }) => {
 
   return (
     <ArcadeContext value={{ supported, is3D, room }}>
-      {is3D && <canvas ref={canvasRef} className={`arcade-room ${room ? 'lit' : ''} ${viewOf(pathname).kind === 'home' ? '' : 'dimmed'}`} aria-hidden="true" />}
+      {is3D && <canvas key={losses} ref={canvasRef} className={`arcade-room ${room ? 'lit' : ''} ${viewOf(pathname).kind === 'home' ? '' : 'dimmed'}`} aria-hidden="true" />}
       {children}
     </ArcadeContext>
   );

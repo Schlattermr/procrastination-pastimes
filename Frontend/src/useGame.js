@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from './api';
 
-const OFFLINE = "Can't reach the game server. Check that the API is running.";
+const OFFLINE = "Can't reach the game server. Trying again…";
+const RETRY_MS = 4000;
 
 // Loads the game in progress, or starts a new one, and sends moves to the server.
 // A variant, such as Solitaire's daily deal, is a separate game that is started in its own way.
@@ -39,24 +40,36 @@ export function useGame(name, variant) {
     return response?.ok ?? false;
   }, [name, variant, request]);
 
-  // Returns the new state, or null if the move was rejected
+  // Returns the new state, false if the move isn't allowed, or null if it wasn't sent or the server had a problem
   const act = useCallback(
     async (action, body) => {
       const response = await request(`${name}/${localStorage.getItem(storageKey)}/${action}`, { method: 'POST', body });
       // Another tab may have changed this game, so show how it really is
       if (response?.status === 400) await request(`${name}/${localStorage.getItem(storageKey)}`);
       if (response?.status === 404) setError('This game has expired. Start a new one.');
-      return response?.ok ? response.data : null;
+      if (response?.ok) return response.data;
+      return response?.status === 400 ? false : null;
     },
     [name, request, storageKey]
   );
 
+  // Keeps trying until there is a game, for example while the server restarts. Only a game that's really gone is replaced.
   useEffect(() => {
-    (async () => {
+    let gone = false;
+    let timer;
+    const load = async () => {
       const id = localStorage.getItem(storageKey);
       const response = id && (await request(`${name}/${id}`));
-      if (!id || (response && !response.ok)) await newGame();
-    })();
+      if (gone || response?.ok) return;
+      if (id && response?.status !== 404) setError(OFFLINE);
+      else if (await newGame()) return;
+      if (!gone) timer = setTimeout(load, RETRY_MS);
+    };
+    load();
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
   }, [name, newGame, request, storageKey]);
 
   return { game, error, newGame, act };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { GAMES } from '../games';
 import { useRoom } from '../useRoom';
 import { useUser } from '../UserContext';
@@ -15,7 +15,7 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from
 // A game for several players: the menu, the lobby, and then the game's own Table.
 // If playing alone is a different game, Solo shows it, soloText describes it, and api names the controller of the shared one.
 const RoomGame = ({ name, title, Table, Solo, soloText, api = name }) => {
-  const { room, loading, error, enter, act, leave } = useRoom(api);
+  const { room, loading, error, enter: request, act, leave } = useRoom(api);
   const [params] = useSearchParams();
   const soloKey = `${name}-solo`; // So a reload doesn't go back to the menu
   const [alone, setAlone] = useState(() => sessionStorage.getItem(soloKey) !== null);
@@ -25,8 +25,19 @@ const RoomGame = ({ name, title, Table, Solo, soloText, api = name }) => {
   }
   const playAlone = Solo && (() => { sessionStorage.setItem(soloKey, 'yes'); setAlone(true); });
 
-  if (loading) return <Cabinet game={name} title={title}><p className="status" role="status">Dealing…</p></Cabinet>;
-  if (!room) return <Menu game={name} title={title} enter={enter} error={error} playAlone={playAlone} soloText={soloText} />;
+  const enter = async (path, body) => {
+    if (room) await leave(); // Invited to another game
+    const entered = await request(path, body);
+    if (entered) {
+      sessionStorage.removeItem(soloKey);
+      setAlone(false);
+    }
+    return entered;
+  };
+  const invitedElsewhere = params.has('join') && params.get('join').toUpperCase() !== room?.code;
+
+  if (loading) return <Cabinet game={name} title={title}><p className="status" role="status">{error || 'Dealing…'}</p></Cabinet>;
+  if (!room || invitedElsewhere) return <Menu game={name} title={title} enter={enter} error={error} playAlone={playAlone} soloText={soloText} />;
   if (!room.game) return <Lobby name={name} title={title} room={room} act={act} leave={leave} error={error} />;
   return <Table room={room} act={act} leave={leave} error={error} />;
 };
@@ -170,12 +181,17 @@ export const outcomeOf = ({ over, winners, you }, nameOf) => {
 
 // Shown by the Table when the game is over
 export const RoomResult = ({ room, title, won, act }) => {
+  const { pathname } = useLocation();
+  // Keep the same computers, and let more fill in for people who left if there would be too few players
+  const [fewest] = seatsOf(pathname.slice(1));
+  const people = room.players.filter((player) => !player.computer && !player.away).length;
+  const computers = Math.max(room.players.filter((player) => player.computer).length, fewest - people);
   return (
     <div className="panel result" role="alert">
       <h2>{title}</h2>
       {room.solo && <Earned won={won} />}
       {room.isHost ? (
-        <button className="button" onClick={() => act('start', { computers: room.players.filter((p) => p.computer).length })}>
+        <button className="button" onClick={() => act('start', { computers })}>
           Play again
         </button>
       ) : (

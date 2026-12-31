@@ -153,7 +153,7 @@ test('the rules can be read during a game', async () => {
 
 test('registering also logs in', async () => {
   responses['auth/register'] = [200, 'ok'];
-  responses['auth/login'] = [200, 'ok'];
+  responses['auth/login'] = [200, { username: 'casey' }];
   open('/register');
   fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'casey' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'made-up-pass' } });
@@ -467,4 +467,61 @@ test('video poker with friends shows how they did, and waits for them', async ()
   expect(await screen.findByText('Flush: +300')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Draw 5' }));
   expect(await screen.findByText('No prize this time. Waiting for sam…')).toBeInTheDocument();
+});
+
+test('finished games show who won, although nobody is next', async () => {
+  const card = { number: 9, suit: 0 };
+  const ended = { ...standoff, over: true, winners: [1] };
+  responses['memory/ABCD/seat-1'] = [200, {
+    ...ended, game: { taken: [{ turn: 1, seat: 1, card }, { turn: 1, seat: 1, card }], pick: null, turns: [], turnCount: 1, limit: null, scores: [0, 1], turn: null },
+  }];
+  responses['crazyeights/ABCD/seat-1'] = [200, {
+    ...ended, game: { hand: [{ card, fits: false }], top: card, suit: 0, stockCount: 3, turn: null, hasDrawn: false, seats: [{ cards: 1, last: null }, { cards: 0, last: null }] },
+  }];
+  for (const game of ['memory', 'crazyeights']) {
+    sessionStorage.setItem(`${game}-seat`, 'ABCD/seat-1');
+    const { unmount } = open(`/${game}`);
+    expect(await screen.findByRole('heading', { name: 'Computer won.' })).toBeInTheDocument();
+    unmount();
+  }
+});
+
+test('a page that breaks says so, and the rest of the arcade still works', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  responses.solitaire = [200, { ...solitaire, tableau: null }];
+  open('/solitaire');
+  expect(await screen.findByRole('heading', { name: 'Out of order' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: 'Back to the arcade' }));
+  expect(await screen.findByRole('link', { name: 'Play Solitaire' })).toBeInTheDocument();
+});
+
+test('the login closes with its button or Escape, and goes back to the game', async () => {
+  open('/blackjack');
+  for (const close of [() => fireEvent.click(screen.getByRole('button', { name: 'Close' })), () => fireEvent.keyDown(window, { key: 'Escape' })]) {
+    fireEvent.click(screen.getByRole('link', { name: 'Log in' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Create an account' }));
+    expect(await screen.findByRole('heading', { name: 'Register' })).toBeInTheDocument();
+    close();
+    expect(await screen.findByRole('heading', { name: 'Blackjack' })).toBeInTheDocument();
+  }
+});
+
+test('an invite replaces the game this window was still in', async () => {
+  sessionStorage.setItem('standoff-seat', 'ABCD/seat-1');
+  responses['standoff/ABCD/seat-1'] = [200, { ...standoff, over: true, winners: [0] }];
+  responses['standoff/ABCD/seat-1/leave'] = [200, {}];
+  responses['standoff/join/WXYZ'] = [200, { ...lobby, code: 'WXYZ', isHost: false, you: 1 }];
+  open('/standoff?join=WXYZ');
+  fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'sam' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Join game WXYZ' }));
+  expect(await screen.findByText(/Waiting for the host/)).toBeInTheDocument();
+  expect(fetch.mock.calls.some(([url]) => url.endsWith('ABCD/seat-1/leave'))).toBe(true);
+});
+
+test('playing again fills the seats of people who left', async () => {
+  sessionStorage.setItem('standoff-seat', 'ABCD/seat-1');
+  responses['standoff/ABCD/seat-1'] = [200, { ...standoff, solo: false, over: true, winners: [0], players: [{ name: 'casey', computer: false, away: false }, { name: 'sam', computer: false, away: true }] }];
+  open('/standoff');
+  fireEvent.click(await screen.findByRole('button', { name: 'Play again' }));
+  await waitFor(() => expect(bodyOf('/start')).toEqual({ computers: 1 }));
 });

@@ -31,7 +31,9 @@ const CrazyEightsTable = ({ room, act, leave, error }) => {
   };
 
   const { outcome, title } = outcomeOf(room, nameOf);
-  let status = yourTurn ? `Play a ${game.top.number === 8 ? '' : 'matching number, a '}${SUITS[game.suit].slice(0, -1)} or an eight.` : `Waiting for ${nameOf(game.turn)}…`;
+  let status = '';
+  if (yourTurn) status = `Play a ${game.top.number === 8 ? '' : 'matching number, a '}${SUITS[game.suit].slice(0, -1)} or an eight.`;
+  else if (!over) status = `Waiting for ${nameOf(game.turn)}…`; // Afterwards it's nobody's turn
   if (choosing) status = 'Which suit comes next?';
   else if (yourTurn && game.hasDrawn) status = 'That one fits. Play a card, or keep it.';
   else if (yourTurn && !game.hand.some(({ fits }) => fits)) status = 'Nothing fits. Draw a card.';

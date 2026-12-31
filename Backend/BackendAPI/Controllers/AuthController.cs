@@ -60,10 +60,8 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var userId = await _userAccessor.GetUserIdAsync(dto.Username, _connectionString);
-            var passwordHash = userId.HasValue
-                ? await _userAccessor.GetPasswordHashAsync(userId.Value, _connectionString)
-                : null;
+            var user = await _userAccessor.FindAsync(dto.Username, _connectionString);
+            var passwordHash = user == null ? null : await _userAccessor.GetPasswordHashAsync(user.UserId, _connectionString);
 
             var isPasswordValid = VerifyPassword(dto.Password, passwordHash ?? DummyHash);
             if (passwordHash == null || !isPasswordValid)
@@ -78,14 +76,14 @@ public class AuthController : ControllerBase
             // Issue the session cookie that identifies this user on later requests
             var identity = new ClaimsIdentity(
                 [
-                    new Claim(ClaimTypes.NameIdentifier, userId!.Value.ToString()),
-                    new Claim(ClaimTypes.Name, dto.Username),
+                    new Claim(ClaimTypes.NameIdentifier, user!.UserId.ToString()),
+                    new Claim(ClaimTypes.Name, user.Username),
                     new Claim(ClaimTypes.Sid, _sessions.Create())
                 ],
                 CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
 
-            return Ok("Login successful.");
+            return Ok(new { username = user.Username });
         }
         catch (Exception ex)
         {

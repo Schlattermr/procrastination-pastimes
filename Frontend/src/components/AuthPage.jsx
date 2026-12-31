@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { useUser } from '../UserContext';
+import Close from './Close';
 
 // The same rules as RegisterDto.cs. Only the server has the list of common passwords.
 const checksFor = (username, password, confirmPassword) => [
@@ -21,6 +22,8 @@ const AuthPage = ({ mode }) => {
   const [busy, setBusy] = useState(false);
   const user = useUser();
   const navigate = useNavigate();
+  const { state } = useLocation(); // Where to go back to
+  const created = useRef(null); // An account that was made, but couldn't be logged in to yet
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,10 +36,13 @@ const AuthPage = ({ mode }) => {
     setMessage('');
     try {
       const body = { username, password };
-      let response = registering ? await api('auth/register', { method: 'POST', body }) : { ok: true };
-      if (response.ok) response = await api('auth/login', { method: 'POST', body });
+      let response = registering && created.current !== username ? await api('auth/register', { method: 'POST', body }) : { ok: true };
       if (response.ok) {
-        user.setUsername(username);
+        created.current = username;
+        response = await api('auth/login', { method: 'POST', body });
+      }
+      if (response.ok) {
+        user.setUsername(response.data.username);
         navigate('/homepage');
         return;
       }
@@ -49,6 +55,7 @@ const AuthPage = ({ mode }) => {
 
   return (
     <form className="auth" onSubmit={handleSubmit}>
+      <Close />
       <h1>{registering ? 'Register' : 'Log in'}</h1>
       <label>
         Username
@@ -102,9 +109,9 @@ const AuthPage = ({ mode }) => {
       <button className="button" disabled={busy}>{registering ? 'Create account' : 'Log in'}</button>
       <p role="alert" className="error">{message}</p>
       {registering ? (
-        <p>Already have an account? <Link to="/login">Log in</Link></p>
+        <p>Already have an account? <Link to="/login" state={state}>Log in</Link></p>
       ) : (
-        <p>New here? <Link to="/register">Create an account</Link></p>
+        <p>New here? <Link to="/register" state={state}>Create an account</Link></p>
       )}
     </form>
   );
