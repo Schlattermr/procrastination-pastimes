@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
+import Cabinet from './Cabinet';
 import PlayingCard from './PlayingCard';
 import RoomGame, { RoomResult } from './RoomGame';
 
 const REVEAL_MS = 2000;
+
+// Stays with the card when others are played, so only the new card is dealt in. The number tells two jokers apart.
+const keyOf = (hand, i) => {
+  const same = (card) => card.number === hand[i].number && card.suit === hand[i].suit;
+  return `${hand[i].number}-${hand[i].suit}-${hand.slice(0, i).filter(same).length}`;
+};
 
 const StandoffGame = () => <RoomGame name="standoff" title="Standoff" Table={StandoffTable} />;
 
@@ -41,7 +48,7 @@ const StandoffTable = ({ room, act, leave, error }) => {
       ? 'War! Everyone adds face-down cards. Next round takes the pot.'
       : `${nameOf(winner)} ${winner === you ? 'take' : 'takes'} ${cardsWon} cards.`;
   } else if (!yourTurn) {
-    status = `Waiting for ${nameOf(game.turn)}...`;
+    status = `Waiting for ${nameOf(game.turn)}…`;
   } else if (game.table.length === 0) {
     status = 'You lead. The others see your card before they answer.';
   } else {
@@ -53,12 +60,27 @@ const StandoffTable = ({ room, act, leave, error }) => {
   if (won) resultTitle = 'You won the standoff!';
   else if (winners.length === 1) resultTitle = `${nameOf(winners[0])} won the standoff.`;
 
+  const finished = over && !revealing;
+  let outcome = null;
+  if (finished && won) outcome = 'win';
+  else if (finished && winners.length === 1) outcome = 'lose';
+
   return (
-    <div className="table-game">
-      <div className="toolbar">
-        <h1>Standoff</h1>
-        <button className="button quiet" onClick={leave}>Leave game</button>
-      </div>
+    <Cabinet
+      game="standoff"
+      title="Standoff"
+      outcome={outcome}
+      options={<button className="button quiet" onClick={leave}>Leave game</button>}
+      controls={!finished && (
+        <div className={`hand mine ${yourTurn ? '' : 'waiting'}`} aria-label="Your hand" role="group">
+          {game.hand.map((card, i) => (
+            <PlayingCard key={keyOf(game.hand, i)} card={card} onClick={() => play(i)} aria-disabled={!yourTurn} />
+          ))}
+        </div>
+      )}
+      rules={<Rules players={players.length} cardsInPlay={game.cardsInPlay} />}
+    >
+      <p className="hud"><span>Pot: {game.pot}</span><span>Deck: {game.deckCount}</span></p>
 
       <div className="seats">
         {players.map((player, seat) => {
@@ -75,26 +97,15 @@ const StandoffTable = ({ room, act, leave, error }) => {
         })}
       </div>
 
-      <p className="pot">Pot <strong>{game.pot}</strong></p>
       <p className="status" role="status">{error || status}</p>
 
-      {over && !revealing ? (
-        <RoomResult room={room} title={resultTitle} won={won} act={act} />
-      ) : (
-        <div className={`hand mine ${yourTurn ? '' : 'waiting'}`} aria-label="Your hand">
-          {game.hand.map((card, i) => (
-            <PlayingCard key={`${card.number}-${card.suit}-${i}`} card={card} onClick={() => play(i)} aria-disabled={!yourTurn} />
-          ))}
-        </div>
-      )}
-      <p className="muted">{game.deckCount} cards left in each deck</p>
-      <Rules players={players.length} cardsInPlay={game.cardsInPlay} />
-    </div>
+      {finished && <RoomResult room={room} title={resultTitle} won={won} act={act} />}
+    </Cabinet>
   );
 };
 
 const Rules = ({ players, cardsInPlay }) => (
-  <details className="panel rules">
+  <details className="rules">
     <summary>How to play</summary>
     <ul>
       <li>

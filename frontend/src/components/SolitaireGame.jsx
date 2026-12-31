@@ -1,28 +1,36 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGame } from '../useGame';
+import { play } from '../sound';
+import { setDropped } from '../useCardFlow';
 import { useUser } from '../UserContext';
-import PlayingCard, { cardName } from './PlayingCard';
-
-const SUIT_SYMBOLS = ['♣\uFE0E', '♦\uFE0E', '♥\uFE0E', '♠\uFE0E'];
+import Cabinet from './Cabinet';
+import PixelArt from './PixelArt';
+import PlayingCard, { cardName, SUITS } from './PlayingCard';
 
 const SolitaireGame = () => {
   const { game, error, newGame, act } = useGame('solitaire');
   const { username } = useUser();
   const [selected, setSelected] = useState(null); // { from, cardIndex }
   const [message, setMessage] = useState('');
+  const [lastAction, setLastAction] = useState(null);
 
-  if (!game) return <p className="status" role="status">{error || 'Dealing...'}</p>;
+  if (!game) return <Cabinet game="solitaire" title="Solitaire"><p className="status" role="status">{error || 'Dealing…'}</p></Cabinet>;
 
   const run = async (action, body) => {
     setSelected(null);
     setMessage('');
+    setLastAction(action);
     return act(action, body);
   };
 
   const move = async (source, to) => {
     const result = await run('move', { ...source, to });
-    if (!result) setMessage("That card can't go there.");
+    if (!result) {
+      setMessage("That card can't go there.");
+      setDropped(false);
+      play('bad');
+    }
     return result;
   };
 
@@ -55,7 +63,10 @@ const SolitaireGame = () => {
     onDragOver: (e) => e.preventDefault(),
     onDrop: (e) => {
       e.preventDefault();
-      if (selected && selected.from !== pile) move(selected, pile);
+      if (selected && selected.from !== pile) {
+        setDropped(true);
+        move(selected, pile);
+      }
     },
   });
 
@@ -68,14 +79,20 @@ const SolitaireGame = () => {
   };
 
   return (
-    <div className="solitaire">
-      <div className="toolbar">
-        <h1>Solitaire</h1>
-        <span>Moves: {game.moves}</span>
-        <button className="button quiet" disabled={!game.canUndo} onClick={() => run('undo')}>Undo</button>
-        {game.canFinish && <button className="button" onClick={() => run('finish')}>Finish</button>}
-        <button className="button quiet" onClick={startOver}>New game</button>
-      </div>
+    <Cabinet
+      game="solitaire"
+      title="Solitaire"
+      outcome={game.won ? 'win' : null}
+      options={<button className="button quiet" onClick={startOver}>New game</button>}
+      controls={
+        <div className="buttons">
+          <button className="button" disabled={game.stockCount + game.discardCount === 0 || game.won} onClick={() => run('draw')}>Draw</button>
+          <button className="button quiet" disabled={!game.canUndo} onClick={() => run('undo')}>Undo</button>
+          {game.canFinish && <button className="button gold" onClick={() => run('finish')}>Finish</button>}
+        </div>
+      }
+    >
+      <p className="hud"><span>Moves: {game.moves}</span><span>Stock: {game.stockCount}</span></p>
       <p className="status" role="status">
         {error || message || 'Drag cards, or click one and then where it goes. Double-click sends a card up.'}
       </p>
@@ -92,11 +109,12 @@ const SolitaireGame = () => {
         {game.stockCount > 0 ? (
           <PlayingCard card={null} onClick={() => run('draw')} label={`Draw a card, ${game.stockCount} left`} />
         ) : (
-          <button className="slot" onClick={() => run('draw')} disabled={game.discardCount === 0} aria-label="Turn the discard pile over">↻</button>
+          <button className="slot" onClick={() => run('draw')} disabled={game.discardCount === 0} aria-label="Turn the discard pile over">Turn over</button>
         )}
         {game.discard ? (
           <PlayingCard
             card={game.discard}
+            data-enter={lastAction === 'draw' ? 'left' : 'none'}
             className={isSelected('discard', game.discardCount - 1)}
             onClick={() => clickPile('discard', game.discardCount - 1, true)}
             onDoubleClick={toFoundation('discard', game.discardCount - 1)}
@@ -119,8 +137,8 @@ const SolitaireGame = () => {
                   {...source(pile, count - 1)}
                 />
               ) : (
-                <button className="slot" aria-label={`Empty foundation ${SUIT_SYMBOLS[suit]}`} onClick={() => clickPile(pile, 0, false)}>
-                  {SUIT_SYMBOLS[suit]}
+                <button className="slot" aria-label={`Empty foundation, ${SUITS[suit]}`} onClick={() => clickPile(pile, 0, false)}>
+                  <PixelArt name={SUITS[suit]} />
                 </button>
               )}
             </div>
@@ -154,7 +172,7 @@ const SolitaireGame = () => {
           );
         })}
       </div>
-    </div>
+    </Cabinet>
   );
 };
 

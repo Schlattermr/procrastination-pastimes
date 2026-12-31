@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Cabinet from './Cabinet';
 import PlayingCard from './PlayingCard';
 import RoomGame, { RoomResult } from './RoomGame';
 
@@ -27,7 +28,7 @@ const PokerTable = ({ room, act, leave, error }) => {
   } else if (yourTurn) {
     status = game.toCall > 0 ? `Your turn. It's ${game.toCall} to call.` : 'Your turn. You can check or bet.';
   } else {
-    status = `${me.dealtIn ? '' : "You're out of chips. "}Waiting for ${nameOf(game.turn)}...`;
+    status = `${me.dealtIn ? '' : "You're out of chips. "}Waiting for ${nameOf(game.turn)}…`;
   }
 
   const won = winners.includes(you);
@@ -35,13 +36,28 @@ const PokerTable = ({ room, act, leave, error }) => {
   if (won) resultTitle = 'You won all the chips!';
   else if (winners.length) resultTitle = `${nameOf(winners[0])} won all the chips.`;
 
+  let outcome = null;
+  if (over && won) outcome = 'win';
+  else if (over) outcome = 'lose';
+
+  let controls = null;
+  if (game.handOver && !over) {
+    controls = <div className="buttons"><button className="button" disabled={sending} onClick={() => send('next', { afterHand: game.handNumber })}>Deal next hand</button></div>;
+  } else if (yourTurn) {
+    // A new key resets the raise amount whenever there's a new decision
+    controls = <Actions key={`${game.handNumber}-${game.board.length}-${game.currentBet}`} game={game} send={send} sending={sending} />;
+  }
+
   return (
-    <div className="table-game poker">
-      <div className="toolbar">
-        <h1>Poker</h1>
-        <button className="button quiet" onClick={leave}>Leave game</button>
-      </div>
-      <p className="muted">Hand {game.handNumber}, blinds {game.bigBlind / 2} and {game.bigBlind}</p>
+    <Cabinet
+      game="poker"
+      title="Poker"
+      outcome={outcome}
+      options={<button className="button quiet" onClick={leave}>Leave game</button>}
+      controls={controls}
+      rules={<><HandLog log={game.log} nameOf={nameOf} /><Rules /></>}
+    >
+      <p className="hud"><span>Hand {game.handNumber}</span><span>Blinds {game.bigBlind / 2}/{game.bigBlind}</span><span>Pot: {game.pot}</span></p>
 
       <div className="seats">
         {game.seats.map((seat, i) => i !== you && (
@@ -61,16 +77,9 @@ const PokerTable = ({ room, act, leave, error }) => {
       <div className="hand board" aria-label="Cards on the table">
         {[0, 1, 2, 3, 4].map((i) => (game.board[i] ? <PlayingCard key={i} card={game.board[i]} /> : <div key={i} className="slot" />))}
       </div>
-      <p className="pot">Pot <strong>{game.pot}</strong></p>
       <p className="status" role="status">{error || status}</p>
 
       {over && <RoomResult room={room} title={resultTitle} won={won} act={act} />}
-      {game.handOver && !over && (
-        <button className="button" disabled={sending} onClick={() => send('next', { afterHand: game.handNumber })}>Deal next hand</button>
-      )}
-
-      {/* A new key resets the raise amount whenever there's a new decision */}
-      {yourTurn && <Actions key={`${game.handNumber}-${game.board.length}-${game.currentBet}`} game={game} send={send} sending={sending} />}
 
       {me.dealtIn && (
         <section className={`poker-seat ${me.folded ? 'folded' : ''}`} aria-label="Your hand">
@@ -82,20 +91,20 @@ const PokerTable = ({ room, act, leave, error }) => {
         </section>
       )}
 
-      {game.log.length > 0 && (
-        <details className="panel rules" open>
-          <summary>This hand</summary>
-          <ol className="log">
-            {game.log.map((entry, i) => (
-              <li key={i}>{entry.seat === null ? <strong>{entry.text}</strong> : `${nameOf(entry.seat)}: ${entry.text.toLowerCase()}`}</li>
-            ))}
-          </ol>
-        </details>
-      )}
-      <Rules />
-    </div>
+    </Cabinet>
   );
 };
+
+const HandLog = ({ log, nameOf }) => log.length > 0 && (
+  <details className="rules" open>
+    <summary>This hand</summary>
+    <ol className="log">
+      {log.map((entry, i) => (
+        <li key={i}>{entry.seat === null ? <strong>{entry.text}</strong> : `${nameOf(entry.seat)}: ${entry.text.toLowerCase()}`}</li>
+      ))}
+    </ol>
+  </details>
+);
 
 const SeatInfo = ({ seat, isButton, handOver, isYou = false }) => (
   <>
@@ -139,7 +148,7 @@ const Actions = ({ game, send, sending }) => {
 };
 
 const Rules = () => (
-  <details className="panel rules">
+  <details className="rules">
     <summary>How to play</summary>
     <ul>
       <li>Texas Hold&apos;em: make the best five-card hand from your two cards and the five on the table. Win everyone&apos;s chips to win the game.</li>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useRoom } from '../useRoom';
 import { useUser } from '../UserContext';
+import Cabinet from './Cabinet';
 
 const MAX_PLAYERS = 6;
 const isThisComputer = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
@@ -12,13 +13,13 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from
 const RoomGame = ({ name, title, Table }) => {
   const { room, loading, error, enter, act, leave } = useRoom(name);
 
-  if (loading) return <p className="status" role="status">Dealing...</p>;
-  if (!room) return <Menu title={title} enter={enter} error={error} />;
-  if (!room.game) return <Lobby name={name} room={room} act={act} leave={leave} error={error} />;
+  if (loading) return <Cabinet game={name} title={title}><p className="status" role="status">Dealing…</p></Cabinet>;
+  if (!room) return <Menu game={name} title={title} enter={enter} error={error} />;
+  if (!room.game) return <Lobby name={name} title={title} room={room} act={act} leave={leave} error={error} />;
   return <Table room={room} act={act} leave={leave} error={error} />;
 };
 
-const Menu = ({ title, enter, error }) => {
+const Menu = ({ game, title, enter, error }) => {
   const [params] = useSearchParams();
   const { username } = useUser();
   const [opponents, setOpponents] = useState(1);
@@ -32,11 +33,10 @@ const Menu = ({ title, enter, error }) => {
   };
 
   return (
-    <div className="table-game">
-      <h1>{title}</h1>
+    <Cabinet game={game} title={title}>
       <p role="alert" className="error">{error}</p>
-      <div className="home-games">
-        <form className="panel menu" onSubmit={submit(() => enter('solo', { computers: opponents }))}>
+      <div className="menus">
+        <form className="menu" onSubmit={submit(() => enter('solo', { computers: opponents }))}>
           <h2>Solo</h2>
           <label>
             Computer opponents
@@ -48,11 +48,11 @@ const Menu = ({ title, enter, error }) => {
           <p className="muted">Solo wins count for the leaderboard.</p>
         </form>
 
-        <div className="panel menu">
+        <div className="menu">
           <h2>Multiplayer</h2>
           <label>
             Your name
-            <input value={name} onChange={(e) => setTypedName(e.target.value)} maxLength={20} form="host-game" required />
+            <input value={name} onChange={(e) => setTypedName(e.target.value)} maxLength={20} name="player" autoComplete="off" spellCheck={false} form="host-game" required />
           </label>
           <form id="host-game" onSubmit={submit(() => enter('host', { name }))}>
             <button className="button">Host a game</button>
@@ -64,17 +64,20 @@ const Menu = ({ title, enter, error }) => {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               maxLength={4}
+              name="code"
+              autoComplete="off"
+              spellCheck={false}
               required
             />
             <button className="button" disabled={!name.trim()}>Join</button>
           </form>
         </div>
       </div>
-    </div>
+    </Cabinet>
   );
 };
 
-const Lobby = ({ name, room, act, leave, error }) => {
+const Lobby = ({ name, title, room, act, leave, error }) => {
   const { code, players, isHost, you } = room;
   const [chosen, setChosen] = useState(0);
   const people = players.length;
@@ -82,35 +85,36 @@ const Lobby = ({ name, room, act, leave, error }) => {
   const computers = Math.min(Math.max(chosen, fewest), MAX_PLAYERS - people);
 
   return (
-    <div className="panel lobby">
-      <h1>Game code</h1>
-      <p className="code">{code}</p>
-      <p>
-        Open <strong>{window.location.origin}/{name}?join={code}</strong> in another window to join.
-        {isThisComputer && ' To play on other devices, run "npm run lan" and use the Network address it shows.'}
-      </p>
-      <h2>Players ({people} of {MAX_PLAYERS})</h2>
-      <ul>
-        {players.map((player, i) => (
-          <li key={player.name}>{player.name}{i === you && ' (you)'}{player.away && ' (away)'}</li>
-        ))}
-      </ul>
-      {isHost ? (
-        <form className="menu" onSubmit={(e) => { e.preventDefault(); act('start', { computers }); }}>
-          <label>
-            Add computer players
-            <select value={computers} onChange={(e) => setChosen(Number(e.target.value))}>
-              {range(fewest, MAX_PLAYERS - people).map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </label>
-          <button className="button">Start game</button>
-        </form>
-      ) : (
-        <p role="status">Waiting for the host to start...</p>
-      )}
-      <p role="alert" className="error">{error}</p>
-      <button className="button quiet" onClick={leave}>Leave</button>
-    </div>
+    <Cabinet game={name} title={title} options={<button className="button quiet" onClick={leave}>Leave</button>}>
+      <div className="lobby">
+        <h2>Game code</h2>
+        <p className="code">{code}</p>
+        <p>
+          Open <strong>{window.location.origin}/{name}?join={code}</strong> in another window to join.
+          {isThisComputer && ' To play on other devices, run "npm run lan" and use the Network address it shows.'}
+        </p>
+        <h2>Players ({people} of {MAX_PLAYERS})</h2>
+        <ul>
+          {players.map((player, i) => (
+            <li key={player.name}>{player.name}{i === you && ' (you)'}{player.away && ' (away)'}</li>
+          ))}
+        </ul>
+        {isHost ? (
+          <form className="menu" onSubmit={(e) => { e.preventDefault(); act('start', { computers }); }}>
+            <label>
+              Add computer players
+              <select value={computers} onChange={(e) => setChosen(Number(e.target.value))}>
+                {range(fewest, MAX_PLAYERS - people).map((n) => <option key={n}>{n}</option>)}
+              </select>
+            </label>
+            <button className="button">Start game</button>
+          </form>
+        ) : (
+          <p role="status">Waiting for the host to start…</p>
+        )}
+        <p role="alert" className="error">{error}</p>
+      </div>
+    </Cabinet>
   );
 };
 
@@ -128,7 +132,7 @@ export const RoomResult = ({ room, title, won, act }) => {
           Play again
         </button>
       ) : (
-        <p>Waiting for the host to start another game...</p>
+        <p>Waiting for the host to start another game…</p>
       )}
     </div>
   );

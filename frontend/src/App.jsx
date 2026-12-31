@@ -1,4 +1,9 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import '@fontsource/bungee/latin-400.css';
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/barlow-semi-condensed/latin-500.css';
+import '@fontsource/barlow-semi-condensed/latin-700.css';
 import { api } from './api';
 import AuthPage from './components/AuthPage';
 import BlackjackGame from './components/BlackjackGame';
@@ -6,8 +11,28 @@ import Homepage from './components/Homepage';
 import PokerGame from './components/PokerGame';
 import SolitaireGame from './components/SolitaireGame';
 import StandoffGame from './components/StandoffGame';
+import { GAMES } from './games';
+import { FlowLink, PageFlow } from './PageFlow';
+import { isSoundOn, play, setSoundOn } from './sound';
 import { UserProvider, useUser } from './UserContext';
 import './app.css';
+
+const SoundButton = () => {
+  const [on, setOn] = useState(isSoundOn);
+
+  // Every button and card clicks when pressed
+  useEffect(() => {
+    const press = (e) => e.target.closest?.('.button, .card[role="button"], button.slot') && play('press');
+    document.addEventListener('click', press);
+    return () => document.removeEventListener('click', press);
+  }, []);
+
+  const toggle = () => {
+    setSoundOn(!on);
+    setOn(!on);
+  };
+  return <button className="button quiet" onClick={toggle}>Sound {on ? 'on' : 'off'}</button>;
+};
 
 const NavBar = () => {
   const { username, setUsername } = useUser();
@@ -22,19 +47,19 @@ const NavBar = () => {
 
   return (
     <nav className="nav">
-      <Link to="/homepage" className="nav-title">Procrastination Pastimes</Link>
-      <Link to="/solitaire">Solitaire</Link>
-      <Link to="/standoff">Standoff</Link>
-      <Link to="/blackjack">Blackjack</Link>
-      <Link to="/poker">Poker</Link>
+      <FlowLink to="/homepage" className="nav-title">Arcade</FlowLink>
+      <span className="nav-games">
+        {GAMES.map(({ name, slug, path }) => <FlowLink nav key={slug} to={path} className={slug}>{name}</FlowLink>)}
+      </span>
       <span className="nav-user">
+        <SoundButton />
         {username ? (
           <>
             <span className="nav-name">{username}</span>
             <button className="button quiet" onClick={logOut}>Log out</button>
           </>
         ) : (
-          <Link to="/login" className="button quiet">Log in</Link>
+          <FlowLink to="/login" className="button quiet">Log in</FlowLink>
         )}
       </span>
     </nav>
@@ -43,8 +68,10 @@ const NavBar = () => {
 
 const App = () => (
   <UserProvider>
+    <PageFlow />
+    <a className="skip-link" href="#main">Skip to the game</a>
     <NavBar />
-    <main>
+    <main id="main" tabIndex={-1}>
       <Routes>
         <Route path="/homepage" element={<Homepage />} />
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />

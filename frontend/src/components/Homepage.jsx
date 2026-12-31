@@ -1,78 +1,75 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { api } from '../api';
+import { GAMES } from '../games';
+import { FlowLink } from '../PageFlow';
 import PlayingCard from './PlayingCard';
 
-const GAMES = [
-  {
-    name: 'Solitaire',
-    path: '/solitaire',
-    blurb: 'Classic Klondike, one card at a time, with undo.',
-    cards: [{ number: 13, suit: 3 }, { number: 12, suit: 2 }, { number: 11, suit: 0 }],
-  },
-  {
-    name: 'Standoff',
-    path: '/standoff',
-    vsComputer: true, // Only solo wins count
-    blurb: 'Pick your battles against the computer, or 2 to 6 players on your network.',
-    cards: [{ number: 1, suit: 2 }, { number: 14, suit: 4 }, { number: 7, suit: 3 }],
-  },
-  {
-    name: 'Blackjack',
-    path: '/blackjack',
-    blurb: 'Beat the dealer to 21, and turn 500 chips into 1,000.',
-    cards: [{ number: 1, suit: 3 }, { number: 11, suit: 2 }],
-  },
-  {
-    name: 'Poker',
-    path: '/poker',
-    vsComputer: true,
-    blurb: "Texas Hold'em for play chips, against the computer or 2 to 6 players on your network.",
-    cards: [{ number: 10, suit: 2 }, { number: 11, suit: 2 }, { number: 12, suit: 2 }, { number: 13, suit: 2 }, { number: 1, suit: 2 }],
-  },
-];
+const PLACES = ['1st', '2nd', '3rd', '4th', '5th'];
+let poweredOn = false; // The lights only come on once per visit
 
 const Homepage = () => {
   const [leaders, setLeaders] = useState(null);
+  const [startUp] = useState(!poweredOn);
+  const { state } = useLocation();
 
   useEffect(() => {
+    poweredOn = true;
     api('leaderboard')
       .then(({ ok, data }) => setLeaders(ok && Array.isArray(data) ? data : undefined))
       .catch(() => setLeaders(undefined));
   }, []);
 
   return (
-    <div className="home">
+    <div className={`home ${startUp ? 'power-on' : ''}`}>
       <h1>Procrastination Pastimes</h1>
-      <div className="home-games">
-        {GAMES.map(({ name, path, blurb, cards, vsComputer }) => (
-          <section className="panel" key={name}>
-            <h2>{name}</h2>
-            <div className="fan" aria-hidden="true">
-              {cards.map((card) => <PlayingCard key={card.number} card={card} />)}
+      <div className="floor">
+        {GAMES.map(({ name, slug, path, blurb, cards }) => (
+          <section className={`cabinet ${slug} ${state?.from === path ? 'zooms' : ''}`} data-path={path} key={slug}>
+            <div className="marquee"><h2>{name}</h2></div>
+            <div className="bezel">
+              <div className="screen">
+                <div className="fan" aria-hidden="true">
+                  {cards.map((card) => <PlayingCard key={card.number} card={card} />)}
+                </div>
+              </div>
             </div>
-            <p>{blurb}</p>
-            <Link to={path} className="button">Play {name}</Link>
-            <h3>Most wins{vsComputer && ' vs computer'}</h3>
-            <Leaders rows={leaders?.filter((row) => row.GameName === name)} loading={leaders === null} />
+            <div className="deck"><FlowLink to={path} className="button">Play {name}</FlowLink></div>
+            <div className="cabinet-body"><p>{blurb}</p></div>
           </section>
         ))}
       </div>
+      <Scores leaders={leaders} />
     </div>
   );
 };
 
-const Leaders = ({ rows, loading }) => {
-  if (loading) return <p className="muted">Loading...</p>;
-  if (!rows) return <p className="muted">The leaderboard isn't available right now.</p>;
-  if (rows.length === 0) return <p className="muted">No wins yet. Be the first!</p>;
-  return (
-    <ol className="leaders">
-      {rows.map(({ Username, Wins }) => (
-        <li key={Username}><span>{Username}</span><span>{Wins}</span></li>
-      ))}
-    </ol>
-  );
-};
+const Scores = ({ leaders }) => (
+  <section className="scores" aria-labelledby="scores-title">
+    <h2 id="scores-title">Most wins</h2>
+    {!leaders ? (
+      <p className="muted">{leaders === null ? 'Loading…' : "The leaderboard isn't available right now."}</p>
+    ) : (
+      <div className="score-tables">
+        {GAMES.map(({ name, slug }) => {
+          const rows = leaders.filter((row) => row.GameName === name);
+          return (
+            <div className={`score-table ${slug}`} key={slug}>
+              <h3>{name}</h3>
+              {rows.length === 0 ? <p className="muted">No wins yet. Be the first!</p> : (
+                <ol>
+                  {rows.map(({ Username, Wins }, i) => (
+                    <li key={Username}><span>{PLACES[i]}</span><span className="score-name">{Username}</span><span>{Wins}</span></li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    )}
+    <p className="muted">For Standoff and Poker, only wins against the computer count.</p>
+  </section>
+);
 
 export default Homepage;

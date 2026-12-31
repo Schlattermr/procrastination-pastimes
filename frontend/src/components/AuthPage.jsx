@@ -40,7 +40,7 @@ const AuthPage = ({ mode }) => {
   };
 
   return (
-    <form className="panel auth" onSubmit={handleSubmit}>
+    <form className="auth" onSubmit={handleSubmit}>
       <h1>{registering ? 'Register' : 'Log in'}</h1>
       <label>
         Username
@@ -48,6 +48,7 @@ const AuthPage = ({ mode }) => {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           autoComplete="username"
+          spellCheck={false}
           required
           maxLength={50}
           {...(registering && { minLength: 3, pattern: '[A-Za-z0-9_.\\-]+', title: 'Letters, numbers, _, . and - only' })}

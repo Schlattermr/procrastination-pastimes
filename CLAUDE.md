@@ -25,6 +25,8 @@ Stop a running API before building the solution; it locks its own output files.
 - `frontend/src/components`: one component per page, plus `PlayingCard`
 - `Backend/BackendAPI/Controllers/RoomController.cs` and `frontend/src/components/RoomGame.jsx`: menu, lobby and seats shared by Standoff and Poker
 - `frontend/src/useGame.js` (one-player games) and `useRoom.js` (Standoff and Poker, polls every second in multiplayer): all server requests go through `api.js`
+- `frontend/src/components/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games.js` lists the machines, and `app.css` holds the design tokens and each machine's colors
+- `frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` zooms between the arcade floor and a game (use `FlowLink` for links); `sound.js` makes the sounds, off by default
 - `csce361.sql`: schema and seed data; not safe to run twice
 
 Git tracks both `Backend/` and `backend/` paths. They are the same folder on Windows; don't try to "fix" the casing in passing.

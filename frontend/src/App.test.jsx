@@ -75,6 +75,15 @@ test('the homepage shows every game and the leaderboard', async () => {
   }
 });
 
+test('a cabinet opens its game, and the sound setting is remembered', async () => {
+  open('/');
+  fireEvent.click(screen.getByRole('button', { name: 'Sound off' }));
+  expect(screen.getByRole('button', { name: 'Sound on' })).toBeInTheDocument();
+  expect(localStorage.getItem('sound')).toBe('on');
+  fireEvent.click(screen.getByRole('link', { name: 'Play Solitaire' }));
+  expect(await screen.findByText('Moves: 0')).toBeInTheDocument();
+});
+
 test('registering also logs in', async () => {
   responses['auth/register'] = [200, 'ok'];
   responses['auth/login'] = [200, 'ok'];

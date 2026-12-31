@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from './api';
 
 const POLL_MS = 1000;
-const OFFLINE = "Can't reach the game server. Trying again...";
+const OFFLINE = "Can't reach the game server. Trying again…";
 
 // This window's seat in a game with several players. It's kept in sessionStorage, which each window has its own copy of,
 // so several windows can play against each other.
