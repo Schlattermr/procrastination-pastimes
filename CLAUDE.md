@@ -25,8 +25,11 @@ Stop a running API before building the solution; it locks its own output files.
 - `frontend/src/components`: one component per page, plus `PlayingCard`
 - `Backend/BackendAPI/Controllers/RoomController.cs` and `frontend/src/components/RoomGame.jsx`: menu, lobby and seats shared by Standoff and Poker
 - `frontend/src/useGame.js` (one-player games) and `useRoom.js` (Standoff and Poker, polls every second in multiplayer): all server requests go through `api.js`
+- `frontend/src/components/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
 - `frontend/src/components/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games.js` lists the machines, and `app.css` holds the design tokens and each machine's colors
-- `frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` zooms between the arcade floor and a game (use `FlowLink` for links); `sound.js` makes the sounds, off by default
+- `frontend/src/arcade/`: the 3D room (three.js, loaded separately from the rest). `room.js` has the lights, camera positions and drawing loop, `cabinet.js` the machines, `textures.js` everything printed on them. `bake.js` joins all meshes that never change; mark a mesh `userData.live` if it has to stay separate. `Arcade.jsx` shows it behind every page and flies the camera when the route changes; `ArcadeTour.jsx` is the homepage on top of it, where the sideways scroll position moves the camera. The room draws at half speed when nobody moves it, and stops during a game or while a rules card is open
+- Without WebGL or a graphics chip the homepage is `FlatFloor` in `Homepage.jsx`; keep both working. The tests run without WebGL
+- `frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `sound.js` makes the sounds, off by default
 - `csce361.sql`: schema and seed data; not safe to run twice
 
 Git tracks both `Backend/` and `backend/` paths. They are the same folder on Windows; don't try to "fix" the casing in passing.
@@ -50,7 +53,7 @@ Git tracks both `Backend/` and `backend/` paths. They are the same folder on Win
 - Only solo Standoff and Poker wins count for the leaderboard, since anyone could win multiplayer against their own windows.
 - Standoff and Poker players who leave, or aren't heard from for 2 minutes, are played by the computer.
 - Games in progress are lost when the API restarts; the frontend then starts a new one. Guests can play, but only logged-in players' wins are saved.
-- Standoff is a variation on War in which players choose their cards. Its rules are described on `StandoffGame` and in the in-game "How to play".
+- Standoff is a variation on War in which players choose their cards. Its rules are described on `StandoffGame` and on its rules card (`Rules.jsx`).
 - `TestUser1` and `TestUser2` are seed rows without real password hashes, so they can't log in.
 - Per IP address and minute: 20 login/register requests and 30 new or joined games.
 - `obj/project.assets.json` and `obj/project.nuget.cache` files are tracked and change on restore; leave them out of commits unless packages changed.

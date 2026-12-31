@@ -64,7 +64,7 @@ const BlackjackGame = () => {
       outcome={outcome}
       options={<button className="button quiet" onClick={newGame}>New game</button>}
       controls={controls}
-      rules={<Rules target={target} />}
+      facts={{ target }}
     >
       <p className="hud"><span>Chips: {chips}</span><span>Goal: {target}</span></p>
 
@@ -100,19 +100,5 @@ const BlackjackGame = () => {
     </Cabinet>
   );
 };
-
-const Rules = ({ target }) => (
-  <details className="rules">
-    <summary>How to play</summary>
-    <ul>
-      <li>Get closer to 21 than the dealer without going over. Face cards are worth 10, and aces 1 or 11.</li>
-      <li>Hit to take a card, or stand to stop. The dealer draws to 16 and stands on 17.</li>
-      <li>Double: double your bet and take exactly one more card.</li>
-      <li>Split: turn two cards of equal value into two hands, each with its own bet. Split aces get one card each.</li>
-      <li>An ace with a 10-value card is blackjack and pays 3 to 2.</li>
-      <li>You start with 500 chips. Reach {target} to win the game.</li>
-    </ul>
-  </details>
-);
 
 export default BlackjackGame;

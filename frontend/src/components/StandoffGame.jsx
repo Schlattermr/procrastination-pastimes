@@ -78,7 +78,7 @@ const StandoffTable = ({ room, act, leave, error }) => {
           ))}
         </div>
       )}
-      rules={<Rules players={players.length} cardsInPlay={game.cardsInPlay} />}
+      facts={{ players: players.length, cardsInPlay: game.cardsInPlay }}
     >
       <p className="hud"><span>Pot: {game.pot}</span><span>Deck: {game.deckCount}</span></p>
 
@@ -103,21 +103,5 @@ const StandoffTable = ({ room, act, leave, error }) => {
     </Cabinet>
   );
 };
-
-const Rules = ({ players, cardsInPlay }) => (
-  <details className="rules">
-    <summary>How to play</summary>
-    <ul>
-      <li>
-        Capture the most cards to win. The game ends early once nobody can catch the leader
-        {players === 2 && `, which here means ${cardsInPlay / 2 + 1} cards`}.
-      </li>
-      <li>The leader plays first, face up. The others take turns answering. The highest card takes them all.</li>
-      <li>Whoever wins the round leads the next one, so winning costs you the advantage.</li>
-      <li>Aces are the lowest card, unless someone plays a joker in the same round. Then an ace beats everything.</li>
-      <li>A tie for highest means war: everyone adds up to two face-down cards, and the next round takes the whole pot.</li>
-    </ul>
-  </details>
-);
 
 export default StandoffGame;

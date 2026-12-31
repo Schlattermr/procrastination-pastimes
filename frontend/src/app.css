@@ -52,8 +52,8 @@ body {
 }
 
 /* Machines stand on the carpet at the bottom of the page */
-#root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-main { flex: 1; display: flex; flex-direction: column; background: var(--carpet) repeat-x; }
+#root { overflow-x: clip; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--carpet) repeat-x; }
 main > * { width: 100%; }
 
 ::selection { background: var(--amber); color: var(--ink); }
@@ -83,19 +83,19 @@ main:focus { outline: none; }
 .nav-user { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .nav-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Buttons are plungers that sink into the panel when pressed */
+/* Buttons are domed plungers in a dark collar, and sink into the panel when pressed */
 .button, .chip {
   --top: var(--red);
   --side: var(--red-dark);
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 8px 24px; border: 0; border-radius: 999px;
-  color: #fff; background: radial-gradient(120% 90% at 50% 10%, rgb(255 255 255 / 9%), transparent 60%) var(--top);
-  box-shadow: 0 5px 0 var(--side), 0 9px 10px rgb(0 0 0 / 45%);
+  color: #fff; background: radial-gradient(90% 60% at 50% 0%, rgb(255 255 255 / 20%), transparent 80%) var(--top);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 45%), inset 0 -5px 8px rgb(0 0 0 / 22%), 0 6px 0 var(--side), 0 7px 0 4px #0b0d13, 0 13px 14px 2px rgb(0 0 0 / 50%);
   font-weight: 700; font-size: 1.125rem; line-height: 1.2; text-decoration: none; cursor: pointer;
   transition: transform 100ms var(--ease-out), box-shadow 100ms var(--ease-out), background-color 150ms ease;
 }
 .button:active:not(:disabled), .chip:active:not(:disabled), .chip[aria-pressed='true'] {
-  transform: translateY(4px); box-shadow: 0 1px 0 var(--side), 0 2px 4px rgb(0 0 0 / 45%);
+  transform: translateY(5px); box-shadow: inset 0 2px 5px rgb(0 0 0 / 35%), 0 1px 0 var(--side), 0 2px 0 4px #0b0d13, 0 5px 8px 2px rgb(0 0 0 / 50%);
 }
 .button:disabled, .chip:disabled { opacity: 0.45; cursor: not-allowed; }
 .button.gold { --top: var(--amber); --side: #96600a; color: var(--ink); }
@@ -115,11 +115,11 @@ main:focus { outline: none; }
   position: relative; display: flex; align-items: center; justify-content: center; gap: 16px;
   color: var(--on-paint); background: radial-gradient(70% 130% at 50% 50%, rgb(255 255 255 / 24%), transparent) var(--paint);
 }
-.marquee::before, .marquee::after {
+.cabinet .marquee::before, .cabinet .marquee::after, .machine .marquee::before, .machine .marquee::after {
   content: ''; position: absolute; inset: 5px 8px auto; height: 7px;
   background: radial-gradient(circle, var(--bulb) 2.6px, var(--trim) 3px 3.4px, transparent 3.6px) 0 0 / 16px 7px repeat-x;
 }
-.marquee::after { inset: auto 8px 5px; }
+.marquee.marquee::after { inset: auto 8px 5px; }
 .bezel { background: var(--plastic); }
 .screen {
   position: relative; background: radial-gradient(90% 80% at 50% 40%, rgb(255 255 255 / 9%), transparent) var(--glass);
@@ -167,7 +167,9 @@ main:focus { outline: none; }
   .cabinet:hover .fan .card:last-child { transform: rotate(16deg) translate(8px, 5px); }
   .nav-games a:not(.active):hover { background: var(--metal); }
   .button:hover:not(:disabled) { background-color: color-mix(in srgb, var(--top), white 6%); }
-  .mine:not(.waiting) .card:hover { transform: translateY(-8px); }
+  .card[role='button']:hover { transform: perspective(500px) translate3d(0, -3px, 14px) rotateX(var(--tilt-x, 0)) rotateY(var(--tilt-y, 0)); }
+  .mine:not(.waiting) .card[role='button']:hover { transform: perspective(500px) translate3d(0, -14px, 30px) rotateX(var(--tilt-x, 0)) rotateY(var(--tilt-y, 0)); }
+  .mine.waiting .card[role='button']:hover { transform: none; }
 }
 
 /* The lights come on, one machine after the other */
@@ -183,20 +185,28 @@ main:focus { outline: none; }
 .score-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; margin-bottom: 24px; }
 .score-table h3 { padding: 8px 12px; background: var(--paint); color: var(--on-paint); }
 .score-table > p { padding: 12px; }
-.score-table ol { list-style: none; margin: 8px 0 0; padding: 0; font: 0.75rem/1 var(--pixel); }
-.score-table li { display: flex; gap: 12px; padding: 10px 12px; }
-.score-table li:first-child { color: var(--amber); }
+.score-list { list-style: none; margin: 8px 0 0; padding: 0; font: 0.75rem/1 var(--pixel); }
+.score-list li { display: flex; gap: 12px; padding: 10px 12px; }
+.score-list li:first-child { color: var(--amber); }
 .score-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 
 /* A machine in play */
-.machine { position: relative; flex: 1; display: flex; flex-direction: column; max-width: 960px; margin: 0 auto 28px; border-bottom: 14px solid var(--plastic); border-radius: 14px 14px 0 0; border-inline: 12px solid var(--trim); background: var(--trim); box-shadow: 0 18px 30px rgb(0 0 0 / 40%); }
-.machine .marquee { justify-content: space-between; min-height: 84px; padding: 18px 22px; border-radius: 10px 10px 0 0; }
-.machine h1 { font-size: clamp(1.5rem, 6vw, 2.5rem); }
-.machine .bezel { padding: 14px; }
-.machine .screen { min-height: 300px; padding: 18px 20px 24px; border-radius: 18px; text-align: center; }
-.machine .deck { position: sticky; bottom: 0; z-index: 40; padding: 18px 16px 22px; }
+.machine { position: relative; flex: 1; display: flex; flex-direction: column; max-width: 960px; margin: 0 auto 28px; border-bottom: 14px solid var(--plastic); border-radius: 14px 14px 0 0; border-inline: 12px solid; border-image: linear-gradient(90deg, color-mix(in srgb, var(--paint), white 30%) 0 3px, var(--trim) 12px calc(100% - 12px), color-mix(in srgb, var(--paint), white 30%) calc(100% - 3px)) 1; background: var(--trim); box-shadow: 0 18px 30px rgb(0 0 0 / 40%), 0 0 90px 20px rgb(0 0 0 / 55%); }
+/* The marquee leans out over the player and throws a shadow on the screen below */
+.machine .marquee { z-index: 2; justify-content: space-between; min-height: 84px; margin-inline: -12px; padding: 18px 34px 22px; border-radius: 10px 10px 0 0; box-shadow: inset 0 2px 0 rgb(255 255 255 / 45%), inset 0 -14px 18px -8px rgb(0 0 0 / 35%), 0 7px 0 var(--trim), 0 24px 26px rgb(0 0 0 / 65%); }
+.machine h1 { font-size: clamp(1.5rem, 6vw, 2.5rem); text-shadow: 0 2px 0 color-mix(in srgb, var(--trim), transparent 35%); }
+/* Four sloping faces lead down to the glass. The corners are mitred by the border itself. */
+.machine .bezel { position: relative; z-index: 0; clip-path: inset(0 -100vw -100vh); padding: 0; border: solid; border-width: 40px 26px 24px; border-color: #07080c #1d212c #343a49 #1d212c; }
+.machine .screen { min-height: 300px; padding: 18px 20px 24px; border-radius: 6px; text-align: center; box-shadow: inset 0 0 60px rgb(0 0 0 / 60%), inset 0 16px 26px -8px rgb(0 0 0 / 70%), 0 0 0 2px #000; }
+/* The control panel tilts towards the player. Only its surface is turned, so what stands on it stays sharp. */
+.machine .deck { position: sticky; bottom: 0; z-index: 40; padding: 20px 16px 30px; background: none; perspective: 700px; }
+.machine .deck::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 -12px 12px; transform: rotateX(24deg); transform-origin: top;
+  border-radius: 0 0 12px 12px; background: radial-gradient(70% 90% at 50% 0%, rgb(255 255 255 / 14%), transparent) , linear-gradient(#2a2f3c, #525a6e);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 12px 0 #14161d, 0 15px 0 var(--paint), 0 34px 26px rgb(0 0 0 / 60%);
+}
 .machine-body {
-  flex: 1; min-height: 40px; padding: 22px;
+  flex: 1; min-height: 40px; padding: 34px 22px 26px;
   background: linear-gradient(155deg, transparent 58%, var(--trim) 58% 68%, var(--paper) 68% 73%, var(--trim) 73% 83%, transparent 83%) var(--paint);
 }
 .hud { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; font: 0.75rem/1.5 var(--pixel); color: var(--amber); }
@@ -206,7 +216,8 @@ main:focus { outline: none; }
 .buttons input[type='range'] { flex: 1 1 180px; max-width: 300px; height: 44px; }
 .bets { display: flex; gap: 10px; margin-right: 10px; }
 
-.result { max-width: 440px; margin: 0 auto 20px; padding: 22px; border: 4px solid var(--bulb); border-radius: 8px; background: var(--plastic); }
+.result { animation: rise 420ms var(--ease-out) backwards; max-width: 440px; margin: 0 auto 20px; padding: 22px; border: 4px solid var(--bulb); border-radius: 8px; background: var(--plastic); box-shadow: 0 5px 0 #96600a, 0 24px 30px rgb(0 0 0 / 60%); }
+@keyframes rise { from { opacity: 0; transform: perspective(800px) translateY(40px) rotateX(-35deg); } }
 .result h2 { color: var(--amber); font-size: 1.6rem; }
 .result p { margin-top: 10px; }
 .result .button { margin-top: 18px; }
@@ -221,6 +232,30 @@ main:focus { outline: none; }
 .rules ul, .rules ol { margin: 0 0 14px; padding-left: 20px; }
 .rules li { margin: 6px 0; }
 
+/* The rules card is dealt from the machine and turns over once. It ends up flat, so the text stays sharp. */
+.options { display: flex; gap: 14px; }
+.rules-card { width: min(580px, calc(100vw - 24px)); max-width: none; max-height: none; margin: auto; padding: 0 0 12px; border: 0; background: none; color: var(--ink); overflow: visible; perspective: 1400px; }
+.rules-card::backdrop { background: rgb(5 8 20 / 72%); animation: fade 260ms ease; }
+.rules-turn { transform-style: preserve-3d; animation: turn-over 620ms var(--ease-out); }
+.rules-card:has(.landed) { perspective: none; }
+.rules-turn.landed { transform-style: flat; }
+.landed .rules-front { backface-visibility: visible; }
+.landed .rules-back { display: none; }
+@keyframes turn-over { from { transform: translate3d(0, -70vh, -500px) rotateX(24deg) rotateY(-180deg) rotateZ(-14deg); } }
+.rules-front, .rules-back { border: 10px solid #fffaf0; border-radius: 16px; backface-visibility: hidden; }
+.rules-front { display: flex; flex-direction: column; max-height: min(780px, calc(100dvh - 40px)); overflow: hidden; background: #fffaf0; box-shadow: 0 5px 0 #b9ab88, 0 30px 50px rgb(0 0 0 / 60%); }
+.rules-back { position: absolute; inset: 0; transform: rotateY(180deg); background: conic-gradient(var(--trim) 25%, var(--paint) 0 50%, var(--trim) 0 75%, var(--paint) 0) 0 0 / 44px 44px; }
+.rules-front header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 18px 20px; border-radius: 8px; background: var(--paint); color: var(--on-paint); }
+.rules-front h2 { font-size: clamp(1.25rem, 5vw, 1.7rem); }
+.rules-text { overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 16px; scrollbar-color: #8c7d58 transparent; }
+.rules-text:focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+.rules-text h3 { margin: 20px 0 6px; }
+.rules-text ul, .rules-text ol { margin: 0; padding-left: 20px; }
+.rules-text li { margin: 6px 0; }
+.rules-text li::marker { color: var(--red); font-weight: 700; }
+.hand-ranks strong { margin-right: 6px; }
+.stop-buttons { display: flex; flex-wrap: wrap; gap: 18px; }
+
 /* Forms */
 input:not([type='range']), select {
   width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid #7f89a6; border-radius: 6px; background: var(--plastic); color: var(--text); caret-color: var(--amber);
@@ -228,7 +263,7 @@ input:not([type='range']), select {
 ::placeholder { color: var(--text-soft); opacity: 1; }
 label { display: grid; gap: 6px; font-weight: 700; }
 .auth, .menu { display: grid; gap: 18px; align-content: start; text-align: left; }
-.auth { max-width: 400px; margin: 24px auto 60px; padding: 30px; border-radius: 14px; background: var(--metal); box-shadow: 0 14px 24px rgb(0 0 0 / 35%); }
+.auth { max-width: 400px; margin: 24px auto 60px; padding: 30px; border-radius: 14px; background: linear-gradient(#343a49, var(--metal) 120px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 10px 0 var(--plastic), 0 13px 0 var(--amber), 0 34px 40px rgb(0 0 0 / 60%); }
 .auth h1 { font-size: 1.9rem; color: var(--amber); }
 .menus { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 36px 48px; padding: 12px; }
 .menu .button { width: 100%; }
@@ -246,22 +281,29 @@ label { display: grid; gap: 6px; font-weight: 700; }
 .card, .slot { width: var(--card-w); height: var(--card-h); border-radius: calc(var(--card-w) * 0.07); flex: none; }
 .card {
   position: relative; user-select: none; background: #fffaf0; color: var(--ink);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 3px 5px rgb(0 0 0 / 35%); font-family: var(--pixel);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 2px 0 1px #b9ab88, 0 6px 9px rgb(0 0 0 / 45%); font-family: var(--pixel); transform-style: preserve-3d;
+}
+/* The back of a face-up card, seen while it turns over */
+.card:not(.back)::after {
+  content: ''; position: absolute; inset: 0; transform: rotateY(180deg) translateZ(1px); backface-visibility: hidden; border-radius: inherit;
+  border: calc(var(--card-w) * 0.07) solid #fffaf0; pointer-events: none;
+}
+.card.back, .card:not(.back)::after, .shower i {
+  background: conic-gradient(var(--trim) 25%, var(--paint) 0 50%, var(--trim) 0 75%, var(--paint) 0) 0 0 / calc(var(--card-w) * 0.2) calc(var(--card-w) * 0.2);
 }
 .card.red { color: #c81d25; }
 .card.joker { color: #1c5fbd; }
 .card.back {
   border: calc(var(--card-w) * 0.07) solid #fffaf0;
-  background: conic-gradient(var(--trim) 25%, var(--paint) 0 50%, var(--trim) 0 75%, var(--paint) 0) 0 0 / calc(var(--card-w) * 0.2) calc(var(--card-w) * 0.2);
 }
-.card[role='button'] { cursor: pointer; }
+.card[role='button'] { cursor: pointer; transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
 .card-corner { position: absolute; top: 7%; left: 8%; display: grid; justify-items: center; gap: calc(var(--card-w) * 0.05); font-size: calc(var(--card-w) * 0.21); line-height: 1; }
 .card-corner .ten { letter-spacing: -0.22em; margin-left: -0.1em; }
 .card-center { position: absolute; right: 9%; bottom: 8%; font-size: calc(var(--card-w) * 0.52); }
 .joker .card-center { right: 14%; bottom: 24%; font-size: calc(var(--card-w) * 0.72); }
-.card.selected { box-shadow: 0 0 0 4px var(--amber), 0 6px 12px rgb(0 0 0 / 50%); }
+.card.selected { box-shadow: 0 0 0 4px var(--amber), 0 16px 18px rgb(0 0 0 / 55%); transform: perspective(500px) translate3d(0, -4px, 22px); }
 .card.winner { box-shadow: 0 0 0 4px var(--amber), 0 4px 8px rgb(0 0 0 / 50%); }
-.slot { display: grid; place-items: center; padding: 0; border: 2px dashed rgb(255 255 255 / 45%); background: rgb(0 0 0 / 18%); color: rgb(255 255 255 / 55%); font-size: calc(var(--card-w) * 0.4); }
+.slot { display: grid; place-items: center; padding: 0; border: 2px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 30%); box-shadow: inset 0 5px 10px rgb(0 0 0 / 60%); color: rgb(255 255 255 / 55%); font-size: calc(var(--card-w) * 0.4); }
 button.slot { cursor: pointer; }
 button.slot[aria-label^='Turn'] { font-size: clamp(0.75rem, calc(var(--card-w) * 0.2), 1rem); line-height: 1.1; color: var(--text); }
 button.slot:disabled { cursor: default; opacity: 0.5; }
@@ -278,7 +320,6 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .seat { display: grid; justify-items: center; align-content: start; gap: 8px; width: max(calc(var(--card-w) + 44px), 104px); padding: 10px 6px; border: 3px solid transparent; border-radius: 8px; line-height: 1.3; }
 .seat.turn, .blackjack-player.turn { border-color: var(--amber); background: rgb(0 0 0 / 25%); }
 .seat-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mine .card { transition: transform 150ms var(--ease-out); }
 .mine.waiting .card { opacity: 0.55; cursor: default; }
 .deck .mine { --card-w: clamp(48px, 15vw, 84px); --card-h: calc(var(--card-w) * 1.4); flex-wrap: nowrap; }
 .fan { --card-h: calc(var(--card-w) * 1.4); }
@@ -298,9 +339,54 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .blackjack-player { padding: 8px; border: 3px solid transparent; border-radius: 8px; }
 .blackjack-player > p { margin-top: 8px; }
 
-/* Stepping up to a machine: its marquee and screen grow into the game */
-.machine .marquee, .zooms .marquee { view-transition-name: marquee; }
-.machine .bezel, .zooms .bezel { view-transition-name: screen; }
+/* The 3D arcade. The room is drawn behind the page, and the camera brings its machines to where the page needs them. */
+.arcade-room { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms ease, filter 700ms ease; }
+.arcade-room.lit { opacity: 1; }
+.arcade-room.dimmed { filter: brightness(0.5); }
+.is-3d body { background: #0a1128; }
+.is-3d main { background: none; }
+.is-3d .machine { margin-bottom: 0; animation: step-up 400ms 560ms var(--ease-out) backwards; }
+@keyframes step-up { from { opacity: 0; transform: scale(0.94); } }
+.is-3d .auth { animation: rise 600ms 200ms var(--ease-out) backwards; }
+
+.is-3d #root:has(.tour) { height: 100vh; height: 100dvh; }
+.is-3d main:has(.tour) { padding: 0; }
+.tour { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.track { flex: 1; min-height: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; user-select: none; }
+.track.dragging { scroll-snap-type: none; cursor: grabbing; }
+.stop { position: relative; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; scrollbar-width: none; display: flex; padding: 24px clamp(20px, 6vw, 96px) 84px; }
+.stop:not(.overview) { background: linear-gradient(90deg, rgb(8 12 30 / 88%), rgb(8 12 30 / 66%) 34%, transparent 58%); }
+.stop-text { margin-block: auto; width: min(38%, 400px); display: grid; justify-items: start; gap: 16px; user-select: text; cursor: auto; }
+.stop h2 { font-size: clamp(2rem, 4.6vw, 3.9rem); color: color-mix(in srgb, var(--paint), white 34%); text-shadow: 0 3px 0 var(--trim), 0 8px 16px rgb(0 0 0 / 60%); }
+.stop-text > p { font-size: 1.1875rem; max-width: 34ch; }
+.stop-scores { width: 100%; margin-top: 14px; }
+.stop-scores h3 { margin-bottom: 6px; color: var(--amber); }
+.stop-scores .score-list li { padding-inline: 0; }
+.stop-scores .muted { font-size: 1rem; }
+.overview { flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; }
+.overview h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } /* The sign on the wall says it */
+.overview p { font-size: 1.1875rem; font-weight: 700; text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+.stops { position: absolute; inset: auto 0 18px; display: flex; justify-content: center; align-items: center; gap: 4px; pointer-events: none; }
+.stops > * { pointer-events: auto; }
+.stops .step { width: 48px; min-height: 44px; padding: 0; margin-inline: 12px; }
+.stops .next svg { transform: scaleX(-1); }
+.dot { width: 32px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dot::before { content: ''; display: block; width: 14px; height: 14px; margin: auto; border-radius: 50%; background: var(--paint, var(--paper)); box-shadow: 0 0 0 3px #0b0d13, 0 3px 5px 2px rgb(0 0 0 / 60%); opacity: 0.75; transition: transform 200ms var(--ease-out), opacity 200ms ease; }
+.dot[aria-current]::before { transform: scale(1.5); opacity: 1; }
+
+.shower { --card-w: clamp(44px, 7vw, 76px); position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; perspective: 900px; }
+.shower i {
+  position: absolute; top: calc(var(--card-w) * -1.6); left: var(--x); width: var(--card-w); height: calc(var(--card-w) * 1.4); opacity: 0;
+  border: calc(var(--card-w) * 0.07) solid #fffaf0; border-radius: calc(var(--card-w) * 0.07); animation: tumble 2.6s cubic-bezier(0.3, 0.1, 0.7, 1) backwards;
+}
+@keyframes tumble {
+  from { opacity: 1; transform: rotate3d(var(--axis), 0deg); }
+  to { opacity: 1; transform: translate3d(var(--drift), 125vh, 120px) rotate3d(var(--axis), var(--spin)); }
+}
+
+/* Without the 3D room, a machine's marquee and screen grow into the game */
+html:not(.is-3d) :is(.machine, .zooms) .marquee { view-transition-name: marquee; }
+html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(marquee), ::view-transition-group(screen) { animation-duration: 300ms; animation-timing-function: var(--ease-in-out); }
 /* Fill the growing frame, so the old and new pictures stay in line */
@@ -329,11 +415,15 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
   .cabinet-body { padding: 22px 8px 26px; border-inline-width: 5px; }
   .cabinet-body p { padding: 8px; min-height: 8.8em; font-size: 0.9375rem; }
   .machine { border-inline-width: 5px; }
-  .machine .marquee { min-height: 68px; padding: 14px 12px; }
-  .machine .bezel { padding: 6px; }
-  .machine .screen { padding: 12px 6px 18px; border-radius: 12px; }
-  .machine .deck { padding: 12px 8px 16px; }
+  .machine .marquee { min-height: 62px; margin-inline: -5px; padding: 10px 16px 13px; }
+  .machine .bezel { border-width: 14px 5px 6px; }
+  .machine .screen { padding: 10px 4px 16px; }
+  .machine .deck { padding: 10px 8px 20px; }
+  .machine .deck::before { inset-inline: 0; transform: none; }
   .machine-body { padding: 14px 8px; }
+  .options { gap: 12px; }
+  .options .button { padding-inline: 11px; }
+  .machine h1 { font-size: 1.3rem; }
   .hud { padding-inline: 6px; font-size: 0.6875rem; gap: 4px 12px; }
   .status { margin: 8px 0 10px; font-size: 1.0625rem; line-height: 1.35; }
   .seats { gap: 6px; }
@@ -351,12 +441,31 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
   .deck .mine { gap: 6px; }
   .bets { margin-right: 0; }
 }
+/* Upright phones: the machine above, its text below */
+@media (max-aspect-ratio: 85/100) {
+  .stop { padding: 20px 20px 76px; }
+  .stop:not(.overview) { background: linear-gradient(transparent 38%, rgb(8 12 30 / 80%) 58%, rgb(8 12 30 / 94%)); }
+  .stop-text { margin-block: auto 0; width: 100%; gap: 10px; }
+  .stop h2 { position: absolute; clip-path: inset(50%); } /* The marquee above says it */
+  .stop-buttons { width: 100%; }
+  .stop-buttons .button:first-child { flex: 1; }
+  .stop-text > p { font-size: 1.0625rem; }
+  .stop-scores { margin-top: 10px; }
+  .stop-scores .score-list li:nth-child(n + 4) { display: none; }
+  .overview h1 { position: static; clip-path: none; width: auto; height: auto; margin-bottom: auto; font-size: 2.1rem; color: var(--amber); text-shadow: 0 3px 0 #a3480f, 0 6px 14px rgb(0 0 0 / 70%); }
+}
 /* Not enough height to keep the panel in view and still see the table */
 @media (max-height: 560px) { .machine .deck { position: static; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .button, .chip, .fan .card, .mine .card { transition: none; }
+  .button, .chip, .card.card, .dot::before { transition: none; }
+  .card.card[role='button']:hover { transform: none; }
+  .shower { display: none; }
+  .rules-turn { animation: fade 200ms; }
+  .result, .is-3d .auth { animation: none; }
+  .is-3d .machine { animation: fade 200ms backwards; }
   .power-on .marquee, .power-on .screen, .win .marquee::before, .win .marquee::after { animation: none; }
   ::view-transition-group(*) { animation: none; }
 }
+@keyframes fade { from { opacity: 0; } }
 @media (prefers-contrast: more) { .screen::after { display: none; } }

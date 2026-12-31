@@ -13,6 +13,18 @@ const colorOf = (card) => {
   return card.suit === 1 || card.suit === 2 ? 'red' : '';
 };
 
+// A card you can pick up leans towards the pointer
+const tilt = (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--tilt-y', `${((e.clientX - left) / width - 0.5) * 26}deg`);
+  e.currentTarget.style.setProperty('--tilt-x', `${((e.clientY - top) / height - 0.5) * -18}deg`);
+};
+const straighten = (e) => {
+  e.currentTarget.style.removeProperty('--tilt-x');
+  e.currentTarget.style.removeProperty('--tilt-y');
+};
+
 // Shows a card, or its back when card is null. With onClick it can also be used from the keyboard.
 // data-card lets useCardFlow follow a card from one place to another.
 const PlayingCard = ({ card, className = '', onClick, label, ...props }) => {
@@ -34,6 +46,7 @@ const PlayingCard = ({ card, className = '', onClick, label, ...props }) => {
       className={`card ${card ? colorOf(card) : 'back'} ${className}`}
       aria-label={label ?? (card ? cardName(card) : 'Face-down card')}
       role="img"
+      {...interactive && { onPointerMove: tilt, onPointerLeave: straighten }}
       data-card={card ? `${card.number}-${card.suit}` : undefined}
       {...interactive}
       {...props}

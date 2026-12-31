@@ -1,0 +1,387 @@
+import {
+  AdditiveBlending, BoxGeometry, CatmullRomCurve3, Color, DirectionalLight, Fog, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Raycaster, Scene, SpotLight,
+  Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3, WebGLRenderer,
+} from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { bake } from './bake';
+import { buildCabinet, sharedMaterials, TOP, WIDTH } from './cabinet';
+import { floorTexture, glowTexture, signTexture } from './textures';
+
+// Where the machines stand: a shallow horseshoe, so the ones at the ends show their sides
+const SPOTS = [[-3.3, 0.85, 0.5], [-1.12, 0, 0.17], [1.12, 0, -0.17], [3.3, 0.85, -0.5]]; // x, z, turn
+const WALL_Z = -1.5;
+const FOV = 38;
+const FLIGHT = 0.8; // Seconds
+const MAX_PIXELS = 2.8e6; // Enough for a sharp picture without filling every pixel of a 4K screen
+const MOVING = 1 / 80; // Shortest time between frames, so fast displays don't double the work
+const IDLE = 1 / 32; // The same when only the machines' own lights and screens move
+const HALF_VIEW = Math.tan(MathUtils.degToRad(FOV / 2));
+
+const colorsOf = (slug) => { // app.css decides the paint
+  const probe = Object.assign(document.createElement('i'), { className: slug });
+  document.body.append(probe);
+  const style = getComputedStyle(probe);
+  const read = (name) => style.getPropertyValue(name).trim();
+  const colors = { paint: read('--paint'), trim: read('--trim'), onPaint: read('--on-paint'), glass: read('--glass') };
+  probe.remove();
+  return colors;
+};
+
+const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+export const createRoom = async (canvas, games) => {
+  await Promise.all([document.fonts.load('80px Bungee'), document.fonts.load('20px "Press Start 2P"')]).catch(() => {});
+
+  const small = Math.min(window.innerWidth, window.innerHeight) < 600;
+  const gentle = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const renderer = new WebGLRenderer({ canvas, antialias: true });
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = !small;
+  const scene = new Scene();
+  scene.background = new Color('#0a1128');
+  scene.fog = new Fog('#0a1128', 9, 22);
+  const camera = new PerspectiveCamera(FOV, 1, 0.05, 40);
+
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.22;
+  pmrem.dispose();
+
+  // Everything the polished floor mirrors
+  const things = new Group();
+  scene.add(things);
+  const glow = glowTexture();
+  const addGlow = (parent, color, x, y, z, width, height = width, opacity = 0.5) => {
+    const sprite = new Sprite(new SpriteMaterial({ map: glow, color, opacity, blending: AdditiveBlending, depthWrite: false, fog: false }));
+    sprite.position.set(x, y, z);
+    sprite.scale.set(width, height, 1);
+    parent.add(sprite);
+    return sprite;
+  };
+
+  // The room: wall, wainscot, ceiling beams with strip lights
+  const wallPaint = new MeshLambertMaterial({ color: '#1b2f66' });
+  const box = (width, height, depth, material, x, y, z) => {
+    const mesh = new Mesh(new BoxGeometry(width, height, depth), material);
+    mesh.position.set(x, y, z);
+    things.add(mesh);
+    return mesh;
+  };
+  const dark = new MeshLambertMaterial({ color: '#11182f' });
+  box(24, 5, 0.1, wallPaint, 0, 2.5, WALL_Z);
+  box(24, 0.8, 0.06, dark, 0, 0.4, WALL_Z + 0.08);
+  box(24, 0.05, 0.1, new MeshBasicMaterial({ color: '#d8962a' }), 0, 0.82, WALL_Z + 0.1);
+  box(24, 0.1, 16, dark, 0, 4.7, 5);
+  for (const x of [-7.6, 7.6]) box(0.1, 5, 16, wallPaint, x, 2.5, 5);
+  const strip = new MeshBasicMaterial({ color: '#9fc4ff' });
+  for (const x of [-5.4, -1.8, 1.8, 5.4]) {
+    box(0.4, 0.22, 16, dark, x, 4.55, 5);
+    box(0.07, 0.03, 14, strip, x, 4.42, 5);
+  }
+
+  // Neon in the shapes of the carpet
+  const neon = (points, color, x, y, closed = false, tension = closed ? 0.02 : 0.5) => {
+    const curve = new CatmullRomCurve3(points.map(([px, py]) => new Vector3(px, py, 0)), closed, 'catmullrom', tension);
+    const tube = new Mesh(new TubeGeometry(curve, 90, 0.026, 8, closed), new MeshBasicMaterial({ color }));
+    tube.position.set(x, y, WALL_Z + 0.14);
+    things.add(tube);
+    addGlow(things, color, x, y, WALL_Z + 0.2, 1.9, 1.5, 0.34);
+  };
+  const wave = Array.from({ length: 13 }, (_, i) => [(i - 6) * 0.11, Math.sin(i * 1.05) * 0.16]);
+  const circle = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8) * 0.3, Math.sin(i * Math.PI / 8) * 0.3]);
+  neon(wave, '#4fd0f5', 0, 1.75);
+  neon([[0, 0.34], [0.36, -0.26], [-0.36, -0.26]], '#ffb92e', -2.6, 2.15, true);
+  neon(circle, '#ff5a50', 2.6, 2.15, true, 0.5);
+  neon([[0, 0.36], [0.3, 0], [0, -0.36], [-0.3, 0]], '#3fd28b', -5.2, 2.3, true);
+  neon(wave, '#4fd0f5', 5.2, 2.3);
+
+  const sign = new Mesh(new PlaneGeometry(5.2, 1.3), new MeshBasicMaterial({ map: signTexture(), transparent: true }));
+  sign.position.set(0, 3.42, WALL_Z + 0.35);
+  things.add(sign);
+  const signGlow = addGlow(things, '#ff9a2e', 0, 3.4, WALL_Z + 0.2, 8, 3, 0.3);
+
+  // The machines
+  const shared = sharedMaterials();
+  const machines = games.map((game, i) => {
+    const colors = colorsOf(game.slug);
+    const cabinet = buildCabinet(game, colors, shared);
+    const [x, z, turn] = SPOTS[i];
+    cabinet.group.position.set(x, 0, z);
+    cabinet.group.rotation.y = turn;
+    things.add(cabinet.group);
+    cabinet.group.updateMatrixWorld();
+
+    addGlow(things, colors.paint, x * 1.12, 1.7, WALL_Z + 0.12, 3.6, 4, 0.42); // Paints the wall in the machine's color
+    const shadow = new Mesh(new PlaneGeometry(1.9, 1.8), new MeshBasicMaterial({ map: glow, color: '#000', transparent: true, opacity: 0.85, depthWrite: false }));
+    shadow.rotation.set(-Math.PI / 2, 0, turn);
+    shadow.position.set(x, 0.006, z);
+    scene.add(shadow);
+
+    const spill = new PointLight(new Color(colors.paint).lerp(new Color('#fff'), 0.35), 0, 3.4, 1.6); // Light from the screen
+    spill.position.copy(cabinet.group.localToWorld(new Vector3(0, 1.45, 1.05)));
+    scene.add(spill);
+
+    const lamp = new SpotLight('#ffe7c2', 0, 9, 0.42, 0.7, 1.4);
+    lamp.position.set(x * 0.8, 4.3, z + 2.6);
+    lamp.target = cabinet.group;
+    lamp.castShadow = !small;
+    lamp.shadow.mapSize.set(2048, 2048);
+    lamp.shadow.radius = 5;
+    lamp.shadow.bias = -0.0006;
+    lamp.shadow.normalBias = 0.02;
+    scene.add(lamp);
+
+    const target = new Mesh(new BoxGeometry(WIDTH + 0.1, TOP + 0.55, 1), new MeshBasicMaterial()); // What the pointer hits
+    target.position.y = (TOP + 0.55) / 2;
+    target.visible = false;
+    target.userData.live = true;
+    target.userData.path = game.path;
+    cabinet.group.add(target);
+    return { ...game, ...cabinet, spill, lamp, target, light: 0 };
+  });
+
+  scene.add(new HemisphereLight('#7f9cf0', '#3a2a4a', 1));
+  for (const x of [-7, 7]) { // Shows the sides of the machines
+    const fill = new DirectionalLight('#9db4ff', 0.9);
+    fill.position.set(x, 3, 4);
+    scene.add(fill);
+  }
+
+  sign.userData.live = true; // Hidden on upright phones
+  bake(things);
+
+  // A mirror image under a floor you can almost see through
+  const mirror = things.clone();
+  mirror.scale.y = -1;
+  scene.add(mirror);
+  const twinOf = (thing) => {
+    const index = [];
+    for (let node = thing; node !== things; node = node.parent) index.unshift(node.parent.children.indexOf(node));
+    return index.reduce((node, i) => node.children[i], mirror);
+  };
+  const toppers = machines.map(({ topper }) => [topper, twinOf(topper)]);
+  for (const { lamps } of machines) twinOf(lamps).instanceColor = lamps.instanceColor;
+  twinOf(sign).visible = twinOf(signGlow).visible = false; // Too high up to be seen in the floor
+  const floorMap = floorTexture();
+  floorMap.repeat.set(15, 11);
+  const floor = new Mesh(new PlaneGeometry(24, 13.2), new MeshStandardMaterial({ map: floorMap, color: '#a9afc4', roughness: 0.3, transparent: true, opacity: 0.74 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.z = 4.6;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Positions are worked out once. Only the roof art turns.
+  scene.updateMatrixWorld(true);
+  scene.traverse((thing) => { thing.matrixAutoUpdate = false; });
+  for (const pair of toppers) for (const thing of pair) thing.matrixAutoUpdate = true;
+
+  // Camera positions
+  const poseAt = (machine, from, to) => ({
+    position: machine.group.localToWorld(new Vector3(...from)),
+    look: machine.group.localToWorld(new Vector3(...to)),
+  });
+  const stationPose = (index) => {
+    const portrait = camera.aspect < 0.85;
+    if (index <= 0) {
+      const distance = Math.min(Math.max(3.95 / (HALF_VIEW * camera.aspect) + 0.9, 6.4), 11);
+      if (portrait) return { position: new Vector3(-5.1, 1.9, 7.2), look: new Vector3(-2.15, 1.5, 0) }; // Down the row from its left end
+      return { position: new Vector3(0, 1.75, distance), look: new Vector3(0, 1.9, 0) };
+    }
+    const machine = machines[index - 1];
+    if (portrait) return poseAt(machine, [-1.4, 1.95, 5.6], [0, 0.92, 0]);
+    const aside = Math.min(0.42 * camera.aspect, 0.85); // Leaves room for the text on the left
+    return poseAt(machine, [-1.15 - aside * 0.4, 1.7, 3.95], [-aside, 1.36, 0]);
+  };
+  // Close enough that the machine is just hidden by the page's own, which takes its place
+  const playPose = (slug) => {
+    const { innerWidth: width, innerHeight: height } = window;
+    const perMeter = (Math.min(960, width) * 0.94) / WIDTH;
+    const distance = height / (2 * HALF_VIEW * perMeter) + 0.45;
+    const top = document.querySelector('.nav').offsetHeight + 34;
+    const y = TOP - (height / 2 - top) / perMeter;
+    return poseAt(machines.find((machine) => machine.slug === slug), [0, y, distance], [0, y, 0]);
+  };
+
+  let view = { kind: 'home' };
+  let resting = false; // While the visitor reads something in front of the room
+  let stop = 0; // Which station the visitor scrolled to; fractions are in between
+  const goal = () => {
+    if (view.kind === 'game') return playPose(view.slug);
+    if (view.kind === 'desk') return { position: new Vector3(-1.2, 2.1, 7.5), look: new Vector3(1.4, 1.9, 0) };
+    const [from, to] = [stationPose(Math.floor(stop)), stationPose(Math.ceil(stop))];
+    const share = MathUtils.smoothstep(stop % 1, 0, 1);
+    return { position: from.position.lerp(to.position, share), look: from.look.lerp(to.look, share) };
+  };
+
+  const pose = { position: new Vector3(), look: new Vector3() };
+  let flight = null; // { from, start }
+  let hovered = null;
+  let started = null;
+  let roof = 1; // Size of the roof art, which sinks away while playing
+  let last = 0;
+  let drawn = -1; // Counts the drawings on the machines' screens
+  let frame = 0;
+  let slow = 0;
+  let quality = 1;
+  let moving = true;
+  let movedAt = 0;
+  const pointer = new Vector2();
+  const sway = new Vector2();
+
+  const render = (now) => {
+    frame = 0;
+    const time = now / 1000;
+    if (time - last < (moving ? MOVING : IDLE) - 0.002) {
+      wake();
+      return;
+    }
+    const wasMoving = moving;
+    const step = Math.min(time - last, 0.1);
+    last = time;
+    started ??= time;
+    const calm = gentle.matches;
+
+    const to = goal();
+    if (flight) {
+      flight.start ??= time;
+      const t = calm ? 1 : Math.min((time - flight.start) / FLIGHT, 1);
+      pose.position.lerpVectors(flight.from.position, to.position, ease(t));
+      pose.look.lerpVectors(flight.from.look, to.look, ease(t));
+      if (flight.between) pose.position.z += Math.sin(Math.PI * t) * 1.3; // Step back to walk past other machines
+      if (t === 1) flight = null;
+    } else {
+      const share = calm ? 1 : 1 - Math.exp(-step * 7);
+      pose.position.lerp(to.position, share);
+      pose.look.lerp(to.look, share);
+    }
+    if (view.kind === 'home' && !calm) sway.lerp(pointer, 1 - Math.exp(-step * 3));
+    else sway.multiplyScalar(calm ? 0 : Math.exp(-step * 6));
+    camera.position.copy(pose.position);
+    camera.position.x += sway.x * 0.22;
+    camera.position.y -= sway.y * 0.1;
+    camera.lookAt(pose.look);
+
+    if (flight || pose.position.distanceTo(to.position) > 0.004 || Math.hypot(pointer.x - sway.x, pointer.y - sway.y) > 0.02) movedAt = time;
+    moving = time - movedAt < 0.15 || time - started < 1.6;
+
+    const playing = view.kind === 'game';
+    const focus = Math.round(stop) - 1;
+    const age = time - started;
+    machines.forEach((machine, i) => {
+      const { spill, lamp, topper } = machine;
+      let on = 1;
+      if (playing ? view.slug !== machine.slug : view.kind === 'home' && focus >= 0 && focus !== i) on = 0.5;
+      if (hovered === machine.path) on = 1.35;
+      // The lights come on one machine after the other, with a flicker
+      const since = age - 0.25 - i * 0.22;
+      if (!calm && since < 0.45) on *= since < 0 ? 0 : since < 0.08 ? 1 : since < 0.2 ? 0.25 : 0.9;
+      machine.light = calm || since < 0.45 ? on : MathUtils.damp(machine.light, on, 7, step);
+      machine.setLight(machine.light);
+      spill.intensity = 2.6 * machine.light;
+      lamp.intensity = 34 * machine.light;
+      if (!calm) {
+        topper.rotation.y = Math.sin(time * 0.8 + i * 1.3) * 0.55;
+        machine.lightButton(Math.floor(time * 3 + i) % 6);
+      }
+    });
+    roof = calm ? Number(!playing) : MathUtils.damp(roof, Number(!playing), 9, step);
+    for (const [topper, twin] of toppers) {
+      topper.scale.setScalar(Math.max(roof, 0.001));
+      twin.scale.copy(topper.scale);
+      twin.rotation.copy(topper.rotation);
+    }
+    signGlow.material.opacity = 0.3 * Math.min(age / 0.8, 1);
+
+    // The screens take turns, one per frame. The machine the visitor is at gets every other turn.
+    const turn = Math.floor(time * 24);
+    if (drawn < 0) for (const { screen } of machines) screen.draw(calm ? 3 : time);
+    else if (!calm && !playing && turn !== drawn) machines[turn % 2 && focus >= 0 ? focus : Math.floor(turn / 2) % machines.length].screen.draw(time);
+    drawn = turn;
+    renderer.render(scene, camera);
+    renderer.shadowMap.autoUpdate = false; // Nothing that casts a shadow moves far, so one drawing is enough
+
+    // Fewer pixels on devices that can't keep up
+    slow = wasMoving && moving && step > 0.028 && step < 0.1 ? slow + 1 : Math.max(slow - 0.5, 0);
+    if (slow > 25 && quality > 0.5) {
+      quality *= 0.8;
+      slow = 0;
+      resize();
+    }
+
+    // Once the page's own machine covers the view, or nothing moves, there is nothing left to draw
+    const settled = !flight && pose.position.distanceTo(to.position) < 0.002 && (resting || sway.length() < 0.004);
+    if (!(settled && (resting || view.kind !== 'home' || calm) && age > 2)) wake();
+  };
+  const wake = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(render); };
+
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    if (!width || !height) return;
+    const most = Math.min(window.devicePixelRatio, small ? 1.5 : 2, Math.sqrt(MAX_PIXELS / (width * height)));
+    renderer.setPixelRatio(most * quality);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    sign.visible = signGlow.visible = camera.aspect >= 0.85; // Upright phones show the name as text
+    wake();
+  }
+
+  const jump = () => {
+    const { position, look } = goal();
+    pose.position.copy(position);
+    pose.look.copy(look);
+  };
+  resize();
+  jump();
+
+  const ray = new Raycaster();
+  const pick = (x, y) => {
+    if (view.kind !== 'home') return null;
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    ray.setFromCamera(new Vector2(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2), camera);
+    return ray.intersectObjects(machines.map((machine) => machine.target))[0]?.object.userData.path ?? null;
+  };
+
+  const onPointer = (e) => {
+    if (e.pointerType === 'mouse') pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+  };
+  window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', onPointer);
+  document.addEventListener('visibilitychange', wake);
+  gentle.addEventListener('change', wake);
+
+  return {
+    pick,
+    rest: (value) => { resting = value; wake(); },
+    hover: (path) => { hovered = path; wake(); },
+    setStop: (value) => { stop = MathUtils.clamp(value, 0, machines.length); wake(); },
+    setLeaders: (rows) => {
+      machines.forEach(({ name, screen }) => screen.setLeader(rows.find((row) => row.GameName === name) ?? null));
+      drawn = -1;
+      wake();
+    },
+    show: (next, instantly = false) => {
+      const between = view.kind === 'game' && next.kind === 'game';
+      view = next;
+      hovered = null;
+      if (instantly) jump();
+      else flight = { from: { position: pose.position.clone(), look: pose.look.clone() }, between };
+      wake();
+    },
+    dispose: () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointer);
+      document.removeEventListener('visibilitychange', wake);
+      gentle.removeEventListener('change', wake);
+      scene.traverse(({ geometry, material }) => {
+        geometry?.dispose();
+        for (const one of [material].flat()) { one?.map?.dispose(); one?.dispose(); }
+      });
+      scene.environment.dispose();
+      renderer.dispose();
+    },
+  };
+};

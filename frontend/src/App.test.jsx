@@ -41,10 +41,24 @@ const blackjack = {
   canDouble: false, canSplit: false, won: false, lost: false,
 };
 
+const room = { show: vi.fn(), setStop: vi.fn(), setLeaders: vi.fn(), hover: vi.fn(), rest: vi.fn(), pick: vi.fn(() => '/solitaire'), dispose: vi.fn() };
+const createRoom = vi.hoisted(() => vi.fn());
+vi.mock('./arcade/room', () => ({ createRoom }));
+
+// jsdom has no WebGL, so tests get the flat arcade floor unless they call this
+const allow3D = () => {
+  vi.stubGlobal('WebGL2RenderingContext', class {});
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => null });
+  Element.prototype.scrollTo = vi.fn();
+};
+
 let responses;
 const reply = (status, data) => ({ ok: status < 400, status, text: async () => JSON.stringify(data) });
 
 beforeEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
   sessionStorage.clear();
   responses = {
@@ -82,6 +96,55 @@ test('a cabinet opens its game, and the sound setting is remembered', async () =
   expect(localStorage.getItem('sound')).toBe('on');
   fireEvent.click(screen.getByRole('link', { name: 'Play Solitaire' }));
   expect(await screen.findByText('Moves: 0')).toBeInTheDocument();
+});
+
+test('the 3D arcade shows every machine with its best players, and flies to the one that is clicked', async () => {
+  allow3D();
+  createRoom.mockResolvedValue(room);
+  open('/');
+  expect(await screen.findByText('casey')).toBeInTheDocument();
+  for (const name of ['Solitaire', 'Standoff', 'Blackjack', 'Poker']) {
+    expect(screen.getByRole('link', { name: `Play ${name}` })).toBeInTheDocument();
+  }
+  await waitFor(() => expect(room.show).toHaveBeenCalledWith({ kind: 'home' }, true));
+  room.pick.mockReturnValue('/solitaire');
+  fireEvent.click(screen.getByRole('heading', { name: 'Procrastination Pastimes' }));
+  expect(await screen.findByText('Moves: 0')).toBeInTheDocument();
+  expect(room.show).toHaveBeenLastCalledWith({ kind: 'game', slug: 'solitaire' }, false);
+});
+
+test('the flat arcade floor takes over when the 3D room fails to start', async () => {
+  allow3D();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  createRoom.mockRejectedValue(new Error('no graphics'));
+  open('/');
+  expect(await screen.findByRole('heading', { name: 'Most wins' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Play Poker' })).toBeInTheDocument();
+});
+
+test('every game has a rules card, which rests the 3D room while it is open', async () => {
+  allow3D();
+  createRoom.mockResolvedValue(room);
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
+  open('/');
+  await waitFor(() => expect(room.show).toHaveBeenCalled());
+  for (const [i, name] of ['Solitaire', 'Standoff', 'Blackjack', 'Poker'].entries()) {
+    fireEvent.click(screen.getAllByRole('button', { name: 'Rules' })[i]);
+    expect(screen.getByRole('dialog', { name: `${name} rules` })).toHaveTextContent('Goal');
+    expect(room.rest).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(room.rest).toHaveBeenLastCalledWith(false);
+  }
+});
+
+test('the rules can be read during a game', async () => {
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  open('/solitaire');
+  await screen.findByText('Moves: 0');
+  fireEvent.click(screen.getByRole('button', { name: 'Rules' }));
+  expect(screen.getByRole('dialog', { name: 'Solitaire rules' })).toHaveTextContent('Only a king');
 });
 
 test('registering also logs in', async () => {

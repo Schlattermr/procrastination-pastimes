@@ -1,24 +1,33 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api';
+import { useArcade } from '../Arcade';
 import { GAMES } from '../games';
 import { FlowLink } from '../PageFlow';
+import ArcadeTour from './ArcadeTour';
+import GameScores from './GameScores';
 import PlayingCard from './PlayingCard';
 
-const PLACES = ['1st', '2nd', '3rd', '4th', '5th'];
 let poweredOn = false; // The lights only come on once per visit
 
 const Homepage = () => {
-  const [leaders, setLeaders] = useState(null);
-  const [startUp] = useState(!poweredOn);
-  const { state } = useLocation();
+  const { is3D } = useArcade();
+  const [leaders, setLeaders] = useState(null); // null while loading, undefined if that failed
 
   useEffect(() => {
-    poweredOn = true;
     api('leaderboard')
       .then(({ ok, data }) => setLeaders(ok && Array.isArray(data) ? data : undefined))
       .catch(() => setLeaders(undefined));
   }, []);
+
+  return is3D ? <ArcadeTour leaders={leaders} /> : <FlatFloor leaders={leaders} />;
+};
+
+// The arcade floor for devices that can't show the 3D room
+const FlatFloor = ({ leaders }) => {
+  const [startUp] = useState(!poweredOn);
+  const { state } = useLocation();
+  useEffect(() => { poweredOn = true; }, []);
 
   return (
     <div className={`home ${startUp ? 'power-on' : ''}`}>
@@ -39,37 +48,20 @@ const Homepage = () => {
           </section>
         ))}
       </div>
-      <Scores leaders={leaders} />
+      <section className="scores" aria-labelledby="scores-title">
+        <h2 id="scores-title">Most wins</h2>
+        <div className="score-tables">
+          {GAMES.map((game) => (
+            <div className={`score-table ${game.slug}`} key={game.slug}>
+              <h3>{game.name}</h3>
+              <GameScores game={game} leaders={leaders} />
+            </div>
+          ))}
+        </div>
+        <p className="muted">For Standoff and Poker, only wins against the computer count.</p>
+      </section>
     </div>
   );
 };
-
-const Scores = ({ leaders }) => (
-  <section className="scores" aria-labelledby="scores-title">
-    <h2 id="scores-title">Most wins</h2>
-    {!leaders ? (
-      <p className="muted">{leaders === null ? 'Loading…' : "The leaderboard isn't available right now."}</p>
-    ) : (
-      <div className="score-tables">
-        {GAMES.map(({ name, slug }) => {
-          const rows = leaders.filter((row) => row.GameName === name);
-          return (
-            <div className={`score-table ${slug}`} key={slug}>
-              <h3>{name}</h3>
-              {rows.length === 0 ? <p className="muted">No wins yet. Be the first!</p> : (
-                <ol>
-                  {rows.map(({ Username, Wins }, i) => (
-                    <li key={Username}><span>{PLACES[i]}</span><span className="score-name">{Username}</span><span>{Wins}</span></li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    )}
-    <p className="muted">For Standoff and Poker, only wins against the computer count.</p>
-  </section>
-);
 
 export default Homepage;

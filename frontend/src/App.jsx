@@ -5,6 +5,7 @@ import '@fontsource/press-start-2p/latin-400.css';
 import '@fontsource/barlow-semi-condensed/latin-500.css';
 import '@fontsource/barlow-semi-condensed/latin-700.css';
 import { api } from './api';
+import { Arcade } from './Arcade';
 import AuthPage from './components/AuthPage';
 import BlackjackGame from './components/BlackjackGame';
 import Homepage from './components/Homepage';
@@ -68,21 +69,23 @@ const NavBar = () => {
 
 const App = () => (
   <UserProvider>
-    <PageFlow />
-    <a className="skip-link" href="#main">Skip to the game</a>
-    <NavBar />
-    <main id="main" tabIndex={-1}>
-      <Routes>
-        <Route path="/homepage" element={<Homepage />} />
-        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
-        <Route path="/standoff" element={<StandoffGame />} />
-        <Route path="/blackjack" element={<BlackjackGame />} />
-        <Route path="/poker" element={<PokerGame />} />
-        <Route path="/solitaire" element={<SolitaireGame />} />
-        <Route path="*" element={<Navigate to="/homepage" replace />} />
-      </Routes>
-    </main>
+    <Arcade>
+      <PageFlow />
+      <a className="skip-link" href="#main">Skip to the game</a>
+      <NavBar />
+      <main id="main" tabIndex={-1}>
+        <Routes>
+          <Route path="/homepage" element={<Homepage />} />
+          <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+          <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+          <Route path="/standoff" element={<StandoffGame />} />
+          <Route path="/blackjack" element={<BlackjackGame />} />
+          <Route path="/poker" element={<PokerGame />} />
+          <Route path="/solitaire" element={<SolitaireGame />} />
+          <Route path="*" element={<Navigate to="/homepage" replace />} />
+        </Routes>
+      </main>
+    </Arcade>
   </UserProvider>
 );
 

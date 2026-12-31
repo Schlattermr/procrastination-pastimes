@@ -55,7 +55,7 @@ const PokerTable = ({ room, act, leave, error }) => {
       outcome={outcome}
       options={<button className="button quiet" onClick={leave}>Leave game</button>}
       controls={controls}
-      rules={<><HandLog log={game.log} nameOf={nameOf} /><Rules /></>}
+      extras={<HandLog log={game.log} nameOf={nameOf} />}
     >
       <p className="hud"><span>Hand {game.handNumber}</span><span>Blinds {game.bigBlind / 2}/{game.bigBlind}</span><span>Pot: {game.pot}</span></p>
 
@@ -146,20 +146,5 @@ const Actions = ({ game, send, sending }) => {
     </div>
   );
 };
-
-const Rules = () => (
-  <details className="rules">
-    <summary>How to play</summary>
-    <ul>
-      <li>Texas Hold&apos;em: make the best five-card hand from your two cards and the five on the table. Win everyone&apos;s chips to win the game.</li>
-      <li>There is a round of betting before the flop (three cards), and after the flop, the turn and the river (one card each).</li>
-      <li>Check or call to stay in, raise to make it cost more, or fold to give up the hand. If everyone else folds, you win the pot.</li>
-      <li>Two players must post blinds each hand. They double every six hands.</li>
-      <li>
-        Hands from best to worst: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.
-      </li>
-    </ul>
-  </details>
-);
 
 export default PokerGame;
