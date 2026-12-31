@@ -32,6 +32,10 @@ HAS TO BE ON 2 DIFFERENT TERMINALS
     cd frontend
     npm start
 3. go to http://localhost:3000/
+
+   To play Standoff with other devices on your network, run "npm run lan" instead of "npm start".
+   Then open the Network address it shows on each device. Only do this on a network you trust.
+   If Windows asks, allow Node.js through the firewall for private networks.
 4. DB is SQL Server LocalDB on your own machine (see step 0)
 
 

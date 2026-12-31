@@ -5,11 +5,11 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8",
-    "web-vitals": "^6.2.3"
+    "react-router-dom": "^7.18.8"
   },
   "scripts": {
     "start": "vite",
+    "lan": "vite build && vite preview --host",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest"

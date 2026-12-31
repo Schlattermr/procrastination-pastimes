@@ -55,6 +55,6 @@ public enum Number
 
 public enum GameType
 {
-    War = 0,
+    Standoff = 0,
     Solitaire = 1
 }

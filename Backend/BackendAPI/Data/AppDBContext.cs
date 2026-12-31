@@ -21,7 +21,6 @@ namespace BackendAPI.Data
                 entity.Property(u => u.PasswordHash)
                       .IsRequired()
                       .HasMaxLength(255);
-                entity.Ignore(u => u.WarCards);
             });
         }
     }

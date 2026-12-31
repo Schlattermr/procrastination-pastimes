@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Engines\Engines.csproj" />
+    <ProjectReference Include="..\Managers\Managers.csproj" />
   </ItemGroup>
 
   <ItemGroup>

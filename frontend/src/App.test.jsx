@@ -1,31 +1,126 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
 
+const solitaire = {
+  id: 'game-1', stockCount: 24, discardCount: 0, discard: null, moves: 0, canUndo: false, canFinish: false, won: false,
+  foundations: [0, 1, 2, 3].map(() => ({ count: 0, card: null })),
+  tableau: [[{ number: 13, suit: 3 }], [null, { number: 12, suit: 2 }], [], [], [], [], []],
+};
+const standoff = {
+  code: 'ABCD', seatId: 'seat-1', solo: true, you: 0, isHost: true,
+  players: [
+    { name: 'You', computer: false, away: false, score: 0, cards: 2 },
+    { name: 'Computer', computer: true, away: false, score: 0, cards: 1 },
+  ],
+  game: {
+    hand: [{ number: 9, suit: 0 }, { number: 14, suit: 4 }], deckCount: 5, cardsInPlay: 54, pot: 0, turn: 0,
+    table: [{ seat: 1, card: { number: 5, suit: 1 } }], lastRound: null, over: false, winners: [],
+  },
+};
+const lobby = {
+  ...standoff, solo: false, game: null,
+  players: [{ name: 'casey', computer: false, away: false }, { name: 'sam', computer: false, away: false }],
+};
+
+let responses;
+const reply = (status, data) => ({ ok: status < 400, status, text: async () => JSON.stringify(data) });
+
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [] })));
+  localStorage.clear();
+  sessionStorage.clear();
+  responses = {
+    'auth/me': [200, { username: null }],
+    leaderboard: [200, [{ GameName: 'Standoff', Username: 'casey', Wins: 3 }]],
+    solitaire: [200, solitaire],
+    'standoff/solo': [200, standoff],
+    'standoff/host': [200, lobby],
+  };
+  vi.stubGlobal('fetch', vi.fn(async (url) => reply(...(responses[url.split('/api/')[1]] ?? [404, 'Not found']))));
 });
 
-test.each([
-  ['/', 'Procrastination Pastimes'],
-  ['/login', 'Login'],
-  ['/register', 'Register'],
-  ['/waiting-room', 'Waiting Area'],
-])('%s renders the "%s" heading', async (path, heading) => {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-  expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
+const open = (path) =>
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+
+const bodyOf = (path) => {
+  const call = fetch.mock.calls.find(([url]) => url.endsWith(path));
+  return call && JSON.parse(call[1].body);
+};
+
+test('the homepage shows both games and the leaderboard', async () => {
+  open('/');
+  expect(await screen.findByText('casey')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Play Solitaire' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Play Standoff' })).toBeInTheDocument();
 });
 
-test.each(['/war', '/solitaire'])('%s renders the game', async (path) => {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-  expect(await screen.findByRole('button', { name: 'Go to Homepage' })).toBeInTheDocument();
+test('registering also logs in', async () => {
+  responses['auth/register'] = [200, 'ok'];
+  responses['auth/login'] = [200, 'ok'];
+  open('/register');
+  fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'casey' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'made-up-pass' } });
+  fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'made-up-pass' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+  expect(await screen.findByRole('button', { name: 'Log out' })).toBeInTheDocument();
+});
+
+test('solitaire moves a card by clicking it and then its destination', async () => {
+  responses['solitaire/game-1/move'] = [200, { ...solitaire, moves: 1 }];
+  open('/solitaire');
+  fireEvent.click(await screen.findByRole('button', { name: 'Queen of hearts' }));
+  fireEvent.click(screen.getByRole('button', { name: 'King of spades' }));
+  expect(await screen.findByText('Moves: 1')).toBeInTheDocument();
+  expect(bodyOf('/move')).toEqual({ from: 'tableau1', cardIndex: 1, to: 'tableau0' });
+});
+
+test('solitaire explains a rejected move', async () => {
+  responses['solitaire/game-1/move'] = [400, 'no'];
+  open('/solitaire');
+  fireEvent.click(await screen.findByRole('button', { name: 'King of spades' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Queen of hearts' }));
+  expect(await screen.findByText("That card can't go there.")).toBeInTheDocument();
+});
+
+test('solo standoff plays the chosen card and shows the round', async () => {
+  responses['standoff/ABCD/seat-1/play'] = [200, {
+    ...standoff,
+    game: {
+      ...standoff.game, table: [], turn: 0,
+      lastRound: { number: 1, winner: 0, cardsWon: 2, plays: [{ seat: 1, card: { number: 5, suit: 1 } }, { seat: 0, card: standoff.game.hand[0] }] },
+    },
+  }];
+  open('/standoff');
+  fireEvent.click(await screen.findByRole('button', { name: 'Play solo' }));
+  expect(await screen.findByText(/Your turn/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '9 of clubs' }));
+  expect(await screen.findByText('You take 2 cards.')).toBeInTheDocument();
+  expect(bodyOf('/play')).toEqual({ handIndex: 0 });
+});
+
+test('hosting a standoff game shows the code and lets the host start', async () => {
+  responses['standoff/ABCD/seat-1/start'] = [200, { ...standoff, solo: false }];
+  open('/standoff');
+  fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'casey' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Host a game' }));
+  expect(await screen.findByText('ABCD')).toBeInTheDocument();
+  expect(screen.getByText('sam')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
+  expect(await screen.findByLabelText('Your hand')).toBeInTheDocument();
+  expect(bodyOf('/start')).toEqual({ computers: 0 });
+});
+
+test('a window whose standoff game has ended goes back to the menu', async () => {
+  sessionStorage.setItem('standoff-seat', 'GONE/old');
+  open('/standoff');
+  expect(await screen.findByRole('button', { name: 'Play solo' })).toBeInTheDocument();
+  expect(sessionStorage.getItem('standoff-seat')).toBeNull();
+});
+
+test('an expired solitaire game is replaced with a new one', async () => {
+  localStorage.setItem('solitaire-game', 'old');
+  open('/solitaire');
+  await screen.findByText('Moves: 0');
+  await waitFor(() => expect(localStorage.getItem('solitaire-game')).toBe('game-1'));
 });

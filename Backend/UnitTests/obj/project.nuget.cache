@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "EHqBm0dR0us=",
+  "dgSpecHash": "gOgGqdJkuF0=",
   "success": true,
-  "projectFilePath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\UnitTests\\UnitTests.csproj",
+  "projectFilePath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\UnitTests\\UnitTests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\mryan\\.nuget\\packages\\coverlet.collector\\10.1.1\\coverlet.collector.10.1.1.nupkg.sha512",
     "C:\\Users\\mryan\\.nuget\\packages\\microsoft.codecoverage\\18.13.0\\microsoft.codecoverage.18.13.0.nupkg.sha512",

@@ -1,6 +1,3 @@
-using System.Runtime.CompilerServices;
-using static System.Reflection.Metadata.BlobBuilder;
-
 namespace Engines;
 
 public class SolitaireRules : ISolitaireRules
@@ -103,7 +100,7 @@ public class SolitaireRules : ISolitaireRules
             // Case: Normally moving a pile into another pile
             else if (!addingPile.IsEmpty() && addingPile.LastCard()!.FacingUp &&
                      (selectedCard.IsBlack() ^ addingPile.LastCard()!.IsBlack()) && // Colors must alternate
-                     (Math.Abs(selectedCard.CardNumber - addingPile.LastCard()!.CardNumber) == 1)) // Difference must be 1
+                     addingPile.LastCard()!.CardNumber - selectedCard.CardNumber == 1) // Must be one lower than the card it goes on
             {
                 if (chosenPile.GetType() == typeof(TableauPile))
                 {
@@ -130,7 +127,7 @@ public class SolitaireRules : ISolitaireRules
         if (chosenPile.IndexCard(selectedCard) != -1 && selectedCard.FacingUp) // The selected card is valid
         {
             // Case: Moving an ace into an empty foundation spot
-            if (chosenPile.IndexCard(selectedCard) != -1 && addingPile.IsEmpty() &&
+            if (selectedCard == chosenPile.LastCard() && addingPile.IsEmpty() &&
                 addingPile.acceptedSuit == selectedCard.CardSuit && selectedCard.CardNumber == Number.Ace)
             {
                 addingPile.cards.Add(selectedCard);
@@ -138,7 +135,7 @@ public class SolitaireRules : ISolitaireRules
             }
             // Case: Normally moving a card into a foundation
             else if (addingPile.LastCard() != null && addingPile.acceptedSuit == selectedCard.CardSuit &&
-                Math.Abs(addingPile.LastCard()!.CardNumber - selectedCard.CardNumber) == 1 &&
+                selectedCard.CardNumber - addingPile.LastCard()!.CardNumber == 1 &&
                 selectedCard == chosenPile.LastCard()) // Verifies the selected card is the last card
             {
                 addingPile.cards.Add(selectedCard);

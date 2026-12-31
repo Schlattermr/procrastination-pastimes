@@ -84,6 +84,22 @@ public class AuthController : ControllerBase
         }
     }
 
+    // Lets the frontend know who is logged in; username is null for guests
+    [HttpGet("me")]
+    [DisableRateLimiting]
+    public IActionResult Me()
+    {
+        return Ok(new { username = User.Identity?.Name });
+    }
+
+    [HttpPost("logout")]
+    [DisableRateLimiting]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync();
+        return Ok("Logged out.");
+    }
+
     private static bool VerifyPassword(string password, string hash)
     {
         try

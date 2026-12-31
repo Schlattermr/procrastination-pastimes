@@ -1,6 +1,10 @@
 using BackendAPI.Data; // Import the namespace for AppDBContext
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Accessors;
+using BackendAPI;
+using Engines;
+using Managers;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Threading.RateLimiting;
 
@@ -21,6 +25,11 @@ builder.Services.AddDbContext<AppDBContext>(options => options.UseSqlServer(conn
 // Register UserAccessor as a scoped service.
 builder.Services.AddScoped<UserAccessor>();
 builder.Services.AddScoped<LeaderboardAccessor>();
+builder.Services.AddScoped<WinRecorder>();
+
+// Games in progress are kept in memory.
+builder.Services.AddSingleton<GameManager<SolitaireGame>>();
+builder.Services.AddSingleton<StandoffRoomManager>();
 
 // Session cookie issued at login.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -35,13 +44,20 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 
-// Slow down password guessing: 20 login/register requests per minute per IP address.
+// The frontend's proxy runs on this computer; get the player's real address from it.
+builder.Services.Configure<ForwardedHeadersOptions>(options => options.ForwardedHeaders = ForwardedHeaders.XForwardedFor);
+
+// Per IP address and minute: 20 login/register requests to slow down password guessing, and 30 new games.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+    options.AddPolicy("auth", context => PerIpAddress(context, 20));
+    options.AddPolicy("newGame", context => PerIpAddress(context, 30));
+
+    static RateLimitPartition<string> PerIpAddress(HttpContext context, int limit) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) });
 });
 
 // Add CORS policy to allow requests from React frontend.
@@ -57,6 +73,8 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 // Apply the CORS policy.
 app.UseCors("AllowReactApp");

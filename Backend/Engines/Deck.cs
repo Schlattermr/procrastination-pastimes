@@ -12,7 +12,7 @@ public class Deck : IDeck
     public List<Card> CreateDeck(GameType game)
 {
     // Error handling for invalid GameType
-    if (game != GameType.War && game != GameType.Solitaire)
+    if (game != GameType.Standoff && game != GameType.Solitaire)
     {
             return [];
     }
@@ -38,8 +38,8 @@ public class Deck : IDeck
         }
     }
 
-    // Add two jokers for War
-    if (game == GameType.War)
+    // Add two jokers for Standoff
+    if (game == GameType.Standoff)
     {
         cards.Add(new Card { CardNumber = (Number)14, CardSuit = Suit.Joker, FacingUp = false, Game = game });
         cards.Add(new Card { CardNumber = (Number)14, CardSuit = Suit.Joker, FacingUp = false, Game = game });

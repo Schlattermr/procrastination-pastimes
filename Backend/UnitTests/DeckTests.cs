@@ -30,7 +30,7 @@ namespace UnitTests
         }
 
         [Fact]
-        public void CreateDeck_War_ShouldReturn54CardsIncludingJokers()
+        public void CreateDeck_Standoff_ShouldReturn54CardsIncludingJokers()
         {
             // Arrange
             const int expectedCardCount = 54; // 52 cards + 2 jokers
@@ -38,7 +38,7 @@ namespace UnitTests
 
             // Act
             var result = new Deck();
-            var cards = result.CreateDeck(GameType.War);
+            var cards = result.CreateDeck(GameType.Standoff);
             result.cards = cards;
             var actualJokerCount = result.CountJokers(result.cards);
 
@@ -46,7 +46,7 @@ namespace UnitTests
             Assert.Equal(expectedCardCount, result.cards.Count);
             Assert.Equal(expectedJokerCount, actualJokerCount);
             Assert.All(result.cards, card => Assert.False(card.FacingUp));
-            Assert.All(result.cards, card => Assert.Equal(GameType.War, card.Game));
+            Assert.All(result.cards, card => Assert.Equal(GameType.Standoff, card.Game));
         }
 
         [Fact]
@@ -69,8 +69,8 @@ namespace UnitTests
         public void AddCard_ToEmptyList_ShouldAddAllCards()
         {
             // Arrange
-            var card1 = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Hearts, FacingUp = false, Game = GameType.War };
-            var card2 = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Spades, FacingUp = false, Game = GameType.War };
+            var card1 = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Hearts, FacingUp = false, Game = GameType.Standoff };
+            var card2 = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Spades, FacingUp = false, Game = GameType.Standoff };
             var roundCards = new List<Card>
             {
                 card1,
@@ -237,15 +237,15 @@ namespace UnitTests
         }
 
         [Fact]
-        public void WarCardsStillExistAfterShuffle()
+        public void StandoffCardsStillExistAfterShuffle()
         {
             // Arrange
             var baseDeck = new Deck();
-            baseDeck.cards = baseDeck.CreateDeck(GameType.War);
+            baseDeck.cards = baseDeck.CreateDeck(GameType.Standoff);
 
             // Act
             var result = new Deck();
-            result.cards = result.Shuffle(result.CreateDeck(GameType.War));
+            result.cards = result.Shuffle(result.CreateDeck(GameType.Standoff));
 
             // Assert
             Assert.Equivalent(baseDeck, result);

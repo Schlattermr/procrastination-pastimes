@@ -17,8 +17,8 @@ CREATE TABLE Games (
 );
 GO
 
--- put solitaire and war into the games table
-INSERT INTO Games (GameName) VALUES ('Solitaire'), ('War');
+-- put solitaire and standoff into the games table
+INSERT INTO Games (GameName) VALUES ('Solitaire'), ('Standoff');
 GO
 
 -- userGames table creation

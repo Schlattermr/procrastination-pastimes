@@ -59,4 +59,4 @@ Finish with a short summary: what was already in place, what you set up, anythin
 
 - **LocalDB won't start on Windows 11:** run `fsutil fsinfo sectorinfo C:` as administrator. If a `PhysicalBytesPerSector` value is above 4096, SQL Server can't use the disk as is. Microsoft's workaround is a system-wide registry value: `ForcedPhysicalSectorSizeInBytes` (REG_MULTI_SZ) = `* 4095` in `HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device`, followed by a restart. Explain it and get the user's approval first.
 - **NuGet error NU1100 mentioning PackageSourceMapping:** check that `nuget.config` exists in the repo root.
-- **Port 3000 is in use:** free it instead of changing the port, because the API only accepts requests from port 3000.
+- **Port 3000 is in use:** free it instead of changing the port, because the project expects it.

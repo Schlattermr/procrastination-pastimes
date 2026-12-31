@@ -1,7 +1,7 @@
 namespace Accessors;
 /* 
  *  Responsible for persisting and retrieving game states, such as 
- *  saved Solitaire games or current score and deck status in War.
+ *  saved Solitaire games or current score and deck status in Standoff.
  */ 
 public class GameAccessor
 {

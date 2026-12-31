@@ -1,148 +1,160 @@
-import React, { useState } from 'react';
-import '../styles/SolitaireGame.css'; // Import Solitaire game-specific styles
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useGame } from '../useGame';
+import { useUser } from '../UserContext';
+import PlayingCard, { cardName } from './PlayingCard';
 
-let selected_card = null;
+const SUIT_SYMBOLS = ['♣\uFE0E', '♦\uFE0E', '♥\uFE0E', '♠\uFE0E'];
 
 const SolitaireGame = () => {
-  // SOLITAIRE SETUP
-  const [stacks, setStacks] = useState([
-    [
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/English_pattern_queen_of_diamonds.svg/1280px-English_pattern_queen_of_diamonds.svg.png"
-    ],
-    [
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/English_pattern_6_of_hearts.svg/1024px-English_pattern_6_of_hearts.svg.png",
-    ],
-    [
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/English_pattern_3_of_hearts.svg/80px-English_pattern_3_of_hearts.svg.png"
-    ],
-    [
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/English_pattern_7_of_clubs.svg/80px-English_pattern_7_of_clubs.svg.png"
-    ],
-    [
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/English_pattern_7_of_hearts.svg/80px-English_pattern_7_of_hearts.svg.png"
-    ],
-    [
-      "https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png",
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/English_pattern_king_of_spades.svg/80px-English_pattern_king_of_spades.svg.png"
-    ],
-    [
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/English_pattern_9_of_spades.svg/80px-English_pattern_9_of_spades.svg.png"
-    ],
-  ]);
+  const { game, error, newGame, act } = useGame('solitaire');
+  const { username } = useUser();
+  const [selected, setSelected] = useState(null); // { from, cardIndex }
+  const [message, setMessage] = useState('');
 
-  const HandleSlotClick = () => {
-    selected_card.classList.remove('selected');
-    selected_card = null;
-  }
+  if (!game) return <p className="status" role="status">{error || 'Dealing...'}</p>;
 
-  const HandleCardClick = (card) => {
-    if (selected_card === null){ // No card is selected
-      selected_card = card;
-      card.classList.add('selected');
-    } else {
-      const sourceStack = selected_card.parentElement;
-      const targetStack = card.parentElement;
-  
-      if (selected_card === card) { // Same card is selected
-        selected_card.classList.remove('selected');
-        selected_card = null;
-      } else {
-        if (sourceStack === targetStack) { // if the card is in the same stack , just change selection
-          selected_card.classList.remove('selected');
-          card.classList.add('selected');
-          selected_card = card;
-        } else {
-          if (targetStack.lastElementChild === card){ // if the card is the last card in the stack
-
-            MoveCards(sourceStack, targetStack, selected_card);
-            selected_card.classList.remove('selected');
-            selected_card = null;
-          } else {
-            selected_card.classList.remove('selected');
-            card.classList.add('selected');
-            selected_card = card;
-          }
-        }
-        
-      }
-    }
-  }  
-
-  const MoveCards = (sourceStack, targetStack, selected_card) => {
-    const cardIndex = Array.from(sourceStack.children).indexOf(selected_card);
-    const cardsToMove = Array.from(sourceStack.children).slice(cardIndex, sourceStack.children.length);
-  
-    setStacks((prevStacks) => {
-      const newStacks = [...prevStacks];
-      
-      return newStacks;
-    });
-  
-    cardsToMove.forEach(card => {
-      targetStack.appendChild(card);
-      card.style.setProperty('--card-index', targetStack.children.length - 1);
-    });
+  const run = async (action, body) => {
+    setSelected(null);
+    setMessage('');
+    return act(action, body);
   };
 
- return (
-   <div className="solitaire-container">
-    <button className="home-button" onClick={() => window.location.href = "/homepage"}>Go to Homepage</button>
-      <div class="card-row">
-       <div class="card-slot" id="card-slot" onClick={(e) => HandleSlotClick()}></div>
-       <div class="card-slot" id="card-slot" onClick={(e) => HandleSlotClick()}></div>
-       <div class="card-slot" id="card-slot" onClick={(e) => HandleSlotClick()}></div>
-       <div class="card-slot" id="card-slot" onClick={(e) => HandleSlotClick()}></div>
-       <div class="card-filler" id="card-filler"></div>
-       <div class="card-slot" id="card-slot" onClick={(e) => HandleSlotClick()}></div>
-       <div class="card" id="card">
-         <img src="https://tekeye.uk/playing_cards/images/svg_playing_cards/backs/png_96_dpi/red.png" alt="Card Face" class="card-face" />
-       </div>
-     </div>
-     <div class="card-row">
-     {stacks.map((stack, stackIndex) => (
-        <div className="card-stack" key={stackIndex}>
-          {stack.length === 0 ? (
-            <div className="card-slot" id="card-slot" onClick={(e) => HandleSlotClick()}></div>
-          ) : (
-            stack.map((card, cardIndex) => (
-              <div
-                className="card"
-                key={cardIndex}
-                style={{ '--card-index': cardIndex }}
-                onClick={(e) => HandleCardClick(e.currentTarget)}
-              >
-                <img
-                  src={card}
-                  alt="Card Face"
-                  className="card-face"
-                />
-              </div>
-            ))
-          )}
+  const move = async (source, to) => {
+    const result = await run('move', { ...source, to });
+    if (!result) setMessage("That card can't go there.");
+    return result;
+  };
+
+  // First click picks a card up, second click puts it down
+  const clickPile = async (pile, cardIndex, canPickUp) => {
+    const here = { from: pile, cardIndex };
+    if (selected?.from === pile) {
+      setSelected(selected.cardIndex === cardIndex || !canPickUp ? null : here);
+    } else if (selected && pile !== 'discard') {
+      await move(selected, pile);
+    } else {
+      setSelected(canPickUp ? here : null);
+    }
+  };
+
+  const isSelected = (pile, cardIndex) =>
+    selected?.from === pile && cardIndex >= selected.cardIndex ? 'selected' : '';
+
+  const source = (pile, cardIndex) => ({
+    draggable: true,
+    onDragStart: (e) => {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ from: pile, cardIndex }));
+      e.dataTransfer.effectAllowed = 'move';
+      setSelected({ from: pile, cardIndex });
+    },
+    onDragEnd: () => setSelected(null),
+  });
+
+  const target = (pile) => ({
+    onDragOver: (e) => e.preventDefault(),
+    onDrop: (e) => {
+      e.preventDefault();
+      if (selected && selected.from !== pile) move(selected, pile);
+    },
+  });
+
+  const toFoundation = (pile, cardIndex) => () => move({ from: pile, cardIndex }, null);
+
+  const startOver = async () => {
+    setSelected(null);
+    setMessage('');
+    await newGame();
+  };
+
+  return (
+    <div className="solitaire">
+      <div className="toolbar">
+        <h1>Solitaire</h1>
+        <span>Moves: {game.moves}</span>
+        <button className="button quiet" disabled={!game.canUndo} onClick={() => run('undo')}>Undo</button>
+        {game.canFinish && <button className="button" onClick={() => run('finish')}>Finish</button>}
+        <button className="button quiet" onClick={startOver}>New game</button>
+      </div>
+      <p className="status" role="status">
+        {error || message || 'Drag cards, or click one and then where it goes. Double-click sends a card up.'}
+      </p>
+
+      {game.won && (
+        <div className="panel result" role="alert">
+          <h2>You won in {game.moves} moves!</h2>
+          {!username && <p><Link to="/login">Log in</Link> before your next win to get on the leaderboard.</p>}
+          <button className="button" onClick={startOver}>Deal again</button>
         </div>
-      ))}
-     </div>
-   </div>
+      )}
+
+      <div className="solitaire-row">
+        {game.stockCount > 0 ? (
+          <PlayingCard card={null} onClick={() => run('draw')} label={`Draw a card, ${game.stockCount} left`} />
+        ) : (
+          <button className="slot" onClick={() => run('draw')} disabled={game.discardCount === 0} aria-label="Turn the discard pile over">↻</button>
+        )}
+        {game.discard ? (
+          <PlayingCard
+            card={game.discard}
+            className={isSelected('discard', game.discardCount - 1)}
+            onClick={() => clickPile('discard', game.discardCount - 1, true)}
+            onDoubleClick={toFoundation('discard', game.discardCount - 1)}
+            {...source('discard', game.discardCount - 1)}
+          />
+        ) : (
+          <div className="slot" />
+        )}
+        <div className="gap" />
+        {game.foundations.map(({ card, count }, suit) => {
+          const pile = `foundation${suit}`;
+          return (
+            <div key={pile} {...target(pile)}>
+              {card ? (
+                <PlayingCard
+                  card={card}
+                  label={`Foundation, ${cardName(card)}`}
+                  className={isSelected(pile, count - 1)}
+                  onClick={() => clickPile(pile, count - 1, true)}
+                  {...source(pile, count - 1)}
+                />
+              ) : (
+                <button className="slot" aria-label={`Empty foundation ${SUIT_SYMBOLS[suit]}`} onClick={() => clickPile(pile, 0, false)}>
+                  {SUIT_SYMBOLS[suit]}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="solitaire-row">
+        {game.tableau.map((cards, column) => {
+          const pile = `tableau${column}`;
+          return (
+            <div className="column" key={pile} {...target(pile)}>
+              {cards.length === 0 && (
+                <button className="slot" aria-label={`Empty column ${column + 1}`} onClick={() => clickPile(pile, 0, false)} />
+              )}
+              {cards.map((card, i) =>
+                card ? (
+                  <PlayingCard
+                    key={i}
+                    card={card}
+                    className={isSelected(pile, i)}
+                    onClick={() => clickPile(pile, i, true)}
+                    onDoubleClick={toFoundation(pile, i)}
+                    {...source(pile, i)}
+                  />
+                ) : (
+                  <PlayingCard key={i} card={null} />
+                )
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 

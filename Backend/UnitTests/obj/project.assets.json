@@ -393,6 +393,19 @@
         "runtime": {
           "bin/placeholder/Engines.dll": {}
         }
+      },
+      "Managers/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v11.0",
+        "dependencies": {
+          "Engines": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Managers.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Managers.dll": {}
+        }
       }
     }
   },
@@ -1063,11 +1076,17 @@
       "type": "project",
       "path": "../Engines/Engines.csproj",
       "msbuildProject": "../Engines/Engines.csproj"
+    },
+    "Managers/1.0.0": {
+      "type": "project",
+      "path": "../Managers/Managers.csproj",
+      "msbuildProject": "../Managers/Managers.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net11.0": [
       "Engines >= 1.0.0",
+      "Managers >= 1.0.0",
       "Microsoft.NET.Test.Sdk >= 18.13.0",
       "coverlet.collector >= 10.1.1",
       "xunit >= 2.9.3",
@@ -1081,11 +1100,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\UnitTests\\UnitTests.csproj",
+      "projectUniqueName": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\UnitTests\\UnitTests.csproj",
       "projectName": "UnitTests",
-      "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\UnitTests\\UnitTests.csproj",
+      "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\UnitTests\\UnitTests.csproj",
       "packagesPath": "C:\\Users\\mryan\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\UnitTests\\obj\\",
+      "outputPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\UnitTests\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -1107,8 +1126,11 @@
           "framework": "net11.0",
           "targetAlias": "net11.0",
           "projectReferences": {
-            "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Engines\\Engines.csproj": {
-              "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Engines\\Engines.csproj"
+            "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Engines\\Engines.csproj": {
+              "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Engines\\Engines.csproj"
+            },
+            "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Managers\\Managers.csproj": {
+              "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Managers\\Managers.csproj"
             }
           }
         }

@@ -14,27 +14,12 @@ public class Pile() : IPile
 
     public Card? TopCard()
     {
-        try
-        {
-            return cards.First();
-        }
-        catch (ArgumentNullException) // If a pile is empty
-        {
-            return null;
-        }
+        return cards.FirstOrDefault(); // null if the pile is empty
     }
 
     public Card? LastCard()
     {
-        try
-        {
-            return cards.Last();
-        }
-        catch (ArgumentNullException) // If a pile is empty
-        {
-            return null;
-        }
-
+        return cards.LastOrDefault(); // null if the pile is empty
     }
 
     public bool IsEmpty()
