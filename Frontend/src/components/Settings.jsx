@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import { useArcade } from '../Arcade';
-import { GAMES } from '../games';
-import { pauseMusic, playMusic } from '../music';
+import { useArcade } from '../arcade/Arcade';
+import { GAMES } from '../games/catalog';
+import { pauseMusic, playMusic } from '../audio/music';
 import { changeSettings, DEFAULTS, useSettings } from '../settings';
-import { play } from '../sound';
+import { play } from '../audio/sound';
 import PixelArt from './PixelArt';
 
 // Clicks, and music that fits the page. Browsers keep a page silent until the player does something on it.

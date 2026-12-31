@@ -1,15 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
-using System.Security.AccessControl;
 using Xunit;
 using Engines;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace UnitTests
 {
     public class SolitaireTests
     {
+        // Colors alternate and numbers go down by one
+        private static bool IsInOrder(Pile pile) => pile.cards.Zip(pile.cards.Skip(1))
+            .All(pair => pair.First.IsBlack() != pair.Second.IsBlack() && pair.First.CardNumber - pair.Second.CardNumber == 1);
+
         [Fact]
         public void MoveCorrectNormalCardToFoundation()
         {
@@ -19,7 +20,7 @@ namespace UnitTests
             List<Card> foundation = [];
             for (int i = 0; i < 7; i++)
             {
-                foundation.Add(new Card { CardNumber = (Engines.Number)i, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire });
+                foundation.Add(new Card { CardNumber = (Number)i, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire });
             }
             var foundationPile = new FoundationPile()
             {
@@ -28,7 +29,7 @@ namespace UnitTests
             };
 
             List<Card> tableau = [];
-            var selectedCard = new Card { CardNumber = Engines.Number.Seven, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Seven, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
             tableau.Add(selectedCard);
             var tableauPile = new TableauPile()
             {
@@ -40,7 +41,7 @@ namespace UnitTests
 
             // Assert
             Assert.Empty(tableau);
-            Assert.True(foundationPile.cards.Contains(selectedCard));
+            Assert.Contains(selectedCard, foundationPile.cards);
         }
 
         [Fact]
@@ -57,7 +58,7 @@ namespace UnitTests
             };
 
             List<Card> tableau = [];
-            var selectedCard = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Ace, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
             tableau.Add(selectedCard);
             var tableauPile = new TableauPile()
             {
@@ -70,7 +71,7 @@ namespace UnitTests
             // Assert
             Assert.Empty(tableau);
             Assert.NotEmpty(foundation);
-            Assert.True(foundationPile.cards.Contains(selectedCard));
+            Assert.Contains(selectedCard, foundationPile.cards);
         }
 
         [Fact]
@@ -82,7 +83,7 @@ namespace UnitTests
             List<Card> foundation = [];
             for (int i = 0; i < 4; i++)
             {
-                foundation.Add(new Card { CardNumber = (Engines.Number)i, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire });
+                foundation.Add(new Card { CardNumber = (Number)i, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire });
             }
             var foundationPile = new FoundationPile()
             {
@@ -91,7 +92,7 @@ namespace UnitTests
             };
 
             List<Card> tableau = [];
-            var selectedCard = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Ten, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             tableau.Add(selectedCard);
             var tableauPile = new TableauPile()
             {
@@ -103,7 +104,7 @@ namespace UnitTests
 
             // Assert
             Assert.NotEmpty(tableau);
-            Assert.False(foundationPile.cards.Contains(selectedCard));
+            Assert.DoesNotContain(selectedCard, foundationPile.cards);
         }
 
         [Fact]
@@ -115,7 +116,7 @@ namespace UnitTests
             List<Card> foundation = [];
             for (int i = 0; i < 7; i++)
             {
-                foundation.Add(new Card { CardNumber = (Engines.Number)i, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire });
+                foundation.Add(new Card { CardNumber = (Number)i, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire });
             }
             var foundationPile = new FoundationPile()
             {
@@ -124,7 +125,7 @@ namespace UnitTests
             };
 
             List<Card> tableau = [];
-            var selectedCard = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Four, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
             tableau.Add(selectedCard);
             var tableauPile = new TableauPile()
             {
@@ -136,7 +137,7 @@ namespace UnitTests
 
             // Assert
             Assert.NotEmpty(tableau);
-            Assert.False(foundationPile.cards.Contains(selectedCard));
+            Assert.DoesNotContain(selectedCard, foundationPile.cards);
         }
 
         [Fact]
@@ -148,7 +149,7 @@ namespace UnitTests
             List<Card> foundation = [];
             for (int i = 0; i < 5; i++)
             {
-                foundation.Add(new Card { CardNumber = (Engines.Number)i, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire });
+                foundation.Add(new Card { CardNumber = (Number)i, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire });
             }
             var foundationPile = new FoundationPile()
             {
@@ -156,8 +157,8 @@ namespace UnitTests
                 acceptedSuit = Suit.Diamonds
             };
 
-            var selectedCard = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var extraCard = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Four, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var extraCard = new Card { CardNumber = Number.Ace, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
             List<Card> cards =
             [
                 selectedCard,
@@ -173,7 +174,7 @@ namespace UnitTests
 
             // Assert
             Assert.Equal(2, pile.Count());
-            Assert.False(foundationPile.cards.Contains(selectedCard));
+            Assert.DoesNotContain(selectedCard, foundationPile.cards);
         }
 
         [Fact]
@@ -185,7 +186,7 @@ namespace UnitTests
             List<Card> foundation = [];
             for (int i = 0; i < 10; i++)
             {
-                foundation.Add(new Card { CardNumber = (Engines.Number)i, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire });
+                foundation.Add(new Card { CardNumber = (Number)i, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire });
             }
 
             var foundationPile = new FoundationPile()
@@ -195,7 +196,7 @@ namespace UnitTests
             };
 
             List<Card> tableau = [];
-            var selectedCard = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Ten, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             tableau.Add(selectedCard);
             var tableauPile = new TableauPile()
             {
@@ -207,7 +208,7 @@ namespace UnitTests
 
             // Assert
             Assert.NotEmpty(tableau);
-            Assert.False(foundationPile.cards.Contains(selectedCard));
+            Assert.DoesNotContain(selectedCard, foundationPile.cards);
         }
 
         [Fact]
@@ -223,7 +224,7 @@ namespace UnitTests
             };
 
             List<Card> tableau = [];
-            var selectedCard = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.King, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
             tableau.Add(selectedCard);
             var tableauPile = new TableauPile()
             {
@@ -236,7 +237,7 @@ namespace UnitTests
             // Assert
             Assert.False(emptyTableauPile.IsEmpty());
             Assert.True(tableauPile.IsEmpty());
-            Assert.True(emptyTableauPile.cards.Contains(selectedCard));
+            Assert.Contains(selectedCard, emptyTableauPile.cards);
         }
 
         [Fact]
@@ -251,10 +252,10 @@ namespace UnitTests
                 cards = emptyTableau
             };
 
-            var card1 = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Queen, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Jack, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card4 = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.King, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Queen, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Jack, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card4 = new Card { CardNumber = Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
             List<Card> tableau =
             [
                 card1,
@@ -274,8 +275,8 @@ namespace UnitTests
             // Assert
             Assert.Equal(0, tableauPile.Count());
             Assert.Equal(4, emptyTableauPile.Count());
-            Assert.True(emptyTableauPile.cards.Contains(card1));
-            Assert.True(tableauPile.ValidatePile());
+            Assert.Contains(card1, emptyTableauPile.cards);
+            Assert.True(IsInOrder(tableauPile));
         }
 
         [Fact]
@@ -290,10 +291,10 @@ namespace UnitTests
                 cards = emptyTableau
             };
 
-            var card1 = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Jack, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Seven, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card4 = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Ace, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Jack, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Seven, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card4 = new Card { CardNumber = Number.King, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
             List<Card> cards =
             [
                 card1,
@@ -313,7 +314,7 @@ namespace UnitTests
             // Assert
             Assert.Equal(1, emptyTableauPile.Count());
             Assert.Equal(3, discard.Count());
-            Assert.True(emptyTableauPile.cards.Contains(card4));
+            Assert.Contains(card4, emptyTableauPile.cards);
         }
 
         [Fact]
@@ -328,10 +329,10 @@ namespace UnitTests
                 cards = emptyTableau
             };
 
-            var card1 = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Nine, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Five, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card4 = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.King, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Nine, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Five, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card4 = new Card { CardNumber = Number.King, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
             List<Card> cards =
             [
                 card1,
@@ -365,7 +366,7 @@ namespace UnitTests
             };
 
             List<Card> tableau = [];
-            var selectedCard = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Four, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
             tableau.Add(selectedCard);
             var tableauPile = new TableauPile()
             {
@@ -378,7 +379,7 @@ namespace UnitTests
             // Assert
             Assert.True(emptyTableauPile.IsEmpty());
             Assert.False(tableauPile.IsEmpty());
-            Assert.False(emptyTableauPile.cards.Contains(selectedCard));
+            Assert.DoesNotContain(selectedCard, emptyTableauPile.cards);
         }
 
         [Fact]
@@ -387,7 +388,7 @@ namespace UnitTests
             // Arrange
             var testRules = new SolitaireRules();
 
-            var selectedCard = new Card { CardNumber = Engines.Number.Eight, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Eight, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
             List<Card> chosenTableau =
             [
                 selectedCard
@@ -397,9 +398,9 @@ namespace UnitTests
                 cards = chosenTableau
             };
 
-            var card1 = new Card { CardNumber = Engines.Number.Jack, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Nine, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Jack, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Nine, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             List<Card> addingTableau =
             [
                 card1,
@@ -416,7 +417,7 @@ namespace UnitTests
 
             // Assert
             Assert.True(chosenTableauPile.IsEmpty());
-            Assert.True(addingTableauPile.ValidatePile());
+            Assert.True(IsInOrder(addingTableauPile));
             Assert.Equal(4, addingTableauPile.Count());
         }
 
@@ -426,9 +427,9 @@ namespace UnitTests
             // Arrange
             var testRules = new SolitaireRules();
 
-            var card1 = new Card { CardNumber = Engines.Number.Eight, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Seven, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Six, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Eight, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Seven, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Six, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
             List<Card> chosenTableau =
             [
                 card1,
@@ -440,9 +441,9 @@ namespace UnitTests
                 cards = chosenTableau
             };
 
-            var card4 = new Card { CardNumber = Engines.Number.Jack, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card5 = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card6 = new Card { CardNumber = Engines.Number.Nine, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card4 = new Card { CardNumber = Number.Jack, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card5 = new Card { CardNumber = Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card6 = new Card { CardNumber = Number.Nine, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             List<Card> addingTableau =
             [
                 card4,
@@ -459,7 +460,7 @@ namespace UnitTests
 
             // Assert
             Assert.True(chosenTableauPile.IsEmpty());
-            Assert.True(addingTableauPile.ValidatePile());
+            Assert.True(IsInOrder(addingTableauPile));
             Assert.Equal(6, addingTableauPile.Count());
         }
 
@@ -469,10 +470,10 @@ namespace UnitTests
             // Arrange
             var testRules = new SolitaireRules();
 
-            var card1 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Three, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Two, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card4 = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Four, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Three, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Two, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card4 = new Card { CardNumber = Number.Ace, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             List<Card> chosenTableau =
             [
                 card1,
@@ -485,8 +486,8 @@ namespace UnitTests
                 cards = chosenTableau
             };
 
-            var card5 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card6 = new Card { CardNumber = Engines.Number.Three, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card5 = new Card { CardNumber = Number.Four, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card6 = new Card { CardNumber = Number.Three, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             List<Card> addingTableau =
             [
                 card5,
@@ -501,7 +502,7 @@ namespace UnitTests
             testRules.MoveToTableau(card3, chosenTableauPile, addingTableauPile);
 
             // Assert
-            Assert.True(addingTableauPile.ValidatePile());
+            Assert.True(IsInOrder(addingTableauPile));
             Assert.Equal(4, addingTableauPile.Count());
             Assert.Equal(2, chosenTableauPile.Count());
         }
@@ -512,10 +513,10 @@ namespace UnitTests
             // Arrange
             var testRules = new SolitaireRules();
 
-            var card1 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Nine, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card4 = new Card { CardNumber = Engines.Number.Two, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Four, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Nine, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card4 = new Card { CardNumber = Number.Two, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
             List<Card> cards =
             [
                 card1,
@@ -528,8 +529,8 @@ namespace UnitTests
                 cards = cards
             };
 
-            var card5 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card6 = new Card { CardNumber = Engines.Number.Three, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card5 = new Card { CardNumber = Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card6 = new Card { CardNumber = Number.Three, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
             List<Card> addingTableau =
             [
                 card5,
@@ -544,7 +545,7 @@ namespace UnitTests
             testRules.MoveToTableau(card4, discard, addingTableauPile);
 
             // Assert
-            Assert.True(addingTableauPile.ValidatePile());
+            Assert.True(IsInOrder(addingTableauPile));
             Assert.Equal(3, addingTableauPile.Count());
             Assert.Equal(3, discard.Count());
         }
@@ -555,10 +556,10 @@ namespace UnitTests
             // Arrange
             var testRules = new SolitaireRules();
 
-            var card1 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Nine, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card4 = new Card { CardNumber = Engines.Number.Two, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Four, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Nine, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card4 = new Card { CardNumber = Number.Two, CardSuit = Suit.Clubs, FacingUp = true, Game = GameType.Solitaire };
             List<Card> cards =
             [
                 card1,
@@ -571,8 +572,8 @@ namespace UnitTests
                 cards = cards
             };
 
-            var card5 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card6 = new Card { CardNumber = Engines.Number.Three, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card5 = new Card { CardNumber = Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card6 = new Card { CardNumber = Number.Three, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
             List<Card> addingTableau =
             [
                 card5,
@@ -587,7 +588,7 @@ namespace UnitTests
             testRules.MoveToTableau(card3, discard, addingTableauPile);
 
             // Assert
-            Assert.True(addingTableauPile.ValidatePile());
+            Assert.True(IsInOrder(addingTableauPile));
             Assert.Equal(2, addingTableauPile.Count());
             Assert.Equal(4, discard.Count());
         }
@@ -598,8 +599,8 @@ namespace UnitTests
             // Arrange
             var testRules = new SolitaireRules();
 
-            var selectedCard = new Card { CardNumber = Engines.Number.Two, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var extraCard = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var selectedCard = new Card { CardNumber = Number.Two, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var extraCard = new Card { CardNumber = Number.Ace, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
             List<Card> chosenTableau =
             [
                 selectedCard,
@@ -610,9 +611,9 @@ namespace UnitTests
                 cards = chosenTableau
             };
 
-            var card1 = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Nine, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Eight, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Ten, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Nine, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Eight, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             List<Card> addingTableau =
             [
                 card1,
@@ -641,9 +642,9 @@ namespace UnitTests
             List<Card> stockCards = new List<Card>();
             testRules.Stock.cards = stockCards;
 
-            var card1 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card2 = new Card { CardNumber = Engines.Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.King, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Ten, CardSuit = Suit.Hearts, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.King, CardSuit = Suit.Diamonds, FacingUp = true, Game = GameType.Solitaire };
             List<Card> discardCards =
             [
                 card1,
@@ -666,15 +667,15 @@ namespace UnitTests
             // Arrange
             var testRules = new SolitaireRules();
 
-            var card1 = new Card { CardNumber = Engines.Number.Jack, CardSuit = Suit.Clubs, FacingUp = false, Game = GameType.Solitaire };
+            var card1 = new Card { CardNumber = Number.Jack, CardSuit = Suit.Clubs, FacingUp = false, Game = GameType.Solitaire };
             List<Card> stockCards =
             [
                 card1
             ];
             testRules.Stock.cards = stockCards;
 
-            var card2 = new Card { CardNumber = Engines.Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
-            var card3 = new Card { CardNumber = Engines.Number.Ace, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card2 = new Card { CardNumber = Number.Four, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
+            var card3 = new Card { CardNumber = Number.Ace, CardSuit = Suit.Spades, FacingUp = true, Game = GameType.Solitaire };
             List<Card> discardCards =
             [
                 card2,

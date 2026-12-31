@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
-import { GAMES } from './games';
+import { GAMES } from './games/catalog';
 import { changeSettings, DEFAULTS } from './settings';
 
 const solitaire = {

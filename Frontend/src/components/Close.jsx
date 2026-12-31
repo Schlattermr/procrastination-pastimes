@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { GAMES } from '../games';
+import { GAMES } from '../games/catalog';
 
 // Closes a page that lies on top of the arcade, such as the login, and goes back to the game it was opened from. Escape does the same.
 const Close = () => {

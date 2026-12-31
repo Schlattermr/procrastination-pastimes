@@ -19,14 +19,6 @@ GO
 INSERT INTO Games (GameName) VALUES ('Solitaire'), ('Standoff'), ('Blackjack'), ('Poker');
 GO
 
--- userGames table creation
-CREATE TABLE UserGames (
-    UserGameId INT PRIMARY KEY IDENTITY(1,1),
-    UserId INT FOREIGN KEY REFERENCES Users(UserId),
-    GameId INT FOREIGN KEY REFERENCES Games(GameId)
-);
-GO
-
 -- leaderboards table creation
 CREATE TABLE Leaderboards (
     LeaderboardId INT PRIMARY KEY IDENTITY(1,1),
@@ -34,18 +26,4 @@ CREATE TABLE Leaderboards (
     GameId INT FOREIGN KEY REFERENCES Games(GameId),
     Wins INT DEFAULT 0
 );
-GO
-
--- here are some test users
-INSERT INTO Users (Username, PasswordHash) VALUES ('TestUser1', 'hashedpassword1'), ('TestUser2', 'hashedpassword2');
-GO
-
--- initialize some userGames
-INSERT INTO UserGames (UserId, GameId)
-SELECT UserId, GameId FROM Users CROSS JOIN Games;
-GO
-
---initialize some leaderboards
-INSERT INTO Leaderboards (UserId, GameId, Wins)
-SELECT UserId, GameId, 0 FROM Users CROSS JOIN Games;
 GO

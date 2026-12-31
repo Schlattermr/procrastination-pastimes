@@ -1,8 +1,6 @@
-using BackendAPI.Data; // Import the namespace for AppDBContext
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.EntityFrameworkCore;
 using Accessors;
-using BackendAPI;
+using BackendAPI.Services;
 using Engines;
 using Managers;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -15,15 +13,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 // The connection string holds credentials, so it must come from user secrets or an environment variable (see README).
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrEmpty(connectionString))
+if (string.IsNullOrEmpty(builder.Configuration.GetConnectionString("DefaultConnection")))
 {
     throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured. See README for setup.");
 }
 
-builder.Services.AddDbContext<AppDBContext>(options => options.UseSqlServer(connectionString));
-
-// Register UserAccessor as a scoped service.
+// Everything that uses the database.
 builder.Services.AddScoped<UserAccessor>();
 builder.Services.AddScoped<LeaderboardAccessor>();
 builder.Services.AddScoped<ResultRecorder>();

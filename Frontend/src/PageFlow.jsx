@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
-import { useArcade } from './Arcade';
+import { useArcade } from './arcade/Arcade';
 
 let arrived = null; // Tells the browser that the next page is on screen
 
