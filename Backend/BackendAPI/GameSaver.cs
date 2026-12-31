@@ -30,7 +30,7 @@ public class GameSaver(IEnumerable<IPersistent> stores, SavedGameAccessor access
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Couldn't load saved games. If the SavedGames table is missing, run csce361-updates.sql.");
+            logger.LogError(ex, "Couldn't load saved games. If the SavedGames table is missing, run Database/updates.sql.");
         }
         await base.StartAsync(cancellationToken);
     }

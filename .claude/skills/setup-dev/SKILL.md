@@ -4,7 +4,7 @@ description: Set up this repo on a new computer - checks the tools, creates the 
 disable-model-invocation: true
 ---
 
-# Set up CardGameApp for development
+# Set up Procrastination Pastimes for development
 
 Work through the steps in order from the repo root. Check before changing anything, and skip what is already done, so this is safe to run again.
 
@@ -25,14 +25,15 @@ LocalDB is Windows-only. On macOS or Linux, ask the user which SQL Server to use
 
 1. Run `sqllocaldb start MSSQLLocalDB`. If it fails to start, see Troubleshooting.
 2. Check whether the database exists:
-   `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "SELECT name FROM sys.databases WHERE name = 'CSCE361'"`
+   `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "SELECT name FROM sys.databases WHERE database_id > 4"`
+   It is called `Arcade`, unless the user chose another name. If there is one with another name, ask whether it is this project's, and use that name below.
 3. Only if it doesn't exist, create it:
-   - `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -Q "CREATE DATABASE CSCE361"`
-   - `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -i csce361.sql`
+   - `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -Q "CREATE DATABASE Arcade"`
+   - `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -d Arcade -i Database/schema.sql`
 4. Always bring it up to date, which only adds what is missing:
-   `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -i csce361-updates.sql`
+   `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -d Arcade -i Database/updates.sql`
 
-Never run `csce361.sql` against a database that already has tables, and never drop an existing database without asking.
+Never run `Database/schema.sql` against a database that already has tables, and never drop an existing database without asking.
 
 ## 3. Connection string
 
@@ -40,14 +41,14 @@ Check whether one is set, without printing its value, since it may contain a pas
 `dotnet user-secrets list --project Backend/BackendAPI/BackendAPI.csproj | cut -d= -f1`
 
 If `ConnectionStrings:DefaultConnection` is missing, set it:
-`dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=CSCE361;Integrated Security=True" --project Backend/BackendAPI/BackendAPI.csproj`
+`dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=Arcade;Integrated Security=True" --project Backend/BackendAPI/BackendAPI.csproj`
 
 If it is already set, leave it alone unless the API can't connect in step 5.
 
 ## 4. Packages and tests
 
 - `npm ci` in `Frontend/`
-- `dotnet build CardGameApp.sln`
+- `dotnet build ProcrastinationPastimes.sln`
 - `dotnet test Backend/UnitTests/UnitTests.csproj`
 - `npm test -- --run` in `Frontend/`
 

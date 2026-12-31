@@ -1,6 +1,4 @@
--- Use our csce361 azure db
-USE CSCE361;
-GO
+-- The tables and first rows of a new, empty database. Not safe to run twice; run updates.sql after it. The README has the commands.
 
 -- users table creation
 CREATE TABLE Users (

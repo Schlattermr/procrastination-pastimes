@@ -27,7 +27,7 @@ const run = (label, command, dir = '.') =>
 const suites = [
   {
     name: 'backend',
-    matches: (file) => /^backend\/.*\.(cs|csproj|cshtml)$/i.test(file) || /^(nuget\.config|CardGameApp\.sln)$/.test(file),
+    matches: (file) => /^backend\/.*\.(cs|csproj|cshtml)$/i.test(file) || /^(nuget\.config|ProcrastinationPastimes\.sln)$/.test(file),
     check: async () => {
       const tests = await run('Backend tests', 'dotnet test Backend/UnitTests/UnitTests.csproj --nologo -v q');
       // The Compile target catches API build errors without touching files a running API has locked

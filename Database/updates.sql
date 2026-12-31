@@ -1,6 +1,4 @@
--- Changes to the database since csce361.sql. Run this after it, and again whenever it changes: it only adds what is missing.
-USE CSCE361;
-GO
+-- Changes to the database since schema.sql. Run this after it, and again whenever it changes: it only adds what is missing.
 
 -- games in progress and logins, so they survive a restart of the API
 IF OBJECT_ID('SavedGames') IS NULL

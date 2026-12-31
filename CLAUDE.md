@@ -1,4 +1,4 @@
-# CardGameApp
+# Procrastination Pastimes
 
 Card games (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Blackjack, Hearts, Poker and Video Poker for several): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
 
@@ -11,7 +11,7 @@ Run from the repo root unless noted.
 - Share on the local network: `npm run lan` in `Frontend/` (serves the built app, not the source)
 - Backend tests: `dotnet test Backend/UnitTests/UnitTests.csproj`
 - Frontend tests: `npm test -- --run` in `Frontend/` (plain `npm test` stays in watch mode)
-- Build everything: `dotnet build CardGameApp.sln`, and `npm run build` in `Frontend/`
+- Build everything: `dotnet build ProcrastinationPastimes.sln`, and `npm run build` in `Frontend/`
 
 Stop a running API before building the solution; it locks its own output files.
 
@@ -36,7 +36,8 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/settings.js` holds the player's settings (`components/Settings.jsx` is the screen) and puts them on `<html>` as classes for `app.css`. Use `isCalm()` and `.calm` for reduced motion, not the media query, and never lower the room's resolution below `QUALITIES`: it looks grainy
 - Without WebGL or a graphics chip the homepage is `FlatFloor` in `Homepage.jsx`; keep both working. The tests run without WebGL
 - `Frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `sound.js` makes the sounds and `music.js` the two tunes, which are written there as notes; no audio files
-- `csce361.sql`: schema and seed data; not safe to run twice. `csce361-updates.sql`: later changes, run after it; every statement must be safe to run again
+- `Database/schema.sql`: schema and seed data; not safe to run twice. `Database/updates.sql`: later changes, run after it; every statement must be safe to run again. Neither names a database; pass it with `sqlcmd -d`
+- `README.md`: what the project is and how to run it, with pictures in `docs/screenshots`. Keep its table of games in step with `games.js`
 - `.github/workflows/checks.yml`: tests, builds and vulnerability checks on every push, on Linux, so paths are case-sensitive there. Pin actions to a commit
 
 ## Rules
@@ -58,7 +59,7 @@ Stop a running API before building the solution; it locks its own output files.
 
 - When a room game is over, nobody is next: `game.turn` is null, so don't look up a name with it.
 - Blackjack and Video Poker are two games each: solo (`BlackjackGame`, `VideoPokerGame`) has a goal of 1,000 chips and is an ordinary one-player game, and multiplayer (`BlackjackTable`, `VideoPokerTable`) is a room game of ten rounds without a goal. The tables pass no game name to `RoomController`, so they have no solo rooms and never record results. In `RoomGame.jsx`, `Solo` and `api` connect the two.
-- A new game needs a row in the `Games` table, added in `csce361-updates.sql`, or its results aren't saved.
+- A new game needs a row in the `Games` table, added in `Database/updates.sql`, or its results aren't saved.
 - Of the room games, only solo games count for the leaderboard and a player's record, since anyone could win multiplayer against their own windows.
 - Players of room games who leave, or aren't heard from for 2 minutes, are played by the computer.
 - Changing the fields of a game class drops the saved games of that kind at the next start; the frontend then starts a new one. Without the `SavedGames` table games still work, but don't survive a restart. Guests can play, but only logged-in players' wins are saved.
