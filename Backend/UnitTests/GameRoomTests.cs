@@ -1,19 +1,20 @@
+using Engines;
 using Managers;
 
 namespace UnitTests;
 
-public class StandoffRoomTests
+public class GameRoomTests
 {
-    private static (StandoffRoom Room, StandoffSeat Host, StandoffSeat Guest) RoomForTwo()
+    private static (GameRoom<StandoffGame> Room, RoomSeat Host, RoomSeat Guest) RoomForTwo()
     {
-        var room = new StandoffRoomManager().Create(isSolo: false);
+        var room = new RoomManager<StandoffGame>().Create(isSolo: false);
         return (room, room.Join("Ann")!, room.Join("Ben")!);
     }
 
     [Fact]
     public void RoomsAreFoundByCodeInAnyCase()
     {
-        var manager = new StandoffRoomManager();
+        var manager = new RoomManager<StandoffGame>();
         var room = manager.Create(isSolo: false);
 
         Assert.Same(room, manager.Find(room.Code.ToLowerInvariant()));
@@ -44,7 +45,7 @@ public class StandoffRoomTests
     [Fact]
     public void SeventhPlayerCannotJoinAndDuplicateNamesAreNumbered()
     {
-        var room = new StandoffRoomManager().Create(isSolo: false);
+        var room = new RoomManager<StandoffGame>().Create(isSolo: false);
         var names = Enumerable.Range(0, 6).Select(_ => room.Join("Ann")!.Name).ToList();
 
         Assert.Equal(["Ann", "Ann 2", "Ann 3", "Ann 4", "Ann 5", "Ann 6"], names);
@@ -60,7 +61,7 @@ public class StandoffRoomTests
 
         while (!room.Game!.IsOver)
         {
-            Assert.True(room.Play(host, 0)); // Always the host's turn again
+            Assert.True(room.Play(host, (game, seat) => game.Play(seat, 0))); // Always the host's turn again
         }
     }
 
@@ -86,5 +87,27 @@ public class StandoffRoomTests
 
         Assert.Same(guest, room.Host);
         Assert.Single(room.Seats);
+    }
+
+    [Fact]
+    public void PokerEndsForASoloPlayerWhoIsKnockedOut()
+    {
+        for (var i = 0; i < 20; i++)
+        {
+            var room = new RoomManager<PokerGame>().Create(isSolo: true);
+            var you = room.Join("You")!;
+            Assert.True(room.Start(you, 3));
+
+            for (var actions = 0; !room.IsFinished; actions++)
+            {
+                Assert.True(actions < 1000);
+                Assert.True(room.Play(you, (game, seat) => game.IsHandOver ? game.NextHand()
+                    : game.CanRaise(seat) ? game.Act(seat, PokerAction.Raise, game.MaxRaise(seat))
+                    : game.Act(seat, PokerAction.Call)));
+            }
+
+            Assert.False(room.Play(you, (game, _) => game.NextHand()));
+            Assert.True(room.Start(you, 3)); // Play again
+        }
     }
 }

@@ -11,17 +11,34 @@ const solitaire = {
 const standoff = {
   code: 'ABCD', seatId: 'seat-1', solo: true, you: 0, isHost: true,
   players: [
-    { name: 'You', computer: false, away: false, score: 0, cards: 2 },
-    { name: 'Computer', computer: true, away: false, score: 0, cards: 1 },
+    { name: 'You', computer: false, away: false },
+    { name: 'Computer', computer: true, away: false },
   ],
+  over: false, winners: [],
   game: {
     hand: [{ number: 9, suit: 0 }, { number: 14, suit: 4 }], deckCount: 5, cardsInPlay: 54, pot: 0, turn: 0,
-    table: [{ seat: 1, card: { number: 5, suit: 1 } }], lastRound: null, over: false, winners: [],
+    table: [{ seat: 1, card: { number: 5, suit: 1 } }], lastRound: null, scores: [0, 0],
   },
 };
 const lobby = {
   ...standoff, solo: false, game: null,
   players: [{ name: 'casey', computer: false, away: false }, { name: 'sam', computer: false, away: false }],
+};
+
+const poker = {
+  ...standoff,
+  game: {
+    handNumber: 1, handOver: false, bigBlind: 20, button: 0, board: [], pot: 30, turn: 0, log: [], yourHand: null,
+    toCall: 10, currentBet: 20, canRaise: true, minRaise: 40, maxRaise: 1000,
+    seats: [
+      { chips: 990, bet: 10, folded: false, dealtIn: true, lastAction: 'Small blind', won: 0, handName: null, cards: [{ number: 1, suit: 3 }, { number: 13, suit: 3 }] },
+      { chips: 980, bet: 20, folded: false, dealtIn: true, lastAction: 'Big blind', won: 0, handName: null, cards: null },
+    ],
+  },
+};
+const blackjack = {
+  id: 'game-2', chips: 500, target: 1000, dealer: [], dealerTotal: null, hands: [], activeHand: null,
+  canDouble: false, canSplit: false, won: false, lost: false,
 };
 
 let responses;
@@ -34,6 +51,8 @@ beforeEach(() => {
     'auth/me': [200, { username: null }],
     leaderboard: [200, [{ GameName: 'Standoff', Username: 'casey', Wins: 3 }]],
     solitaire: [200, solitaire],
+    blackjack: [200, blackjack],
+    'poker/solo': [200, poker],
     'standoff/solo': [200, standoff],
     'standoff/host': [200, lobby],
   };
@@ -48,11 +67,12 @@ const bodyOf = (path) => {
   return call && JSON.parse(call[1].body);
 };
 
-test('the homepage shows both games and the leaderboard', async () => {
+test('the homepage shows every game and the leaderboard', async () => {
   open('/');
   expect(await screen.findByText('casey')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Play Solitaire' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Play Standoff' })).toBeInTheDocument();
+  for (const name of ['Solitaire', 'Standoff', 'Blackjack', 'Poker']) {
+    expect(screen.getByRole('link', { name: `Play ${name}` })).toBeInTheDocument();
+  }
 });
 
 test('registering also logs in', async () => {
@@ -116,6 +136,40 @@ test('a window whose standoff game has ended goes back to the menu', async () =>
   open('/standoff');
   expect(await screen.findByRole('button', { name: 'Play solo' })).toBeInTheDocument();
   expect(sessionStorage.getItem('standoff-seat')).toBeNull();
+});
+
+test('poker hides opponents\' cards and sends the chosen raise', async () => {
+  responses['poker/ABCD/seat-1/act'] = [200, {
+    ...poker,
+    game: { ...poker.game, handOver: true, turn: null, seats: [{ ...poker.game.seats[0], won: 60 }, { ...poker.game.seats[1], folded: true }] },
+  }];
+  open('/poker');
+  fireEvent.click(await screen.findByRole('button', { name: 'Play solo' }));
+  expect(await screen.findAllByLabelText('Face-down card')).toHaveLength(2);
+  expect(screen.getByRole('button', { name: 'Call 10' })).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Raise amount'), { target: { value: '63' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Raise to 60' }));
+  expect(await screen.findByText('You win 60.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Deal next hand' })).toBeInTheDocument();
+  expect(bodyOf('/act')).toEqual({ action: 'Raise', raiseTo: 60 });
+});
+
+test('blackjack deals the chosen bet and shows the result', async () => {
+  const hand = { cards: [{ number: 10, suit: 0 }, { number: 9, suit: 0 }], total: 19, bet: 100, result: null };
+  const dealt = { ...blackjack, chips: 400, dealer: [{ number: 10, suit: 1 }, null], hands: [hand], activeHand: 0 };
+  responses['blackjack/game-2/deal'] = [200, dealt];
+  responses['blackjack/game-2/stand'] = [200, {
+    ...dealt, chips: 600, dealer: [{ number: 10, suit: 1 }, { number: 8, suit: 1 }], dealerTotal: 18, activeHand: null, hands: [{ ...hand, result: 'win' }],
+  }];
+  open('/blackjack');
+  fireEvent.click(await screen.findByRole('button', { name: '100' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Deal' }));
+  expect(await screen.findByLabelText('Face-down card')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Split' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Stand' }));
+  expect(await screen.findByText('Win +100')).toBeInTheDocument();
+  expect(screen.getByText('The dealer has 18.')).toBeInTheDocument();
+  expect(bodyOf('/deal')).toEqual({ bet: 100 });
 });
 
 test('an expired solitaire game is replaced with a new one', async () => {

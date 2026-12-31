@@ -1,30 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from './api';
 
-const STORAGE_KEY = 'standoff-seat';
 const POLL_MS = 1000;
 const OFFLINE = "Can't reach the game server. Trying again...";
 
-// This window's seat at a Standoff table. It's kept in sessionStorage, which each window has its own copy of,
+// This window's seat in a game with several players. It's kept in sessionStorage, which each window has its own copy of,
 // so several windows can play against each other.
-export function useStandoffRoom() {
+export function useRoom(name) {
+  const storageKey = `${name}-seat`;
   const [room, setRoom] = useState(null);
-  const [loading, setLoading] = useState(() => sessionStorage.getItem(STORAGE_KEY) !== null);
+  const [loading, setLoading] = useState(() => sessionStorage.getItem(storageKey) !== null);
   const [error, setError] = useState('');
   const latest = useRef(0); // Ignore responses that arrive after a newer request was sent
 
   const request = useCallback(async (path, body) => {
     const number = ++latest.current;
     try {
-      const response = await api(`standoff/${path}`, body ? { method: 'POST', body } : undefined);
+      const response = await api(`${name}/${path}`, body ? { method: 'POST', body } : undefined);
       if (number !== latest.current) return response.ok;
       if (response.ok) {
-        sessionStorage.setItem(STORAGE_KEY, `${response.data.code}/${response.data.seatId}`);
+        sessionStorage.setItem(storageKey, `${response.data.code}/${response.data.seatId}`);
         setRoom(response.data);
         setError('');
       } else {
         if (response.status === 404) {
-          sessionStorage.removeItem(STORAGE_KEY);
+          sessionStorage.removeItem(storageKey);
           setRoom(null);
         }
         setError(errorMessage(response));
@@ -34,25 +34,25 @@ export function useStandoffRoom() {
       if (number === latest.current) setError(OFFLINE);
       return false;
     }
-  }, []);
+  }, [name, storageKey]);
 
-  const act = useCallback((action, body = {}) => request(`${sessionStorage.getItem(STORAGE_KEY)}/${action}`, body), [request]);
+  const act = useCallback((action, body = {}) => request(`${sessionStorage.getItem(storageKey)}/${action}`, body), [request, storageKey]);
 
   const leave = useCallback(async () => {
-    const seat = sessionStorage.getItem(STORAGE_KEY);
-    sessionStorage.removeItem(STORAGE_KEY);
+    const seat = sessionStorage.getItem(storageKey);
+    sessionStorage.removeItem(storageKey);
     latest.current++;
     setRoom(null);
     setError('');
     // If this fails, the server notices later that this player is gone
-    await api(`standoff/${seat}/leave`, { method: 'POST' }).catch(() => {});
-  }, []);
+    await api(`${name}/${seat}/leave`, { method: 'POST' }).catch(() => {});
+  }, [name, storageKey]);
 
   // Pick up where this window left off
   useEffect(() => {
-    const seat = sessionStorage.getItem(STORAGE_KEY);
+    const seat = sessionStorage.getItem(storageKey);
     if (seat) request(seat).finally(() => setLoading(false));
-  }, [request]);
+  }, [request, storageKey]);
 
   // Keep up with the other players
   const isShared = room !== null && !room.solo;
@@ -60,7 +60,7 @@ export function useStandoffRoom() {
     if (!isShared) return undefined;
     let waiting = false;
     const poll = async () => {
-      const seat = sessionStorage.getItem(STORAGE_KEY);
+      const seat = sessionStorage.getItem(storageKey);
       if (waiting || !seat) return;
       waiting = true;
       await request(seat);
@@ -73,7 +73,7 @@ export function useStandoffRoom() {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', poll);
     };
-  }, [isShared, request]);
+  }, [isShared, request, storageKey]);
 
   return { room, loading, error, enter: request, act, leave };
 }

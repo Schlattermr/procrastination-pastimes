@@ -50,7 +50,7 @@ main { max-width: 900px; margin: 0 auto; padding: 16px; }
 /* Home */
 .home { text-align: center; }
 .home > h1 { font-size: clamp(1.1rem, 4.5vw, 2rem); margin: 20px 0 28px; }
-.home-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.home-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
 .home-games h3 { margin-top: 28px; }
 .fan { display: flex; justify-content: center; margin: 24px 0; }
 .fan .card { margin: 0 -14px; }
@@ -102,9 +102,9 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .column .card + .card { margin-top: calc(var(--card-h) * -0.7); }
 .column .card.back + .card { margin-top: calc(var(--card-h) * -0.86); }
 
-/* Standoff */
-.standoff { text-align: center; }
-.standoff > h1, .lobby h1 { margin: 12px 0 20px; }
+/* Standoff, poker and blackjack */
+.table-game { text-align: center; }
+.table-game > h1, .lobby h1 { margin: 12px 0 20px; }
 .menu { display: grid; gap: 16px; align-content: start; }
 .menu label { display: grid; gap: 6px; }
 .menu input, .menu select, .join input { padding: 10px; border: 2px solid transparent; border-radius: 6px; font: inherit; width: 100%; }
@@ -124,9 +124,34 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .pot strong { font-family: var(--retro); color: var(--gold); margin-left: 6px; }
 .card.winner { box-shadow: 0 0 0 4px var(--gold), 0 0 24px var(--gold); }
 .mine .card { transition: transform 0.15s; }
-.mine:not(.waiting) .card:hover { transform: translateY(-10px); }
+.mine:not(.waiting) .card[role='button']:hover { transform: translateY(-10px); }
 .mine.waiting .card { opacity: 0.55; cursor: default; }
 .rules { text-align: left; margin-top: 20px; }
 .rules summary { cursor: pointer; font-weight: 700; }
 .rules li { margin: 8px 0; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 14px 0; }
+.buttons input[type='range'] { flex: 1 1 200px; max-width: 320px; accent-color: var(--gold); }
+.hand-name { color: var(--gold); font-weight: 700; margin: 8px 0; }
+
+/* Poker */
+.poker { --card-w: clamp(40px, 11vw, 70px); --card-h: calc(var(--card-w) * 1.45); }
+.poker .small-cards { --card-w: 44px; --card-h: 64px; gap: 4px; }
+.poker-seat.seat { width: 136px; }
+.poker-seat.folded .card { opacity: 0.35; }
+.board { margin-top: 8px; }
+.board + .pot { margin-bottom: 0; }
+.poker-seat .mine { margin-top: 12px; }
+.your-info { display: grid; gap: 4px; margin-top: 8px; }
+.dealer-button { display: inline-block; width: 1.5em; line-height: 1.5; margin-left: 6px; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
+.log { padding-left: 20px; margin: 10px 0 0; }
+.log li { margin: 4px 0; }
+
+/* Blackjack */
+.blackjack-hand { margin-top: 12px; flex-wrap: wrap; }
+.blackjack-hands { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.blackjack-player { padding: 8px; border: 2px solid transparent; border-radius: 12px; }
+.blackjack-player.turn { border-color: var(--gold); background: #0003; }
+.blackjack-player p { margin: 8px 0 0; }
+.button.deal { margin-left: 12px; }
+
 @media (prefers-reduced-motion: reduce) { .mine .card { transition: none; } }

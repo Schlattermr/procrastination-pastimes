@@ -29,7 +29,9 @@ builder.Services.AddScoped<WinRecorder>();
 
 // Games in progress are kept in memory.
 builder.Services.AddSingleton<GameManager<SolitaireGame>>();
-builder.Services.AddSingleton<StandoffRoomManager>();
+builder.Services.AddSingleton<GameManager<BlackjackGame>>();
+builder.Services.AddSingleton<RoomManager<StandoffGame>>();
+builder.Services.AddSingleton<RoomManager<PokerGame>>();
 
 // Session cookie issued at login.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

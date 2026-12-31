@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using Engines;
 
 namespace BackendAPI.DTOs;
@@ -7,9 +8,16 @@ public record SolitaireMoveDto([Required, StringLength(20)] string From, int Car
 
 public record StandoffPlayDto(int HandIndex);
 
-public record StandoffStartDto(int Computers);
+/// <param name="RaiseTo">The total bet for this round; only used when raising</param>
+public record PokerActionDto([property: JsonConverter(typeof(JsonStringEnumConverter<PokerAction>))] PokerAction Action, int RaiseTo);
 
-public record StandoffNameDto([Required, StringLength(20)] string Name);
+public record PokerNextDto(int AfterHand);
+
+public record BlackjackBetDto(int Bet);
+
+public record RoomStartDto(int Computers);
+
+public record RoomNameDto([Required, StringLength(20)] string Name);
 
 public record CardDto(int Number, int Suit)
 {

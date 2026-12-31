@@ -11,10 +11,10 @@ public record StandoffRound(int Number, IReadOnlyList<StandoffPlay> Plays, int? 
 /// leads next. A tie for highest is war: everyone adds face-down cards to the pot, and the next round takes everything.
 /// Aces are low, unless there is a joker in the round: then they are the highest. Most captured cards wins.
 /// </summary>
-public class StandoffGame
+public class StandoffGame : ITableGame<StandoffGame>
 {
-    public const int MinPlayers = 2;
-    public const int MaxPlayers = 6;
+    private const int MinPlayers = 2;
+    private const int MaxPlayers = 6;
     public const int HandSize = 5;
     public const int WarStake = 2;
 
@@ -34,7 +34,8 @@ public class StandoffGame
     /// <summary>Cards left over from tied rounds</summary>
     public int Pot { get; private set; }
     public StandoffRound? LastRound { get; private set; }
-    public int CurrentSeat => (leader + table.Count) % Players;
+    private int Turn => (leader + table.Count) % Players;
+    public int? CurrentSeat => IsOver ? null : Turn;
     public int DeckCount => decks[0].Count; // Everyone always has the same number left
 
     public IReadOnlyList<Card> Hand(int seat) => hands[seat];
@@ -55,7 +56,11 @@ public class StandoffGame
     public IReadOnlyList<int> Winners =>
         IsOver ? Enumerable.Range(0, Players).Where(seat => scores[seat] == scores.Max()).ToList() : [];
 
-    public StandoffGame(int players, int leader = 0) : this(NewShuffledDeck(), players, leader) { }
+    public StandoffGame(int players, int leader = 0) : this(Deck.NewShuffled(GameType.Standoff), players, leader) { }
+
+    public static StandoffGame Create(int players, int firstSeat) => new(players, firstSeat);
+
+    public bool IsActive(int seat) => true; // Nobody is knocked out
 
     public StandoffGame(List<Card> cards, int players, int leader = 0)
     {
@@ -98,8 +103,8 @@ public class StandoffGame
     {
         if (!IsOver)
         {
-            var hand = hands[CurrentSeat];
-            Play(CurrentSeat, hand.IndexOf(table.Count == 0 ? ChooseLead(hand) : ChooseAnswer(hand)));
+            var hand = hands[Turn];
+            Play(Turn, hand.IndexOf(table.Count == 0 ? ChooseLead(hand) : ChooseAnswer(hand)));
         }
     }
 
@@ -142,7 +147,7 @@ public class StandoffGame
 
     // Win as cheaply as possible; if that can't be done, give up the lowest card, keeping aces for jokers
     private Card ChooseAnswer(List<Card> hand) =>
-        hand.Where(card => HighestSeats([.. table, new StandoffPlay(CurrentSeat, card)]) is [var seat] && seat == CurrentSeat)
+        hand.Where(card => HighestSeats([.. table, new StandoffPlay(Turn, card)]) is [var seat] && seat == Turn)
             .MinBy(card => card.GetCardValue())
         ?? hand.OrderBy(card => card.CardNumber == Number.Ace).ThenBy(card => card.GetCardValue()).First();
 
@@ -164,11 +169,5 @@ public class StandoffGame
             hands[seat].AddRange(decks[seat].GetRange(0, count));
             decks[seat].RemoveRange(0, count);
         }
-    }
-
-    private static List<Card> NewShuffledDeck()
-    {
-        var deck = new Deck();
-        return deck.Shuffle(deck.CreateDeck(GameType.Standoff));
     }
 }

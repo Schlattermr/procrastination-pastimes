@@ -1,6 +1,6 @@
 # CardGameApp
 
-Card games (Solitaire, and Standoff for 1 to 6 people): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
+Card games (Solitaire and Blackjack for one player; Standoff and Poker for 1 to 6 people): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
 
 ## Commands
 
@@ -18,12 +18,13 @@ Stop a running API before building the solution; it locks its own output files.
 ## Layout
 
 - `Backend/BackendAPI`: controllers, DTOs, startup (`Program.cs`)
-- `Backend/Managers`: keeps games in progress in memory (`GameManager<T>` for Solitaire; `StandoffRoomManager` and `StandoffRoom` for Standoff's lobbies, seats and computer turns)
-- `Backend/Engines`: game rules and models, no I/O; covered by `Backend/UnitTests`. `SolitaireGame` and `StandoffGame` are the entry points
+- `Backend/Managers`: keeps games in progress in memory (`GameManager<T>` for Solitaire and Blackjack; `RoomManager<T>` and `GameRoom<T>` for the lobbies, seats and computer turns of Standoff and Poker)
+- `Backend/Engines`: game rules and models, no I/O; covered by `Backend/UnitTests`. `SolitaireGame`, `BlackjackGame`, `StandoffGame` and `PokerGame` are the entry points. Games with several players implement `ITableGame`
 - `Backend/Accessors`: all SQL, using parameterized queries through `DatabaseUtilities`
 - `Backend/View`: leftover MVC project, not used by the React app
 - `frontend/src/components`: one component per page, plus `PlayingCard`
-- `frontend/src/useGame.js` (Solitaire) and `useStandoffRoom.js` (Standoff, polls every second in multiplayer): all server requests go through `api.js`
+- `Backend/BackendAPI/Controllers/RoomController.cs` and `frontend/src/components/RoomGame.jsx`: menu, lobby and seats shared by Standoff and Poker
+- `frontend/src/useGame.js` (one-player games) and `useRoom.js` (Standoff and Poker, polls every second in multiplayer): all server requests go through `api.js`
 - `csce361.sql`: schema and seed data; not safe to run twice
 
 Git tracks both `Backend/` and `backend/` paths. They are the same folder on Windows; don't try to "fix" the casing in passing.
@@ -32,7 +33,7 @@ Git tracks both `Backend/` and `backend/` paths. They are the same folder on Win
 
 - Never commit credentials. The connection string is `ConnectionStrings:DefaultConnection`, from .NET user secrets or the `ConnectionStrings__DefaultConnection` environment variable. The API won't start without it.
 - The browser calls `/api` on port 3000, and Vite passes it on to the API at 5013. Don't bind the API itself to the network.
-- Take the user's identity from the session cookie (`User.Identity`), never from the request body. Standoff seats are separate: each browser window holds a secret seat id, so one browser can fill several seats. Never send a seat id to other players.
+- Take the user's identity from the session cookie (`User.Identity`), never from the request body. Standoff and Poker seats are separate: each browser window holds a secret seat id, so one browser can fill several seats. Never send a seat id to other players.
 - Game rules run on the server, which also records wins (`WinRecorder`). The browser only sends moves, and never receives hidden cards.
 - Don't return exception messages to clients; log them with `ILogger`.
 - Files containing JSX must end in `.jsx`, or the Vite build fails.
@@ -41,8 +42,9 @@ Git tracks both `Backend/` and `backend/` paths. They are the same folder on Win
 
 ## Gotchas
 
-- Only solo Standoff wins count for the leaderboard, since anyone could win multiplayer against their own windows.
-- Standoff players who leave, or aren't heard from for 2 minutes, are played by the computer.
+- A new game needs a row in the `Games` table, in `csce361.sql` and in existing databases, or its wins aren't saved.
+- Only solo Standoff and Poker wins count for the leaderboard, since anyone could win multiplayer against their own windows.
+- Standoff and Poker players who leave, or aren't heard from for 2 minutes, are played by the computer.
 - Games in progress are lost when the API restarts; the frontend then starts a new one. Guests can play, but only logged-in players' wins are saved.
 - Standoff is a variation on War in which players choose their cards. Its rules are described on `StandoffGame` and in the in-game "How to play".
 - `TestUser1` and `TestUser2` are seed rows without real password hashes, so they can't log in.

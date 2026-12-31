@@ -17,8 +17,8 @@ CREATE TABLE Games (
 );
 GO
 
--- put solitaire and standoff into the games table
-INSERT INTO Games (GameName) VALUES ('Solitaire'), ('Standoff');
+-- the games on the leaderboard
+INSERT INTO Games (GameName) VALUES ('Solitaire'), ('Standoff'), ('Blackjack'), ('Poker');
 GO
 
 -- userGames table creation

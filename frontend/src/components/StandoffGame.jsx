@@ -1,24 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useUser } from '../UserContext';
-import { useStandoffRoom } from '../useStandoffRoom';
 import PlayingCard from './PlayingCard';
-import StandoffLobby, { StandoffMenu } from './StandoffLobby';
+import RoomGame, { RoomResult } from './RoomGame';
 
 const REVEAL_MS = 2000;
 
-const StandoffGame = () => {
-  const { room, loading, error, enter, act, leave } = useStandoffRoom();
-
-  if (loading) return <p className="status" role="status">Dealing...</p>;
-  if (!room) return <StandoffMenu enter={enter} error={error} />;
-  if (!room.game) return <StandoffLobby room={room} act={act} leave={leave} error={error} />;
-  return <StandoffTable room={room} act={act} leave={leave} error={error} />;
-};
+const StandoffGame = () => <RoomGame name="standoff" title="Standoff" Table={StandoffTable} />;
 
 const StandoffTable = ({ room, act, leave, error }) => {
-  const { game, players, you } = room;
-  const { username } = useUser();
+  const { game, players, you, over, winners } = room;
   const lastNumber = game.lastRound?.number ?? 0;
   const [seenRound, setSeenRound] = useState(lastNumber); // Rounds whose result has already been shown
   const [sending, setSending] = useState(false);
@@ -33,7 +22,7 @@ const StandoffTable = ({ room, act, leave, error }) => {
     return () => clearTimeout(timer);
   }, [revealing, lastNumber]);
 
-  const showRound = game.lastRound && (revealing || game.over);
+  const showRound = game.lastRound && (revealing || over);
   const plays = showRound ? game.lastRound.plays : game.table;
   const yourTurn = !showRound && game.turn === you;
   const nameOf = (seat) => (seat === you ? 'You' : players[seat].name);
@@ -59,8 +48,13 @@ const StandoffTable = ({ room, act, leave, error }) => {
     status = 'Your turn. Beat the cards on the table, or give up a low one?';
   }
 
+  const won = winners.length === 1 && winners[0] === you;
+  let resultTitle = "It's a draw!";
+  if (won) resultTitle = 'You won the standoff!';
+  else if (winners.length === 1) resultTitle = `${nameOf(winners[0])} won the standoff.`;
+
   return (
-    <div className="standoff">
+    <div className="table-game">
       <div className="toolbar">
         <h1>Standoff</h1>
         <button className="button quiet" onClick={leave}>Leave game</button>
@@ -74,7 +68,7 @@ const StandoffTable = ({ room, act, leave, error }) => {
             <section key={seat} className={`seat ${!showRound && game.turn === seat ? 'turn' : ''}`} aria-label={nameOf(seat)}>
               <strong className="seat-name">{nameOf(seat)}{room.solo || seat !== you ? '' : ` (${player.name})`}</strong>
               {played ? <PlayingCard card={played.card} className={won ? 'winner' : ''} /> : <div className="slot" />}
-              <span>{player.score} captured</span>
+              <span>{game.scores[seat]} captured</span>
               {player.away && <span className="muted">Away: computer is playing</span>}
             </section>
           );
@@ -84,8 +78,8 @@ const StandoffTable = ({ room, act, leave, error }) => {
       <p className="pot">Pot <strong>{game.pot}</strong></p>
       <p className="status" role="status">{error || status}</p>
 
-      {game.over && !revealing ? (
-        <Result room={room} nameOf={nameOf} username={username} act={act} />
+      {over && !revealing ? (
+        <RoomResult room={room} title={resultTitle} won={won} act={act} />
       ) : (
         <div className={`hand mine ${yourTurn ? '' : 'waiting'}`} aria-label="Your hand">
           {game.hand.map((card, i) => (
@@ -95,30 +89,6 @@ const StandoffTable = ({ room, act, leave, error }) => {
       )}
       <p className="muted">{game.deckCount} cards left in each deck</p>
       <Rules players={players.length} cardsInPlay={game.cardsInPlay} />
-    </div>
-  );
-};
-
-const Result = ({ room, nameOf, username, act }) => {
-  const { game, players, you, isHost, solo } = room;
-  const won = game.winners.length === 1 && game.winners[0] === you;
-  let title = "It's a draw!";
-  if (won) title = 'You won the standoff!';
-  else if (game.winners.length === 1) title = `${nameOf(game.winners[0])} won the standoff.`;
-
-  return (
-    <div className="panel result" role="alert">
-      <h2>{title}</h2>
-      {solo && won && !username && (
-        <p><Link to="/login">Log in</Link> before your next win to get on the leaderboard.</p>
-      )}
-      {isHost ? (
-        <button className="button" onClick={() => act('start', { computers: players.filter((p) => p.computer).length })}>
-          Play again
-        </button>
-      ) : (
-        <p>Waiting for the host to start another game...</p>
-      )}
     </div>
   );
 };

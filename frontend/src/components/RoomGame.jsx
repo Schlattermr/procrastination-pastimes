@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useRoom } from '../useRoom';
 import { useUser } from '../UserContext';
 
 const MAX_PLAYERS = 6;
@@ -7,7 +8,17 @@ const isThisComputer = ['localhost', '127.0.0.1', '[::1]'].includes(window.locat
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-export const StandoffMenu = ({ enter, error }) => {
+// A game for several players: the menu, the lobby, and then the game's own Table
+const RoomGame = ({ name, title, Table }) => {
+  const { room, loading, error, enter, act, leave } = useRoom(name);
+
+  if (loading) return <p className="status" role="status">Dealing...</p>;
+  if (!room) return <Menu title={title} enter={enter} error={error} />;
+  if (!room.game) return <Lobby name={name} room={room} act={act} leave={leave} error={error} />;
+  return <Table room={room} act={act} leave={leave} error={error} />;
+};
+
+const Menu = ({ title, enter, error }) => {
   const [params] = useSearchParams();
   const { username } = useUser();
   const [opponents, setOpponents] = useState(1);
@@ -21,8 +32,8 @@ export const StandoffMenu = ({ enter, error }) => {
   };
 
   return (
-    <div className="standoff">
-      <h1>Standoff</h1>
+    <div className="table-game">
+      <h1>{title}</h1>
       <p role="alert" className="error">{error}</p>
       <div className="home-games">
         <form className="panel menu" onSubmit={submit(() => enter('solo', { computers: opponents }))}>
@@ -63,7 +74,7 @@ export const StandoffMenu = ({ enter, error }) => {
   );
 };
 
-const StandoffLobby = ({ room, act, leave, error }) => {
+const Lobby = ({ name, room, act, leave, error }) => {
   const { code, players, isHost, you } = room;
   const [chosen, setChosen] = useState(0);
   const people = players.length;
@@ -75,7 +86,7 @@ const StandoffLobby = ({ room, act, leave, error }) => {
       <h1>Game code</h1>
       <p className="code">{code}</p>
       <p>
-        Open <strong>{window.location.origin}/standoff?join={code}</strong> in another window to join.
+        Open <strong>{window.location.origin}/{name}?join={code}</strong> in another window to join.
         {isThisComputer && ' To play on other devices, run "npm run lan" and use the Network address it shows.'}
       </p>
       <h2>Players ({people} of {MAX_PLAYERS})</h2>
@@ -103,4 +114,24 @@ const StandoffLobby = ({ room, act, leave, error }) => {
   );
 };
 
-export default StandoffLobby;
+// Shown by the Table when the game is over
+export const RoomResult = ({ room, title, won, act }) => {
+  const { username } = useUser();
+  return (
+    <div className="panel result" role="alert">
+      <h2>{title}</h2>
+      {room.solo && won && !username && (
+        <p><Link to="/login">Log in</Link> before your next win to get on the leaderboard.</p>
+      )}
+      {room.isHost ? (
+        <button className="button" onClick={() => act('start', { computers: room.players.filter((p) => p.computer).length })}>
+          Play again
+        </button>
+      ) : (
+        <p>Waiting for the host to start another game...</p>
+      )}
+    </div>
+  );
+};
+
+export default RoomGame;

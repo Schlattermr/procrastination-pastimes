@@ -1,0 +1,136 @@
+using BackendAPI.DTOs;
+using Engines;
+using Managers;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace BackendAPI.Controllers;
+
+// Everything that games with several players have in common: solo games, lobbies, polling and leaving.
+// Players are identified by their seat's secret id rather than their login, so guests can play
+// and several windows of the same browser can each have their own seat.
+[ApiController]
+[Route("api/[controller]")]
+public abstract class RoomController<TGame>(RoomManager<TGame> rooms, WinRecorder wins, string gameName) : ControllerBase
+    where TGame : class, ITableGame<TGame>
+{
+    /// <summary>What one player may see. Never include hidden cards that aren't theirs.</summary>
+    protected abstract object GameView(TGame game, int you);
+
+    [HttpPost("solo")]
+    [EnableRateLimiting("newGame")]
+    public IActionResult Solo(RoomStartDto start)
+    {
+        var room = rooms.Create(isSolo: true);
+        lock (room)
+        {
+            var seat = room.Join("You")!;
+            return room.Start(seat, start.Computers) ? Ok(View(room, seat)) : BadRequest("Choose 1 to 5 opponents.");
+        }
+    }
+
+    [HttpPost("host")]
+    [EnableRateLimiting("newGame")]
+    public IActionResult Host(RoomNameDto player)
+    {
+        var room = rooms.Create(isSolo: false);
+        lock (room)
+        {
+            return Ok(View(room, room.Join(player.Name.Trim())!));
+        }
+    }
+
+    [HttpPost("join/{code}")]
+    [EnableRateLimiting("newGame")]
+    public IActionResult Join(string code, RoomNameDto player)
+    {
+        var room = rooms.Find(code);
+        if (room == null || room.IsSolo)
+        {
+            return NotFound("There's no game with that code.");
+        }
+
+        lock (room)
+        {
+            var seat = room.Join(player.Name.Trim());
+            return seat == null ? BadRequest("That game is full or has already started.") : Ok(View(room, seat));
+        }
+    }
+
+    [HttpGet("{code}/{seatId:guid}")]
+    public IActionResult Get(string code, Guid seatId) => Update(code, seatId, (_, _) => true);
+
+    [HttpPost("{code}/{seatId:guid}/start")]
+    public IActionResult Start(string code, Guid seatId, RoomStartDto start) =>
+        Update(code, seatId, (room, seat) => room.Start(seat, start.Computers), "The game can't start yet. It needs 2 to 6 players.");
+
+    [HttpPost("{code}/{seatId:guid}/leave")]
+    public IActionResult Leave(string code, Guid seatId) => Update(code, seatId, (room, seat) =>
+    {
+        room.Leave(seat);
+        return true;
+    });
+
+    /// <summary>Does something in the game for one player, and saves the win if that finishes a solo game</summary>
+    protected async Task<IActionResult> PlayAsync(string code, Guid seatId, Func<TGame, int, bool> action, string error)
+    {
+        var wonSolo = false;
+        var result = Update(code, seatId, (room, seat) =>
+        {
+            var played = room.Play(seat, action);
+            // Nothing can be played after the game ends, so this is only true once per game
+            wonSolo = played && room.IsSolo && room.Game!.Winners is [var winner] && room.Seats[winner] == seat;
+            return played;
+        }, error);
+
+        if (wonSolo)
+        {
+            await wins.RecordAsync(User, gameName);
+        }
+        return result;
+    }
+
+    private IActionResult Update(string code, Guid seatId, Func<GameRoom<TGame>, RoomSeat, bool> action, string error = "")
+    {
+        var room = rooms.Find(code);
+        if (room == null)
+        {
+            return NotFound("This game has ended.");
+        }
+
+        lock (room)
+        {
+            var seat = room.Seats.FirstOrDefault(s => s.Id == seatId && !s.IsComputer && !s.HasLeft);
+            if (seat == null)
+            {
+                return NotFound("You're no longer in this game.");
+            }
+
+            room.Touch(seat);
+            return action(room, seat) ? Ok(View(room, seat)) : BadRequest(error);
+        }
+    }
+
+    // Opponents' seat ids are secret, so only the player's own is included
+    private object View(GameRoom<TGame> room, RoomSeat seat)
+    {
+        var you = room.Seats.ToList().IndexOf(seat);
+        return new
+        {
+            code = room.Code,
+            seatId = seat.Id,
+            solo = room.IsSolo,
+            you,
+            isHost = room.Host == seat,
+            players = room.Seats.Select(s => new
+            {
+                name = s.Name,
+                computer = s.IsComputer,
+                away = !s.IsComputer && s.IsAutomatic
+            }).ToList(),
+            over = room.IsFinished,
+            winners = room.Game?.Winners ?? [],
+            game = room.Game == null || you < 0 ? null : GameView(room.Game, you)
+        };
+    }
+}

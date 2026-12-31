@@ -2,7 +2,7 @@ using Engines;
 
 namespace Managers;
 
-public class StandoffSeat(string name, bool isComputer)
+public class RoomSeat(string name, bool isComputer)
 {
     // Long enough for browsers that slow down timers in background windows
     private static readonly TimeSpan AwayAfter = TimeSpan.FromMinutes(2);
@@ -19,27 +19,35 @@ public class StandoffSeat(string name, bool isComputer)
 }
 
 /// <summary>
-/// A table for Standoff: a lobby that people join with a code, then the game itself. Not thread-safe; lock the room to use it.
+/// A table for a game with several players: a lobby that people join with a code, then the game itself.
+/// Not thread-safe; lock the room to use it.
 /// </summary>
-public class StandoffRoom(string code, bool isSolo)
+public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITableGame<TGame>
 {
-    private readonly List<StandoffSeat> seats = [];
+    public const int MinPlayers = 2;
+    public const int MaxPlayers = 6;
+
+    private readonly List<RoomSeat> seats = [];
 
     public string Code { get; } = code;
 
     /// <summary>One person against computers. Only these wins count for the leaderboard.</summary>
     public bool IsSolo { get; } = isSolo;
-    public IReadOnlyList<StandoffSeat> Seats => seats;
-    public StandoffGame? Game { get; private set; }
+    public IReadOnlyList<RoomSeat> Seats => seats;
+    public TGame? Game { get; private set; }
+
+    /// <summary>The game has a winner, or everyone who was playing has been knocked out by the computer</summary>
+    public bool IsFinished => Game != null
+        && (Game.IsOver || !seats.Where((seat, i) => !seat.IsComputer && !seat.HasLeft && Game.IsActive(i)).Any());
     public DateTime LastUsed { get; private set; } = DateTime.UtcNow;
 
     /// <summary>The first person still here runs the table</summary>
-    public StandoffSeat? Host => seats.FirstOrDefault(seat => !seat.IsAutomatic);
+    public RoomSeat? Host => seats.FirstOrDefault(seat => !seat.IsAutomatic);
 
     /// <returns>The new seat, or null if the game has started or the table is full</returns>
-    public StandoffSeat? Join(string name)
+    public RoomSeat? Join(string name)
     {
-        if (Game != null || seats.Count >= StandoffGame.MaxPlayers)
+        if (Game != null || seats.Count >= MaxPlayers)
         {
             return null;
         }
@@ -50,21 +58,21 @@ public class StandoffRoom(string code, bool isSolo)
             uniqueName = $"{name} {i}";
         }
 
-        var seat = new StandoffSeat(uniqueName, false);
+        var seat = new RoomSeat(uniqueName, false);
         seats.Add(seat);
         return seat;
     }
 
     /// <summary>Starts a game, or another one after the last has finished</summary>
-    public bool Start(StandoffSeat seat, int computers)
+    public bool Start(RoomSeat seat, int computers)
     {
-        if (seat != Host || Game is { IsOver: false })
+        if (seat != Host || (Game != null && !IsFinished))
         {
             return false;
         }
 
         var people = seats.Where(s => !s.IsAutomatic).ToList();
-        if (computers < 0 || people.Count + computers is < StandoffGame.MinPlayers or > StandoffGame.MaxPlayers)
+        if (computers < 0 || people.Count + computers is < MinPlayers or > MaxPlayers)
         {
             return false;
         }
@@ -73,17 +81,18 @@ public class StandoffRoom(string code, bool isSolo)
         seats.AddRange(people);
         for (var i = 1; i <= computers; i++)
         {
-            seats.Add(new StandoffSeat(computers == 1 ? "Computer" : $"Computer {i}", true));
+            seats.Add(new RoomSeat(computers == 1 ? "Computer" : $"Computer {i}", true));
         }
 
-        Game = new StandoffGame(seats.Count, IsSolo ? 0 : Random.Shared.Next(seats.Count));
+        Game = TGame.Create(seats.Count, IsSolo ? 0 : Random.Shared.Next(seats.Count));
         Advance();
         return true;
     }
 
-    public bool Play(StandoffSeat seat, int handIndex)
+    /// <summary>Lets a player do something in the game, given their seat number</summary>
+    public bool Play(RoomSeat seat, Func<TGame, int, bool> action)
     {
-        if (Game == null || !Game.Play(seats.IndexOf(seat), handIndex))
+        if (Game == null || IsFinished || !action(Game, seats.IndexOf(seat)))
         {
             return false;
         }
@@ -92,7 +101,7 @@ public class StandoffRoom(string code, bool isSolo)
         return true;
     }
 
-    public void Leave(StandoffSeat seat)
+    public void Leave(RoomSeat seat)
     {
         seat.HasLeft = true;
         if (Game == null)
@@ -103,7 +112,7 @@ public class StandoffRoom(string code, bool isSolo)
     }
 
     /// <summary>Notes that someone is still here, and plays any turns that are waiting on the computer</summary>
-    public void Touch(StandoffSeat seat)
+    public void Touch(RoomSeat seat)
     {
         seat.LastSeen = LastUsed = DateTime.UtcNow;
         Advance();
@@ -112,7 +121,7 @@ public class StandoffRoom(string code, bool isSolo)
     private void Advance()
     {
         // Stop if everyone has left, rather than playing to an empty room
-        while (Game is { IsOver: false } && Host != null && seats[Game.CurrentSeat].IsAutomatic)
+        while (Game?.CurrentSeat is { } turn && !IsFinished && Host != null && seats[turn].IsAutomatic)
         {
             Game.PlayComputerTurn();
         }

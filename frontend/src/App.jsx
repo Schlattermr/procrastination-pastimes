@@ -1,7 +1,9 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { api } from './api';
 import AuthPage from './components/AuthPage';
+import BlackjackGame from './components/BlackjackGame';
 import Homepage from './components/Homepage';
+import PokerGame from './components/PokerGame';
 import SolitaireGame from './components/SolitaireGame';
 import StandoffGame from './components/StandoffGame';
 import { UserProvider, useUser } from './UserContext';
@@ -23,6 +25,8 @@ const NavBar = () => {
       <Link to="/homepage" className="nav-title">Procrastination Pastimes</Link>
       <Link to="/solitaire">Solitaire</Link>
       <Link to="/standoff">Standoff</Link>
+      <Link to="/blackjack">Blackjack</Link>
+      <Link to="/poker">Poker</Link>
       <span className="nav-user">
         {username ? (
           <>
@@ -46,6 +50,8 @@ const App = () => (
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/standoff" element={<StandoffGame />} />
+        <Route path="/blackjack" element={<BlackjackGame />} />
+        <Route path="/poker" element={<PokerGame />} />
         <Route path="/solitaire" element={<SolitaireGame />} />
         <Route path="*" element={<Navigate to="/homepage" replace />} />
       </Routes>

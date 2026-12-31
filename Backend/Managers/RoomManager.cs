@@ -1,20 +1,21 @@
 using System.Security.Cryptography;
+using Engines;
 
 namespace Managers;
 
 /// <summary>
-/// Keeps Standoff rooms in memory. Idle rooms expire, and the oldest is dropped if there are too many.
+/// Keeps one game's rooms in memory. Idle rooms expire, and the oldest is dropped if there are too many.
 /// </summary>
-public class StandoffRoomManager
+public class RoomManager<TGame> where TGame : class, ITableGame<TGame>
 {
     private const int MaxRooms = 500;
     private const string CodeLetters = "ABCDEFGHJKMNPQRSTUVWXYZ"; // Without I, L and O, which look like digits
     private static readonly TimeSpan IdleLimit = TimeSpan.FromHours(6);
 
-    private readonly Dictionary<string, StandoffRoom> rooms = [];
+    private readonly Dictionary<string, GameRoom<TGame>> rooms = [];
     private readonly Lock roomsLock = new();
 
-    public StandoffRoom Create(bool isSolo)
+    public GameRoom<TGame> Create(bool isSolo)
     {
         lock (roomsLock)
         {
@@ -34,11 +35,11 @@ public class StandoffRoomManager
                 code = RandomNumberGenerator.GetString(CodeLetters, 4);
             } while (rooms.ContainsKey(code));
 
-            return rooms[code] = new StandoffRoom(code, isSolo);
+            return rooms[code] = new GameRoom<TGame>(code, isSolo);
         }
     }
 
-    public StandoffRoom? Find(string code)
+    public GameRoom<TGame>? Find(string code)
     {
         lock (roomsLock)
         {

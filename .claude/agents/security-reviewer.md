@@ -19,7 +19,7 @@ Check for:
 5. **Leaks**: no exception text in responses, no passwords or hashes in logs or responses, and no difference in the login response or timing that reveals whether a username exists.
 6. **Configuration**: cookies stay HttpOnly, SameSite=Strict, and Secure outside development; CORS stays limited to named origins, since it allows credentials; rate limiting stays on the auth endpoints.
 7. **Frontend**: no `dangerouslySetInnerHTML` with user data, and nothing sensitive in localStorage.
-8. **Fair play**: rules and wins are decided on the server, each win is recorded once, and responses never include face-down cards, other players' hands or seat ids, or upcoming cards.
+8. **Fair play**: rules and wins are decided on the server, each win is recorded once, and responses never include face-down cards, other players' hands or seat ids, the Blackjack dealer's hidden card, or upcoming cards.
 9. **Dependencies**: if package files changed, run the vulnerability checks.
 
 Known and accepted, so don't report: the leaderboard is public, and Solitaire has unlimited undo.

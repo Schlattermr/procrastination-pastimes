@@ -9,6 +9,12 @@ public class Deck : IDeck
 {
     public List<Card> cards = new List<Card>();
 
+    public static List<Card> NewShuffled(GameType game)
+    {
+        var deck = new Deck();
+        return deck.Shuffle(deck.CreateDeck(game));
+    }
+
     public List<Card> CreateDeck(GameType game)
 {
     // Error handling for invalid GameType

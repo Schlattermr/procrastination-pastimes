@@ -1,7 +1,7 @@
 namespace Accessors;
 /*
  *   Responsible for persisting and retrieving leaderboard data, such as 
- *   user wins in solitaire and standoff.
+ *   user wins in each game.
  */
 public class LeaderboardAccessor
 {
