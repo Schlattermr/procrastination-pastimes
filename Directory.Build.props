@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Records a hash of every package, including indirect ones, so a changed package fails to restore -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

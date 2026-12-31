@@ -929,11 +929,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Accessors\\Accessors.csproj",
+      "projectUniqueName": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Accessors\\Accessors.csproj",
       "projectName": "Accessors",
-      "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Accessors\\Accessors.csproj",
+      "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Accessors\\Accessors.csproj",
       "packagesPath": "C:\\Users\\mryan\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Accessors\\obj\\",
+      "outputPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Accessors\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -961,6 +961,9 @@
         "warnAsError": [
           "NU1605"
         ]
+      },
+      "restoreLockProperties": {
+        "restorePackagesWithLockFile": "true"
       },
       "restoreAuditProperties": {
         "enableAudit": "true",

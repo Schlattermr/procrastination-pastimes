@@ -38,7 +38,9 @@ Git tracks both `Backend/` and `backend/` paths. They are the same folder on Win
 - Don't return exception messages to clients; log them with `ILogger`.
 - Files containing JSX must end in `.jsx`, or the Vite build fails.
 - Keep `Microsoft.Data.SqlClient` on the major version that EF Core's SqlServer package depends on.
-- New NuGet packages restore through the repo's `nuget.config`.
+- New NuGet packages restore through the repo's `nuget.config`. Commit the `packages.lock.json` files with them; if a restore fails with NU1403, a package's contents changed, so find out why instead of deleting the lock file.
+- Install frontend packages with `npm ci`; use `npm install` only to add or update one.
+- Pin MCP servers and other tools that Claude runs to an exact version, never `@latest`. Treat changes to `.claude/` as code: review them.
 
 ## Gotchas
 

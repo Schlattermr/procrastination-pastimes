@@ -33,11 +33,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Managers\\Managers.csproj",
+      "projectUniqueName": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Managers\\Managers.csproj",
       "projectName": "Managers",
-      "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Managers\\Managers.csproj",
+      "projectPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Managers\\Managers.csproj",
       "packagesPath": "C:\\Users\\mryan\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\backend\\Managers\\obj\\",
+      "outputPath": "C:\\Users\\mryan\\Documents\\GitHub\\CardGameApp\\Backend\\Managers\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -69,6 +69,9 @@
         "warnAsError": [
           "NU1605"
         ]
+      },
+      "restoreLockProperties": {
+        "restorePackagesWithLockFile": "true"
       },
       "restoreAuditProperties": {
         "enableAudit": "true",

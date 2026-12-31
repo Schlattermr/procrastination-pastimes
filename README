@@ -13,7 +13,7 @@ REQUIREMENTS: .NET 11 SDK, Node 22.22+ or 24.15+, SQL Server Express LocalDB
         Outside development, set the ConnectionStrings__DefaultConnection environment variable instead.
     c. Install the frontend packages
         cd frontend
-        npm install
+        npm ci
 
 HAS TO BE ON 2 DIFFERENT TERMINALS
 
