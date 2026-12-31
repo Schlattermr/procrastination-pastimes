@@ -5,6 +5,7 @@ import { useArcade } from '../arcade/Arcade';
 import { GAMES, ROOMS } from '../games/catalog';
 import { FlowLink } from '../PageFlow';
 import ArcadeTour from '../arcade/ArcadeTour';
+import Featured from '../components/Featured';
 import GameScores from '../components/GameScores';
 import Picture from '../games/shared/Picture';
 import { Streak } from './RecordPage';
@@ -33,6 +34,7 @@ const FlatFloor = ({ leaders }) => {
   return (
     <div className={`home ${startUp ? 'power-on' : ''}`}>
       <h1>Procrastination Pastimes</h1>
+      <Featured />
       <div className="daily"><Streak /><FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink></div>
       {ROOMS.map(({ name: room, games }) => (
         <section key={room} aria-label={room}>

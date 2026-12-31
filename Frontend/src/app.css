@@ -45,6 +45,8 @@
 .hearts { --paint: #d43a80; --trim: #741642; --on-paint: #fff6dc; --glass: #3a1026; }
 .videopoker { --paint: #128a94; --trim: #084a52; --on-paint: #fff6dc; --glass: #08292e; }
 
+.anderson { --paint: #e2692c; --trim: #6b2409; --on-paint: #2a0f04; --glass: #251a35; }
+
 .connectfour { --paint: #2563c9; --trim: #12357a; --on-paint: #fff6dc; --glass: #0d1f42; }
 .checkers { --paint: #b5382c; --trim: #5d1710; --on-paint: #fff6dc; --glass: #2b1512; }
 .battleship { --paint: #4d6f96; --trim: #263b55; --on-paint: #fff6dc; --glass: #0c2236; }
@@ -477,6 +479,82 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .picture .pixel-art { font-size: calc(var(--card-w) * 0.72); }
 .fan .domino { height: var(--card-h); width: calc(var(--card-h) / 2); margin-inline: 3px; }
 
+/* House of Anderson */
+.house-card.house-card { --ink: #fff; position: relative; display: grid; place-items: center; flex: none; width: var(--house-w, 58px); aspect-ratio: 5 / 7; padding: 0; overflow: hidden; border-radius: calc(var(--house-w, 58px) * 0.1); color: var(--ink); background: linear-gradient(155deg, rgb(255 255 255 / 20%), transparent 45%) var(--house); box-shadow: inset 0 0 0 calc(var(--house-w, 58px) * 0.055) #fffaf0, 0 3px 6px rgb(0 0 0 / 50%); }
+.green { --house: #177a43; } .gold { --house: #e0a100; } .house-card.house-card.gold { --ink: #241700; } .red { --house: #c4202a; } .blue { --house: #1b57b5; }
+.house-card.red.red { color: #fff; }
+.house-card.wild { --house: #1a1628; }
+.house-corner { position: absolute; top: 9%; left: 12%; right: 12%; display: flex; justify-content: space-between; font-size: calc(var(--house-w, 58px) * 0.2); }
+.house-wild { width: 1em; height: 1em; border-radius: 50%; background: conic-gradient(#c4202a 25%, #1b57b5 0 50%, #177a43 0 75%, #e0a100 0); }
+.house-face { margin-top: 18%; font: 400 calc(var(--house-w, 58px) * 0.56)/1 var(--sign); }
+.house-face:not(.number) { font-size: calc(var(--house-w, 58px) * 0.42); }
+.house-face.long { font-size: calc(var(--house-w, 58px) * 0.32); }
+.house-face .pixel-art { font-size: calc(var(--house-w, 58px) * 0.54); }
+.house-count { position: absolute; right: 6%; bottom: 5%; padding: 0 0.35em; border-radius: 99px; background: #fffaf0; color: #171225; font-size: 0.875rem; font-weight: 700; line-height: 1.4; }
+/* The cards overlap, so what's on them is in the strip that stays visible */
+.house-hand { --house-w: 66px; --strip: 46px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; margin-top: 16px; padding-left: calc(var(--house-w) - var(--strip)); }
+.house-hand.crowded { --strip: 36px; }
+.house-hand .house-card { margin-left: calc(var(--strip) - var(--house-w)); box-shadow: inset 0 0 0 calc(var(--house-w) * 0.055) #fffaf0, -2px 0 5px rgb(0 0 0 / 55%); }
+.house-hand .house-face { justify-self: start; width: calc(var(--strip) + 2px); text-align: center; font-size: calc(var(--strip) * 0.68); }
+.house-hand .house-face:not(.number) { font-size: calc(var(--strip) * 0.52); }
+.house-hand .house-face:is(.long, .wide) { font-size: calc(var(--strip) * 0.42); }
+.house-hand .house-face .pixel-art { display: block; margin-inline: auto; font-size: calc(var(--strip) * 0.66); }
+.house-hand .house-corner { justify-content: start; gap: 3px; }
+.house-hand .house-count { right: auto; left: 7%; }
+.house-hand .house-card { transition: transform 160ms var(--ease-out), filter 160ms ease; }
+.house-hand .house-card[aria-disabled='true'] { filter: brightness(0.62); }
+.house-hand.waiting .house-card[aria-disabled='true'] { filter: brightness(0.8); }
+.house-hand .jumps { animation: jump-in 520ms ease-in-out infinite alternate; }
+@keyframes jump-in { to { transform: translateY(-7px); box-shadow: inset 0 0 0 3px #fffaf0, 0 0 0 4px var(--amber); } }
+.house-hand .house-card:is(.selected, :focus-visible) { z-index: 2; }
+.house-hand .house-card.selected { transform: translateY(-8px); outline: 4px solid var(--amber); }
+@media (hover: hover) { .house-hand .house-card:not([aria-disabled='true']):hover { transform: translateY(-8px); } }
+.house-felt { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; }
+.house-table { grid-column: 2; position: relative; display: flex; justify-content: center; align-items: center; gap: 26px; min-height: 146px; }
+.house-table .top { --house-w: 96px; animation: put-down 240ms var(--ease-out) backwards; }
+.house-way, .house-next { display: grid; justify-items: center; gap: 6px; width: 84px; font-size: 1.1rem; font-weight: 700; }
+.house-way { font-size: 2.4rem; color: var(--text-soft); transition: transform 300ms var(--ease-in-out); }
+.house-way.back { transform: rotate(180deg); }
+.house-next { padding: 10px 4px; border-radius: 8px; background: var(--house); color: #fff; }
+.house-next.gold { color: #241700; }
+.house-next .pixel-art { font-size: 2rem; }
+.house-pending { position: absolute; left: 50%; bottom: -8px; translate: -50%; padding: 2px 12px; border-radius: 99px; background: var(--red); color: #fff; font: 400 1.7rem/1.4 var(--sign); box-shadow: 0 0 0 3px #fffaf0, 0 5px 10px rgb(0 0 0 / 60%); animation: put-down 240ms var(--ease-out) backwards; }
+.house-news { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; color: var(--text-soft); line-height: 1.35; }
+.house-news li:last-child { color: var(--text); }
+.house-seat { gap: 3px; width: 7.6rem; padding-block: 4px; }
+.house-seat .count { font-size: 0.9375rem; white-space: nowrap; }
+.anderson .seats { margin-block: 0; }
+.house-seat.out { opacity: 0.6; }
+.house-seat.loser { border-color: var(--red); }
+.button.house-color { --top: var(--house); --side: color-mix(in srgb, var(--house), black 50%); color: #fff; padding-inline: 16px; }
+.house-color .pixel-art { margin-right: 0.35em; }
+.button.house-color.gold { color: #241700; }
+.one-left { margin: 0; text-align: center; }
+.one-left span { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--red); color: #fff; font-size: 1.1875rem; font-weight: 700; line-height: 1.25; animation: put-down 240ms var(--ease-out) backwards; }
+.house-seat .count.last-one { padding: 0 0.4em; border-radius: 4px; background: var(--red); color: #fff; }
+
+/* Its rules, with pictures of the cards */
+.rule-cards { --house-w: 42px; display: flex; flex-wrap: wrap; gap: 4px; }
+.house-rule { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 14px; margin: 12px 0; }
+.house-rule .rule-cards { justify-content: center; }
+.house-rule p { margin: 0; }
+.points { width: 100%; margin: 6px 0 14px; border-collapse: collapse; }
+.points th { text-align: left; }
+.points th, .points td { padding: 9px 8px; border-bottom: 2px solid rgb(23 18 37 / 18%); vertical-align: middle; }
+.points .rule-cards { --house-w: 32px; margin-top: 6px; }
+.points td:last-child { width: 34%; font-weight: 700; }
+
+/* The poster on the homepage */
+.poster { position: relative; display: grid; justify-items: center; gap: 6px; width: min(580px, 100%); margin: 74px auto 16px; padding: 46px 20px 18px; border-radius: 12px; text-align: center; color: var(--on-paint); background: linear-gradient(155deg, rgb(255 255 255 / 34%), transparent 55%) var(--paint); box-shadow: inset 0 0 0 4px var(--bulb), 0 7px 0 var(--trim), 0 22px 40px rgb(0 0 0 / 60%); }
+.poster.poster h2 { position: static; clip-path: none; margin: 0; font-size: clamp(1.4rem, 7vw, 2.4rem); line-height: 1.05; color: inherit; text-shadow: none; }
+.poster p { margin: 0; font-size: 1.125rem; text-wrap: balance; line-height: 1.35; font-weight: 600; }
+.poster .poster-new { padding: 3px 12px; border-radius: 99px; background: var(--trim); color: #fff; font-size: 1rem; font-weight: 700; }
+.poster .stop-buttons { justify-content: center; margin-top: 6px; }
+.cabinet .marquee h2 { text-align: center; }
+.poster-fan { --house-w: min(70px, 16.5vw); position: absolute; top: -66px; display: flex; }
+.poster-fan .house-card { margin-inline: -7px; transform: translateY(calc(var(--i) * var(--i) * 5px)) rotate(calc(var(--i) * 8deg)); transform-origin: 50% 100%; transition: transform 220ms var(--ease-out); }
+@media (hover: hover) { .poster:hover .poster-fan .house-card { transform: translate(calc(var(--i) * 9px), calc(var(--i) * var(--i) * 5px - 8px)) rotate(calc(var(--i) * 11deg)); } }
+
 /* Everything on a board that can be pressed */
 .tap { appearance: none; margin: 0; padding: 0; border: 0; color: inherit; background: none; font: inherit; cursor: pointer; }
 .tap[aria-disabled='true'] { cursor: default; }
@@ -725,6 +803,20 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .options-row span { padding-inline: 12px; }
   .stops { inset-inline: 8px; }
   .domino-hand { gap: 7px; }
+  .house-hand { --house-w: 48px; --strip: 33px; margin-top: 8px; }
+  .house-hand.crowded { --house-w: 42px; --strip: 25px; gap: 5px 0; }
+  .house-felt { grid-template-columns: 1fr; gap: 10px; }
+  .one-left { position: absolute; clip-path: inset(50%); } /* The red number above says it */
+  .house-table { grid-column: 1; gap: 14px; min-height: 126px; }
+  .house-table .top { --house-w: 84px; }
+  .house-seat { width: 5.9rem; padding: 4px 0; }
+  .house-seat .count { font-size: 0.8125rem; }
+  .house-news { min-height: 5.4em; text-align: center; font-size: 0.9375rem; }
+  .deck .button.house-color { padding-inline: 9px; }
+  .deck .buttons:has(.house-color) { gap: 6px; }
+  .house-color .pixel-art { margin-right: 0.2em; }
+  .house-count { bottom: 2%; font-size: 0.75rem; }
+  .house-pending { bottom: -18px; }
   .train { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 5px 7px; }
   .train-news:empty { display: none; }
   .track-tiles { grid-area: 2 / 1; }
@@ -796,6 +888,10 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .stop h2 { font-size: 1.7rem; }
   .stop-text > p { font-size: 1.0625rem; }
   .stop-scores { display: none; }
+  .overview .poster { margin-block: 0 8px; padding: 10px 18px 14px; gap: 4px; }
+  .overview .poster.poster h2 { font-size: 1.5rem; }
+  .overview .poster :is(.poster-fan, .poster-new) { display: none; }
+  .overview .poster p { font-size: 1rem; }
 }
 
 /* Less motion, by the settings screen or the device (settings.js) */
@@ -804,7 +900,7 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .card.card[role='button']:hover { transform: none; }
   .shower { display: none; }
   .rules-turn { animation: fade 200ms; }
-  .result, .domino, .disc, .checker, .water::after, .number-tile span { animation: none; }
+  .result, .domino, .house-card.house-card, .house-pending, .house-table, .disc, .checker, .water::after, .number-tile span { animation: none; }
   .number-tile { transition: none; }
   &.is-3d .auth { animation: none; }
   &.is-3d .machine { animation: fade 200ms backwards; }

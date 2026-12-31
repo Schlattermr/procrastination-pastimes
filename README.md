@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-A 3D arcade in the browser, with 17 games in four rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
+A 3D arcade in the browser, with 18 games in four rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
 
 ![The arcade: a row of glowing machines under a neon sign](docs/screenshots/arcade.jpg)
 
@@ -10,6 +10,7 @@ A 3D arcade in the browser, with 17 games in four rooms. Walk along the machines
 
 | Game | Players | Goal |
 |---|---|---|
+| **House of Anderson** | 1–6 | A family’s house rules: pile up draw cards, jump in, swap hands, and don’t reach 1,000 points first |
 | **Solitaire** | 1 | Klondike, one card at a time, with undo and a daily deal that is the same for everyone |
 | **Crazy Eights** | 1–6 | Match the suit or number, and be the first to run out of cards |
 | **Standoff** | 1–6 | War, but you choose which card to play |

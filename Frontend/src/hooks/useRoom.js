@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '../api';
 
 const POLL_MS = 1000;
+const LIVE_POLL_MS = 500; // For games in which speed matters
 const REVEAL_MS = 2000;
 const OFFLINE = "Can't reach the game server. Trying again…";
 
@@ -87,8 +88,9 @@ export function useRoom(name) {
     };
   }, [request, storageKey]);
 
-  // Keep up with the other players
-  const isShared = room !== null && !room.solo;
+  // Keep up with the other players, and with a computer that takes its time
+  const isLive = room?.game?.live === true;
+  const isShared = room !== null && (!room.solo || isLive);
   useEffect(() => {
     if (!isShared) return undefined;
     let waiting = false;
@@ -99,14 +101,14 @@ export function useRoom(name) {
       await request(seat);
       waiting = false;
     };
-    const timer = setInterval(poll, POLL_MS);
+    const timer = setInterval(poll, isLive ? LIVE_POLL_MS : POLL_MS);
     // Browsers slow timers down in the background, so catch up as soon as the window is visible
     document.addEventListener('visibilitychange', poll);
     return () => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', poll);
     };
-  }, [isShared, request, storageKey]);
+  }, [isShared, isLive, request, storageKey]);
 
   return { room, loading, error, enter: request, act, leave };
 }

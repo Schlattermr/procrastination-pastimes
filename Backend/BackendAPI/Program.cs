@@ -35,6 +35,7 @@ AddPersistent(new RoomManager<StandoffGame>());
 AddPersistent(new RoomManager<PokerGame>());
 AddPersistent(new RoomManager<CrazyEightsGame>());
 AddPersistent(new RoomManager<HeartsGame>());
+AddPersistent(new RoomManager<HouseOfAndersonGame>());
 AddPersistent(new RoomManager<MemoryGame>());
 AddPersistent(new RoomManager<BlackjackTable>());
 AddPersistent(new RoomManager<VideoPokerTable>());

@@ -61,7 +61,7 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
     }
 
     [HttpGet("{code}/{seatId:guid}")]
-    public IActionResult Get(string code, Guid seatId) => Update(code, seatId, (_, _) => true);
+    public Task<IActionResult> Get(string code, Guid seatId) => RecordAsync(code, seatId, (_, _) => true);
 
     [HttpPost("{code}/{seatId:guid}/start")]
     public IActionResult Start(string code, Guid seatId, RoomStartDto start) =>
@@ -75,16 +75,14 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
     });
 
     /// <summary>Does something in the game for one player, and saves the result if that finishes a solo game</summary>
-    protected async Task<IActionResult> PlayAsync(string code, Guid seatId, Func<TGame, int, bool> action, string error)
+    protected Task<IActionResult> PlayAsync(string code, Guid seatId, Func<TGame, int, bool> action, string error) =>
+        RecordAsync(code, seatId, (room, seat) => room.Play(seat, action), error);
+
+    // In some games the computer takes its time, so they can also end while the player is only looking
+    private async Task<IActionResult> RecordAsync(string code, Guid seatId, Func<GameRoom<TGame>, RoomSeat, bool> action, string error = "")
     {
         bool? wonSolo = null;
-        var result = Update(code, seatId, (room, seat) =>
-        {
-            var played = room.Play(seat, action);
-            // Nothing can be played after the game ends, so this only happens once per game
-            if (played && room.IsSolo && room.IsFinished) wonSolo = IsWonBy(room, seat);
-            return played;
-        }, error);
+        var result = Update(code, seatId, action, error, (room, seat) => wonSolo = IsWonBy(room, seat));
 
         if (wonSolo is { } won && gameName != null)
         {
@@ -100,7 +98,8 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
         return (winners.Count == 1 || TGame.HasTeams) && winners.Any(winner => room.Seats[winner] == seat);
     }
 
-    private IActionResult Update(string code, Guid seatId, Func<GameRoom<TGame>, RoomSeat, bool> action, string error = "")
+    private IActionResult Update(string code, Guid seatId, Func<GameRoom<TGame>, RoomSeat, bool> action, string error = "",
+        Action<GameRoom<TGame>, RoomSeat>? onSoloEnd = null)
     {
         var room = rooms.Find(code);
         if (room == null)
@@ -116,8 +115,11 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
                 return NotFound("You're no longer in this game.");
             }
 
+            var wasPlaying = room.Game != null && !room.IsFinished; // So the end of a game is only noticed once
             room.Touch(seat);
-            return action(room, seat) ? Ok(View(room, seat)) : BadRequest(error);
+            var done = action(room, seat);
+            if (wasPlaying && room.IsSolo && room.IsFinished) onSoloEnd?.Invoke(room, seat);
+            return done ? Ok(View(room, seat)) : BadRequest(error);
         }
     }
 

@@ -11,6 +11,7 @@ import BlackjackGame from './games/cards/BlackjackGame';
 import CrazyEightsGame from './games/cards/CrazyEightsGame';
 import Failure from './components/Failure';
 import HeartsGame from './games/cards/HeartsGame';
+import HouseOfAndersonGame from './games/cards/HouseOfAndersonGame';
 import Homepage from './pages/Homepage';
 import MemoryGame from './games/cards/MemoryGame';
 import PokerGame from './games/cards/PokerGame';
@@ -101,6 +102,7 @@ const Pages = () => {
         <Route path="/2048" element={<TwentyFortyEightGame />} />
         <Route path="/dominoes" element={<DominoesGame />} />
         <Route path="/allfives" element={<AllFivesGame />} />
+        <Route path="/anderson" element={<HouseOfAndersonGame />} />
         <Route path="/mexicantrain" element={<MexicanTrainGame />} />
         <Route path="/fortytwo" element={<FortyTwoGame />} />
         <Route path="*" element={<Navigate to="/homepage" replace />} />

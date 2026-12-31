@@ -5,6 +5,7 @@ import { enterRoom, roomOf, ROOMS } from '../games/catalog';
 import { FlowLink } from '../PageFlow';
 import { isCalm } from '../settings';
 import { play } from '../audio/sound';
+import Featured from '../components/Featured';
 import GameScores from '../components/GameScores';
 import PixelArt from '../components/PixelArt';
 import { Streak } from '../pages/RecordPage';
@@ -244,6 +245,7 @@ const Row = ({ games, title, leaders, goToRoom }) => {
         <section className="stop overview">
           <h1>Procrastination Pastimes</h1>
           <h2 className="visually-hidden">{title}</h2>
+          {games.some(({ slug }) => slug === 'anderson') && <Featured />}
           <div className="daily"><Streak />{games.some(({ slug }) => slug === 'solitaire') && <FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink>}</div>
         </section>
         {games.map((game) => (

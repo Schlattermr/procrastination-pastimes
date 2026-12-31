@@ -3,6 +3,11 @@
 // its screen: playing cards, dominoes, or tiles with pixel art or text.
 const CARD_GAMES = [
   {
+    name: 'House of Anderson', short: 'Anderson', slug: 'anderson', path: '/anderson', topper: 'house', seats: [2, 6],
+    blurb: 'A family’s merciless house rules. Pile it on, jump in, swap hands, and don’t be the first to 1,000 points. For 1 to 6 players.',
+    cards: [{ text: '+8', color: '#c81d25' }, { sprite: 'skull', color: '#171225' }, { text: '7', color: '#1c5fbd' }],
+  },
+  {
     name: 'Solitaire', slug: 'solitaire', path: '/solitaire', topper: 'spades',
     blurb: 'Classic Klondike, one card at a time, with undo.',
     cards: [{ number: 13, suit: 3 }, { number: 12, suit: 2 }, { number: 11, suit: 0 }],

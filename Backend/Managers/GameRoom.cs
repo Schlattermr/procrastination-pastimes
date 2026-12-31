@@ -142,7 +142,9 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
     private void Advance()
     {
         // Stop if everyone has left, rather than playing to an empty room
-        while (Game?.CurrentSeat is { } turn && !IsFinished && Host != null && seats[turn].IsAutomatic)
+        if (Host == null) return;
+        if (!IsFinished) Game?.Tick(seat => seats[seat].IsAutomatic);
+        while (Game?.CurrentSeat is { } turn && !IsFinished && !Game.IsWaiting && seats[turn].IsAutomatic)
         {
             Game.PlayComputerTurn();
         }

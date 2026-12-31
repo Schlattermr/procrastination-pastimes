@@ -45,6 +45,22 @@ public record FortyTwoBidDto(int Amount);
 
 public record FortyTwoTrumpDto(int Trump);
 
+public record HousePlayDto(
+    [property: JsonConverter(typeof(JsonStringEnumConverter<HouseFace>))] HouseFace Face,
+    [property: JsonConverter(typeof(JsonStringEnumConverter<HouseColor>))] HouseColor? Color,
+    int Count,
+    [property: JsonConverter(typeof(JsonStringEnumConverter<HouseColor>))] HouseColor? Chosen,
+    [property: JsonConverter(typeof(JsonStringEnumConverter<HouseColor>))] HouseColor? Discard,
+    int? Target);
+
+public record HouseColorDto([property: JsonConverter(typeof(JsonStringEnumConverter<HouseColor>))] HouseColor Color);
+
+/// <summary>Sent with the names of its face and color. A wild card has no color.</summary>
+public record HouseCardDto(string Face, string? Color)
+{
+    public static HouseCardDto From(HouseCard card) => new(card.Face.ToString(), card.Color?.ToString());
+}
+
 public record BetDto(int Bet);
 
 public record RoomStartDto(int Computers);

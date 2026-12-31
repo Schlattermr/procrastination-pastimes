@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useArcade } from '../../arcade/Arcade';
+import HouseCard from '../cards/HouseCard';
 
 // Before a game starts neither number is known, so both ways to play are explained
 const ChipGoal = ({ target, rounds }) => (
@@ -9,6 +10,11 @@ const ChipGoal = ({ target, rounds }) => (
     {!rounds && <p>{target ? 'Reach' : 'Solo: reach'} {(target ?? 1000).toLocaleString('en-US')} to win the game.</p>}
     {!target && <p>{rounds ? 'The' : 'Multiplayer: the'} most chips after {rounds ?? 10} rounds wins. Everyone plays at the same time, and there is no limit to what you can win.</p>}
   </>
+);
+
+const HouseCards = ({ cards }) => <span className="rule-cards">{cards.map(([face, color], i) => <HouseCard key={i} card={{ face, color }} />)}</span>;
+const HouseRule = ({ cards, name, children }) => (
+  <div className="house-rule"><HouseCards cards={cards} /><p><strong>{name}:</strong> {children}</p></div>
 );
 
 // What each game's rules card says. "facts" holds what only a game in progress knows.
@@ -267,6 +273,57 @@ const RULES = {
       </ul>
       <h3>End of a round</h3>
       <p>Whoever plays their last tile also scores the pips the others still hold, rounded to a multiple of five. If nobody can play, the fewest pips win.</p>
+    </>
+  ),
+  anderson: () => (
+    <>
+      <h3>Goal</h3>
+      <p>It&apos;s like golf: you don&apos;t want points. Get rid of your cards, because what you still hold when someone runs out counts against you. The first to reach 1,000 points loses, and whoever has the fewest then wins.</p>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Play a card with the same color or the same face as the last one. Wild cards, the black ones, go on anything, and you choose the next color.</li>
+        <li>If nothing fits, draw one card. If that one fits, play it. If not, your turn is over.</li>
+        <li>When someone has one card left, the game announces it. The last card doesn&apos;t do anything any more: it just wins the round.</li>
+      </ul>
+      <h3>Out of turn</h3>
+      <HouseRule cards={[['Four', 'Blue'], ['Four', 'Blue']]} name="Jump in">If you have exactly the same card as the last one, play it at any time. The game goes on from you.</HouseRule>
+      <h3>Two at once</h3>
+      <HouseRule cards={[['DrawFour', 'Green'], ['DrawFour', 'Green']]} name="Double stack">You can play two identical cards together. They count twice, so these make 8.</HouseRule>
+      <HouseRule cards={[['Reverse', 'Gold'], ['Reverse', 'Gold']]} name="Double reverse">You play again.</HouseRule>
+      <HouseRule cards={[['WildReverseDrawFour'], ['WildReverseDrawFour']]} name="Double wild reverse">You play again, but the 8 or 16 cards come back to you, too. Be careful: if you don&apos;t have another draw card to pass them on, you have to draw them yourself.</HouseRule>
+      <h3>Draw cards</h3>
+      <p>The next player draws that many and loses their turn, unless they add a draw card that is at least as high. It also has to be wild, or have the same color or face. Then the total goes to the player after them: a red +4 on a red +2 makes 6.</p>
+      <HouseRule cards={[['DrawTwo', 'Red'], ['DrawFour', 'Blue']]} name="+2 and +4">Have a color, and go on the same color or face.</HouseRule>
+      <HouseRule cards={[['WildDrawSix'], ['WildDrawTen']]} name="Wild +6 and +10">Go on anything.</HouseRule>
+      <HouseRule cards={[['WildReverseDrawFour'], ['WildReverseDrawEight']]} name="Wild reverse +4 and +8">Turn the direction around first, so they hit the player before you.</HouseRule>
+      <h3>Special cards</h3>
+      <HouseRule cards={[['Zero', 'Green']]} name="Zero">Everyone passes their hand on in the direction of play, including those who are out.</HouseRule>
+      <HouseRule cards={[['Seven', 'Gold']]} name="Seven">Swap hands with someone.</HouseRule>
+      <HouseRule cards={[['Ten', 'Red']]} name="Ten">Play again.</HouseRule>
+      <HouseRule cards={[['Skip', 'Blue']]} name="Skip">The next player loses their turn. With two players, you play again.</HouseRule>
+      <HouseRule cards={[['SkipEveryone', 'Green']]} name="Skip everyone">Play again.</HouseRule>
+      <HouseRule cards={[['Reverse', 'Gold']]} name="Reverse">Turns the direction around. With two players, you play again.</HouseRule>
+      <HouseRule cards={[['DiscardAll', 'Red']]} name="Discard all">Throw away all your cards of its color.</HouseRule>
+      <HouseRule cards={[['WildDiscardAll']]} name="Wild discard all">Throw away all your cards of a color you choose.</HouseRule>
+      <HouseRule cards={[['WildRoulette']]} name="Wild roulette">The next player names a color, draws until it turns up, and loses their turn.</HouseRule>
+      <HouseRule cards={[['WildSuddenDeath']]} name="Sudden death">Everyone draws until they have 24 cards, in the order of play. Whoever played it draws last.</HouseRule>
+      <h3>Out</h3>
+      <p>With 25 cards you&apos;re out, and all 25 count against you at the end of the round. A zero can bring you a smaller hand before that, and then you&apos;re back. If only one player is left, they win the round.</p>
+      <p>Whoever wins a round gets 0 points for it, even with cards left.</p>
+      <h3>Points</h3>
+      <table className="points">
+        <thead><tr><th>Card</th><th>Points</th></tr></thead>
+        <tbody>
+          {[
+            [[['Zero', 'Green'], ['Seven', 'Gold'], ['Ten', 'Red']], 'Numbers', 'What they show: 0 to 10'],
+            [[['Skip', 'Blue'], ['SkipEveryone', 'Green'], ['Reverse', 'Gold'], ['DiscardAll', 'Red'], ['DrawTwo', 'Blue'], ['DrawFour', 'Green']], 'Other cards with a color', '15'],
+            [[['WildReverseDrawFour'], ['WildDrawSix'], ['WildReverseDrawEight'], ['WildDrawTen'], ['WildRoulette'], ['WildDiscardAll'], ['WildSuddenDeath']], 'Wild cards', '25'],
+          ].map(([cards, name, points]) => (
+            <tr key={name}><td>{name}<HouseCards cards={cards} /></td><td>{points}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>On the leaderboard, a win is finishing a solo game with the fewest points.</p>
     </>
   ),
   mexicantrain: () => (

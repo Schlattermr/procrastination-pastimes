@@ -3,6 +3,7 @@ import { getSettings } from '../settings';
 // Short square-wave blips, like an old sound chip
 const TUNES = { // [frequency, start, length] in Hz and seconds
   press: [[440, 0, 0.04]],
+  last: [[660, 0, 0.08], [990, 0.1, 0.16]],
   bad: [[160, 0, 0.09], [120, 0.09, 0.14]],
   win: [[523, 0, 0.1], [659, 0.1, 0.1], [784, 0.2, 0.1], [1047, 0.3, 0.3]],
   lose: [[392, 0, 0.14], [330, 0.14, 0.14], [262, 0.28, 0.3]],

@@ -611,6 +611,47 @@ test('dominoes never lie on top of each other, however long the line gets', () =
   }
 });
 
+test('house of anderson asks what a card needs, and warns about two reversing draw cards', async () => {
+  sessionStorage.setItem('houseofanderson-seat', 'ABCD/seat-1');
+  const seat = { cards: 3, isOut: false, total: 0, points: 0 };
+  const red = { face: 'DrawFour', color: 'Red' };
+  const wild = { face: 'WildDiscardAll', color: null };
+  const reverse = { face: 'WildReverseDrawFour', color: null };
+  const game = {
+    live: true, round: 1, limit: 1000, top: { face: 'Five', color: 'Red' }, color: 'Red', pending: 0, stock: 90, clockwise: true, turn: 0, pickColor: false,
+    hand: [{ card: red, count: 2, fits: true, jumps: false }, { card: wild, count: 1, fits: true, jumps: false }, { card: reverse, count: 2, fits: true, jumps: false }],
+    roundOver: false, roundWinner: null, losers: [], seats: [seat, seat], events: [],
+  };
+  responses['houseofanderson/ABCD/seat-1'] = [200, { ...standoff, game }];
+  responses['houseofanderson/ABCD/seat-1/play'] = [200, { ...standoff, game: { ...game, turn: 1 } }];
+  open('/anderson');
+  fireEvent.click(await screen.findByRole('button', { name: 'red draw 4, 2 of them' }));
+  expect(screen.getByRole('button', { name: 'Play two' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'wild reverse draw 4, 2 of them' }));
+  expect(screen.getByText(/two of these come back to you/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'wild discard all' }));
+  expect(screen.getByText('Which color do you throw away?')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Blue' }));
+  expect(screen.getByText('Which color comes next?')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Gold' }));
+  await waitFor(() => expect(bodyOf('/play')).toEqual({ face: 'WildDiscardAll', color: null, count: 1, chosen: 'Gold', discard: 'Blue', target: null }));
+});
+
+test('house of anderson announces the last card', async () => {
+  sessionStorage.setItem('houseofanderson-seat', 'ABCD/seat-1');
+  const seat = { cards: 1, isOut: false, total: 0, points: 0 };
+  responses['houseofanderson/ABCD/seat-1'] = [200, { ...standoff, game: {
+    live: true, round: 1, limit: 1000, top: { face: 'WildReverseDrawFour', color: null }, color: 'Red', pending: 8, stock: 90, clockwise: true, turn: 0, pickColor: false,
+    hand: [{ card: { face: 'Two', color: 'Blue' }, count: 1, fits: false, jumps: false }, { card: { face: 'Two', color: 'Gold' }, count: 1, fits: false, jumps: false }],
+    roundOver: false, roundWinner: null, losers: [], seats: [{ ...seat, cards: 2 }, seat], events: [{ number: 4, seat: 1, kind: 'OneLeft', card: null, count: 0, other: null, color: null }],
+  } }];
+  open('/anderson');
+  expect(await screen.findByText('Computer has one card left!')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Take 8' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Rules' }));
+  expect(within(screen.getByRole('table')).getByText('15')).toBeInTheDocument();
+});
+
 test('partners win 42 together', async () => {
   sessionStorage.setItem('fortytwo-seat', 'ABCD/seat-1');
   const play = (seat, tile) => ({ seat, tile });

@@ -22,4 +22,10 @@ public interface ITableGame<TSelf> where TSelf : ITableGame<TSelf>
     bool IsActive(int seat);
 
     void PlayComputerTurn();
+
+    /// <summary>For games in which players act out of turn: does what is due by now for the seats that the computer plays</summary>
+    void Tick(Func<int, bool> isAutomatic) { }
+
+    /// <summary>Whether the computer is still thinking about its turn, so people get a chance to act first</summary>
+    bool IsWaiting => false;
 }

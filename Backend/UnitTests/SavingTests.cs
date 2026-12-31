@@ -73,6 +73,7 @@ public class SavingTests
         PlayToTheEnd(PokerGame.Create(players, 0), game => game.NextHand());
         PlayToTheEnd(CrazyEightsGame.Create(players, 0), _ => { });
         PlayToTheEnd(HeartsGame.Create(4, 0), _ => { });
+        PlayToTheEnd(HouseOfAndersonGame.Create(players, 0), game => { if (!game.NextRound()) game.PassTime(TimeSpan.FromSeconds(9)); game.Tick(_ => true); });
         PlayToTheEnd(MemoryGame.Create(players, 0), _ => { });
         PlayToTheEnd(BlackjackTable.Create(players, 0), _ => { });
         PlayToTheEnd(VideoPokerTable.Create(players, 0), _ => { });
