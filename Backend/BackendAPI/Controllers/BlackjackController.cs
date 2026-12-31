@@ -22,7 +22,7 @@ public class BlackjackController(GameManager<BlackjackGame> games, ResultRecorde
     public Task<IActionResult> Get(Guid id) => Update(id, _ => true);
 
     [HttpPost("{id:guid}/deal")]
-    public Task<IActionResult> Deal(Guid id, BlackjackBetDto bet) => Update(id, game => game.Deal(bet.Bet));
+    public Task<IActionResult> Deal(Guid id, BetDto bet) => Update(id, game => game.Deal(bet.Bet));
 
     [HttpPost("{id:guid}/hit")]
     public Task<IActionResult> Hit(Guid id) => Update(id, game => game.Hit());

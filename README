@@ -35,7 +35,7 @@ HAS TO BE ON 2 DIFFERENT TERMINALS
     npm start
 3. go to http://localhost:3000/
 
-   To play Standoff or Poker with other devices on your network, run "npm run lan" instead of "npm start".
+   To play the games for several players with other devices on your network, run "npm run lan" instead of "npm start".
    Host a game and let your friends scan its QR code, or open the Network address on each device. Only do this on a network you trust.
    If Windows asks, allow Node.js through the firewall for private networks.
 4. DB is SQL Server LocalDB on your own machine (see step 0)

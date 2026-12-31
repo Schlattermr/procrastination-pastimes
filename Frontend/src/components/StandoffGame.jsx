@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useReveal } from '../useRoom';
 import Cabinet from './Cabinet';
 import PlayingCard from './PlayingCard';
-import RoomGame, { RoomResult } from './RoomGame';
-
-const REVEAL_MS = 2000;
+import RoomGame, { outcomeOf, RoomResult } from './RoomGame';
 
 // Stays with the card when others are played, so only the new card is dealt in. The number tells two jokers apart.
 const keyOf = (hand, i) => {
@@ -14,20 +13,9 @@ const keyOf = (hand, i) => {
 const StandoffGame = () => <RoomGame name="standoff" title="Standoff" Table={StandoffTable} />;
 
 const StandoffTable = ({ room, act, leave, error }) => {
-  const { game, players, you, over, winners } = room;
-  const lastNumber = game.lastRound?.number ?? 0;
-  const [seenRound, setSeenRound] = useState(lastNumber); // Rounds whose result has already been shown
+  const { game, players, you, over } = room;
+  const revealing = useReveal(game.lastRound?.number ?? 0);
   const [sending, setSending] = useState(false);
-
-  // A new game starts counting from zero again
-  if (lastNumber < seenRound) setSeenRound(lastNumber);
-
-  const revealing = lastNumber > seenRound;
-  useEffect(() => {
-    if (!revealing) return undefined;
-    const timer = setTimeout(() => setSeenRound(lastNumber), REVEAL_MS);
-    return () => clearTimeout(timer);
-  }, [revealing, lastNumber]);
 
   const showRound = game.lastRound && (revealing || over);
   const plays = showRound ? game.lastRound.plays : game.table;
@@ -55,21 +43,14 @@ const StandoffTable = ({ room, act, leave, error }) => {
     status = 'Your turn. Beat the cards on the table, or give up a low one?';
   }
 
-  const won = winners.length === 1 && winners[0] === you;
-  let resultTitle = "It's a draw!";
-  if (won) resultTitle = 'You won the standoff!';
-  else if (winners.length === 1) resultTitle = `${nameOf(winners[0])} won the standoff.`;
-
+  const { outcome, title } = outcomeOf(room, nameOf);
   const finished = over && !revealing;
-  let outcome = null;
-  if (finished && won) outcome = 'win';
-  else if (finished && winners.length === 1) outcome = 'lose';
 
   return (
     <Cabinet
       game="standoff"
       title="Standoff"
-      outcome={outcome}
+      outcome={finished ? outcome : null}
       options={<button className="button quiet" onClick={leave}>Leave game</button>}
       controls={!finished && (
         <div className={`hand mine ${yourTurn ? '' : 'waiting'}`} aria-label="Your hand" role="group">
@@ -99,7 +80,7 @@ const StandoffTable = ({ room, act, leave, error }) => {
 
       <p className="status" role="status">{error || status}</p>
 
-      {finished && <RoomResult room={room} title={resultTitle} won={won} act={act} />}
+      {finished && <RoomResult room={room} title={title} won={outcome === 'win'} act={act} />}
     </Cabinet>
   );
 };

@@ -33,8 +33,12 @@ builder.Services.AddSingleton<SavedGameAccessor>();
 // Games in progress are kept in memory, and GameSaver copies them to the database.
 AddPersistent(new GameManager<SolitaireGame>());
 AddPersistent(new GameManager<BlackjackGame>());
+AddPersistent(new GameManager<VideoPokerGame>());
 AddPersistent(new RoomManager<StandoffGame>());
 AddPersistent(new RoomManager<PokerGame>());
+AddPersistent(new RoomManager<CrazyEightsGame>());
+AddPersistent(new RoomManager<HeartsGame>());
+AddPersistent(new RoomManager<MemoryGame>());
 builder.Services.AddHostedService<GameSaver>();
 
 void AddPersistent<T>(T store) where T : class, IPersistent

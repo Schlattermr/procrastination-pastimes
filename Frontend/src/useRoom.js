@@ -2,7 +2,23 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from './api';
 
 const POLL_MS = 1000;
+const REVEAL_MS = 2000;
 const OFFLINE = "Can't reach the game server. Trying again…";
+
+// The server is already past a finished round when the players hear of it. This is true for a while after
+// the number of the last round went up, so its result can be shown first.
+export function useReveal(lastNumber) {
+  const [seen, setSeen] = useState(lastNumber);
+  if (lastNumber < seen) setSeen(lastNumber); // A new game starts counting from zero again
+
+  const revealing = lastNumber > seen;
+  useEffect(() => {
+    if (!revealing) return undefined;
+    const timer = setTimeout(() => setSeen(lastNumber), REVEAL_MS);
+    return () => clearTimeout(timer);
+  }, [revealing, lastNumber]);
+  return revealing;
+}
 
 // This window's seat in a game with several players. It's kept in sessionStorage, which each window has its own copy of,
 // so several windows can play against each other.

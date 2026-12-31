@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { GAMES } from '../games';
 import { useRoom } from '../useRoom';
 import { useUser } from '../UserContext';
 import Cabinet from './Cabinet';
 import Invite from './Invite';
 import { Earned } from './Progress';
 
-const MAX_PLAYERS = 6;
 const NAME_KEY = 'player-name'; // So friends only type their name once
 
+const seatsOf = (name) => GAMES.find(({ slug }) => slug === name).seats;
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 // A game for several players: the menu, the lobby, and then the game's own Table
@@ -24,7 +25,8 @@ const RoomGame = ({ name, title, Table }) => {
 const Menu = ({ game, title, enter, error }) => {
   const [params, setParams] = useSearchParams();
   const { username } = useUser();
-  const [opponents, setOpponents] = useState(1);
+  const [fewest, most] = seatsOf(game);
+  const [opponents, setOpponents] = useState(Math.max(fewest - 1, 1));
   const [typedName, setTypedName] = useState(null);
   const [code, setCode] = useState(params.get('join') ?? '');
   const name = typedName ?? username?.slice(0, 20) ?? localStorage.getItem(NAME_KEY) ?? '';
@@ -67,12 +69,14 @@ const Menu = ({ game, title, enter, error }) => {
       <div className="menus">
         <form className="menu" onSubmit={submit(() => enter('solo', { computers: opponents }))}>
           <h2>Solo</h2>
-          <label>
-            Computer opponents
-            <select value={opponents} onChange={(e) => setOpponents(Number(e.target.value))}>
-              {range(1, MAX_PLAYERS - 1).map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </label>
+          {fewest < most ? (
+            <label>
+              Computer opponents
+              <select value={opponents} onChange={(e) => setOpponents(Number(e.target.value))}>
+                {range(fewest - 1, most - 1).map((n) => <option key={n} value={n}>{n || 'None, play alone'}</option>)}
+              </select>
+            </label>
+          ) : <p>Against {opponents} computers.</p>}
           <button className="button">Play solo</button>
           <p className="muted">Solo wins count for the leaderboard.</p>
         </form>
@@ -110,8 +114,9 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
   const { code, players, isHost, you } = room;
   const [chosen, setChosen] = useState(0);
   const people = players.length;
-  const fewest = people === 1 ? 1 : 0;
-  const computers = Math.min(Math.max(chosen, fewest), MAX_PLAYERS - people);
+  const [min, max] = seatsOf(name);
+  const fewest = Math.max(min - people, 0);
+  const computers = Math.min(Math.max(chosen, fewest), max - people);
 
   return (
     <Cabinet game={name} title={title} options={<button className="button quiet" onClick={leave}>Leave</button>}>
@@ -119,7 +124,7 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
         <h2>Game code</h2>
         <p className="code">{code}</p>
         <Invite name={name} code={code} />
-        <h2>Players ({people} of {MAX_PLAYERS})</h2>
+        <h2>Players ({people} of {max})</h2>
         <ul>
           {players.map((player, i) => (
             <li key={player.name}>{player.name}{i === you && ' (you)'}{player.away && ' (away)'}</li>
@@ -127,12 +132,14 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
         </ul>
         {isHost ? (
           <form className="menu" onSubmit={(e) => { e.preventDefault(); act('start', { computers }); }}>
-            <label>
-              Add computer players
-              <select value={computers} onChange={(e) => setChosen(Number(e.target.value))}>
-                {range(fewest, MAX_PLAYERS - people).map((n) => <option key={n}>{n}</option>)}
-              </select>
-            </label>
+            {fewest < max - people ? (
+              <label>
+                Add computer players
+                <select value={computers} onChange={(e) => setChosen(Number(e.target.value))}>
+                  {range(fewest, max - people).map((n) => <option key={n}>{n}</option>)}
+                </select>
+              </label>
+            ) : computers > 0 && <p>{computers === 1 ? 'A computer player fills the empty seat.' : `${computers} computer players fill the empty seats.`}</p>}
             <button className="button">Start game</button>
           </form>
         ) : (
@@ -142,6 +149,12 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
       </div>
     </Cabinet>
   );
+};
+
+// How a finished game went for this player. More than one winner is a draw.
+export const outcomeOf = ({ over, winners, you }, nameOf) => {
+  if (!over || winners.length !== 1) return { outcome: null, title: "It's a draw!" };
+  return winners[0] === you ? { outcome: 'win', title: 'You won!' } : { outcome: 'lose', title: `${nameOf(winners[0])} won.` };
 };
 
 // Shown by the Table when the game is over

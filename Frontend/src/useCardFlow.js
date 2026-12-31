@@ -60,6 +60,7 @@ export function useCardFlow() {
         now.backs.add(card);
         now.ids.set(card, null);
         if (!ids.has(card)) deal(card, fromDealer(positionOf(card, root), root, false));
+        else if (ids.get(card)) animate(card, { transform: 'perspective(700px) translateZ(70px) rotateY(180deg)', zIndex: 20 }, 420); // Turned back over
         continue;
       }
       if (now.places.has(id)) id += '-second'; // There are two jokers

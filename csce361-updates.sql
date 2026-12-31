@@ -27,3 +27,9 @@ CREATE TABLE GameResults (
     INDEX IX_GameResults_Daily (DailyDate, Moves)
 );
 GO
+
+-- more games
+INSERT INTO Games (GameName)
+SELECT GameName FROM (VALUES ('Crazy Eights'), ('Memory Match'), ('Hearts'), ('Video Poker')) AS added(GameName)
+WHERE GameName NOT IN (SELECT GameName FROM Games);
+GO

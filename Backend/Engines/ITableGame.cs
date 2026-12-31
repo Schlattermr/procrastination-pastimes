@@ -3,6 +3,9 @@ namespace Engines;
 /// <summary>A turn-based game for several seats, which people or the computer can fill</summary>
 public interface ITableGame<TSelf> where TSelf : ITableGame<TSelf>
 {
+    static virtual int MinSeats => 2;
+    static virtual int MaxSeats => 6;
+
     static abstract TSelf Create(int players, int firstSeat);
 
     /// <summary>Whose turn it is, or null if the game isn't waiting for a particular player</summary>

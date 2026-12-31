@@ -76,11 +76,12 @@ export const sharedMaterials = () => ({
   chrome: new MeshStandardMaterial({ color: '#c9cfdd', roughness: 0.18, metalness: 1 }),
   knob: new MeshStandardMaterial({ color: '#c92521', roughness: 0.2 }),
   slot: new MeshBasicMaterial({ color: '#ffb92e' }),
+  tinted: new MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }),
 });
 
-export const buildCabinet = (game, colors, { plastic, metal, chrome, knob, slot }) => {
+export const buildCabinet = (game, colors, { plastic, metal, chrome, knob, slot, tinted }) => {
   const group = new Group();
-  const paint = new MeshStandardMaterial({ color: colors.paint, roughness: 0.38 });
+  const paint = new MeshStandardMaterial({ color: colors.paint, userData: { tinted } });
 
   // Painted side panels with a lighter plastic edge
   const art = sideTexture(game.topper, colors);
@@ -88,7 +89,7 @@ export const buildCabinet = (game, colors, { plastic, metal, chrome, knob, slot 
   art.offset.set(0.42 / 0.98, 0);
   const sides = [
     new MeshStandardMaterial({ map: art, roughness: 0.4 }),
-    new MeshStandardMaterial({ color: new Color(colors.paint).lerp(new Color('#fff'), 0.12), roughness: 0.3 }),
+    new MeshStandardMaterial({ color: new Color(colors.paint).lerp(new Color('#fff'), 0.12), userData: { tinted } }),
   ];
   const outline = new ExtrudeGeometry(roundedOutline(SIDE, 0.05), { depth: 0.032, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 5 });
   for (const x of [-WIDTH / 2 + 0.006, WIDTH / 2 - 0.038]) {

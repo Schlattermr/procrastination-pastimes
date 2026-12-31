@@ -221,7 +221,7 @@ const ArcadeTour = ({ leaders }) => {
               <div className="stop-scores">
                 <h3>Most wins</h3>
                 <GameScores game={game} leaders={leaders} />
-                {game.players && <p className="muted">Only wins against the computer count.</p>}
+                {game.seats && <p className="muted">Only wins against the computer count.</p>}
               </div>
             </div>
           </section>

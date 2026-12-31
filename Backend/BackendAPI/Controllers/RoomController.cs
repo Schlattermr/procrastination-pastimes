@@ -25,7 +25,7 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
         lock (room)
         {
             var seat = room.Join("You")!;
-            return room.Start(seat, start.Computers) ? Ok(View(room, seat)) : BadRequest("Choose 1 to 5 opponents.");
+            return room.Start(seat, start.Computers) ? Ok(View(room, seat)) : BadRequest("That number of opponents isn't possible.");
         }
     }
 
@@ -62,7 +62,7 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
 
     [HttpPost("{code}/{seatId:guid}/start")]
     public IActionResult Start(string code, Guid seatId, RoomStartDto start) =>
-        Update(code, seatId, (room, seat) => room.Start(seat, start.Computers), "The game can't start yet. It needs 2 to 6 players.");
+        Update(code, seatId, (room, seat) => room.Start(seat, start.Computers), "The game can't start with this number of players.");
 
     [HttpPost("{code}/{seatId:guid}/leave")]
     public IActionResult Leave(string code, Guid seatId) => Update(code, seatId, (room, seat) =>

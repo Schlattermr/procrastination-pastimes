@@ -13,6 +13,23 @@ const RESULTS = {
   bust: (bet) => `Bust -${bet}`,
 };
 
+// Chips to choose a bet with, also used by video poker
+export const BetPicker = ({ chips, chosen, onChoose, onDeal }) => {
+  const bet = chosen <= chips ? chosen : BETS.findLast((amount) => amount <= chips);
+  return (
+    <div className="buttons">
+      <div className="bets" role="group" aria-label="Bet">
+        {BETS.map((amount) => (
+          <button key={amount} className="chip" aria-pressed={amount === bet} disabled={amount > chips} onClick={() => onChoose(amount)}>
+            {amount}
+          </button>
+        ))}
+      </div>
+      <button className="button" onClick={() => onDeal(bet)}>Deal</button>
+    </div>
+  );
+};
+
 const BlackjackGame = () => {
   const { game, error, newGame, act } = useGame('blackjack');
   const [chosenBet, setChosenBet] = useState(50);
@@ -21,7 +38,6 @@ const BlackjackGame = () => {
 
   const { chips, target, dealer, dealerTotal, hands, activeHand, won, lost } = game;
   const playing = activeHand !== null;
-  const bet = chosenBet <= chips ? chosenBet : BETS.findLast((amount) => amount <= chips);
 
   let status = 'Choose your bet.';
   if (playing) status = hands.length > 1 ? `Playing hand ${activeHand + 1} of ${hands.length}.` : 'Hit or stand?';
@@ -42,18 +58,7 @@ const BlackjackGame = () => {
       </div>
     );
   } else if (!won && !lost) {
-    controls = (
-      <div className="buttons">
-        <div className="bets" role="group" aria-label="Bet">
-          {BETS.map((amount) => (
-            <button key={amount} className="chip" aria-pressed={amount === bet} disabled={amount > chips} onClick={() => setChosenBet(amount)}>
-              {amount}
-            </button>
-          ))}
-        </div>
-        <button className="button" onClick={() => act('deal', { bet })}>Deal</button>
-      </div>
-    );
+    controls = <BetPicker chips={chips} chosen={chosenBet} onChoose={setChosenBet} onDeal={(bet) => act('deal', { bet })} />;
   }
   return (
     <Cabinet

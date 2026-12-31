@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
+import { GAMES } from './games';
 
 const solitaire = {
   id: 'game-1', stockCount: 24, discardCount: 0, discard: null, moves: 0, canUndo: false, canFinish: false, won: false,
@@ -84,7 +85,7 @@ const bodyOf = (path) => {
 test('the homepage shows every game and the leaderboard', async () => {
   open('/');
   expect(await screen.findByText('casey')).toBeInTheDocument();
-  for (const name of ['Solitaire', 'Standoff', 'Blackjack', 'Poker']) {
+  for (const { name } of GAMES) {
     expect(screen.getByRole('link', { name: `Play ${name}` })).toBeInTheDocument();
   }
 });
@@ -103,7 +104,7 @@ test('the 3D arcade shows every machine with its best players, and flies to the 
   createRoom.mockResolvedValue(room);
   open('/');
   expect(await screen.findByText('casey')).toBeInTheDocument();
-  for (const name of ['Solitaire', 'Standoff', 'Blackjack', 'Poker']) {
+  for (const { name } of GAMES) {
     expect(screen.getByRole('link', { name: `Play ${name}` })).toBeInTheDocument();
   }
   await waitFor(() => expect(room.show).toHaveBeenCalledWith({ kind: 'home' }, true));
@@ -129,7 +130,7 @@ test('every game has a rules card, which rests the 3D room while it is open', as
   HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
   open('/');
   await waitFor(() => expect(room.show).toHaveBeenCalled());
-  for (const [i, name] of ['Solitaire', 'Standoff', 'Blackjack', 'Poker'].entries()) {
+  for (const [i, { name }] of GAMES.entries()) {
     fireEvent.click(screen.getAllByRole('button', { name: 'Rules' })[i]);
     expect(screen.getByRole('dialog', { name: `${name} rules` })).toHaveTextContent('Goal');
     expect(room.rest).toHaveBeenLastCalledWith(true);
@@ -309,4 +310,78 @@ test('players can look up their record', async () => {
   expect(await screen.findByText('Achievements (1 of 2)')).toBeInTheDocument();
   expect(screen.getByText('5 days')).toBeInTheDocument();
   expect(screen.getByText('4/50')).toBeInTheDocument();
+});
+
+const seats = (you, ...others) => ({ ...standoff, players: [{ name: 'You' }, ...others.map((name) => ({ name, computer: true }))], you });
+
+test('crazy eights asks for a suit before playing an eight', async () => {
+  const game = {
+    hand: [{ card: { number: 8, suit: 2 }, fits: true }, { card: { number: 4, suit: 0 }, fits: false }], top: { number: 5, suit: 3 }, suit: 3,
+    stockCount: 30, turn: 0, hasDrawn: false,
+    seats: [{ cards: 2, last: null }, { cards: 5, last: { played: { number: 5, suit: 3 }, chosen: null, drew: true } }],
+  };
+  responses['crazyeights/solo'] = [200, { ...seats(0, 'Computer'), game }];
+  responses['crazyeights/ABCD/seat-1/play'] = [200, { ...seats(0, 'Computer'), game: { ...game, turn: 1 } }];
+  open('/crazyeights');
+  fireEvent.click(await screen.findByRole('button', { name: 'Play solo' }));
+  expect(await screen.findByText('Drew, then played the 5 of spades')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '4 of clubs' })); // Doesn't fit
+  fireEvent.click(screen.getByRole('button', { name: '8 of hearts' }));
+  expect(bodyOf('/play')).toBeUndefined();
+  fireEvent.click(screen.getByRole('button', { name: 'diamonds' }));
+  await waitFor(() => expect(bodyOf('/play')).toEqual({ handIndex: 0, suit: 1 }));
+});
+
+test('hearts passes exactly three cards, and always has three opponents', async () => {
+  const hand = [2, 3, 4, 5].map((number) => ({ card: { number, suit: 2 }, allowed: false }));
+  const game = {
+    hand, handNumber: 1, passTo: 1, hasPassed: false, received: null, heartsBroken: false, turn: null, table: [], lastTrick: null,
+    points: [0, 0, 0, 0], scores: [0, 0, 0, 0], lastHand: null, limit: 50,
+  };
+  responses['hearts/solo'] = [200, { ...seats(0, 'Computer 1', 'Computer 2', 'Computer 3'), game }];
+  responses['hearts/ABCD/seat-1/pass'] = [200, { ...seats(0, 'Computer 1', 'Computer 2', 'Computer 3'), game: { ...game, passTo: null, turn: 0 } }];
+  open('/hearts');
+  fireEvent.click(await screen.findByRole('button', { name: 'Play solo' }));
+  expect(bodyOf('/solo')).toEqual({ computers: 3 });
+  expect(await screen.findByText('Choose three cards to give to Computer 1.')).toBeInTheDocument();
+  for (const number of [2, 3, 4, 5]) fireEvent.click(screen.getByRole('button', { name: `${number} of hearts` }));
+  fireEvent.click(screen.getByRole('button', { name: 'Pass 3 of 3' }));
+  expect(await screen.findByText('You lead.')).toBeInTheDocument();
+  expect(bodyOf('/pass')).toEqual({ handIndexes: [0, 1, 2] });
+});
+
+test('memory match shows what the computer turned over before the next turn', async () => {
+  const queen = { number: 12, suit: 2 };
+  const game = { taken: Array(24).fill(null), pick: null, turns: [], turnCount: 0, limit: null, scores: [0, 0], turn: 0 };
+  responses['memory/solo'] = [200, { ...seats(0, 'Computer'), game: { ...game, pick: { index: 0, card: queen } } }];
+  responses['memory/ABCD/seat-1/flip'] = [200, { ...seats(0, 'Computer'), game: {
+    ...game, turnCount: 2, turns: [
+      { number: 1, seat: 0, match: false, cards: [{ index: 0, card: queen }, { index: 1, card: { number: 3, suit: 0 } }] },
+      { number: 2, seat: 1, match: false, cards: [{ index: 2, card: { number: 7, suit: 1 } }, { index: 3, card: { number: 9, suit: 1 } }] },
+    ],
+  } }];
+  open('/memory');
+  fireEvent.click(await screen.findByRole('button', { name: 'Play solo' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Card 2, face down' }));
+  expect(await screen.findByText('You have no match.')).toBeInTheDocument();
+  expect(screen.getByLabelText('3 of clubs')).toBeInTheDocument();
+  expect(await screen.findByLabelText('7 of diamonds', {}, { timeout: 2000 })).toBeInTheDocument();
+  expect(screen.queryByLabelText('9 of diamonds')).not.toBeInTheDocument();
+  expect(await screen.findByLabelText('9 of diamonds', {}, { timeout: 2000 })).toBeInTheDocument();
+  expect(await screen.findByText('Your turn. Turn over two cards.', {}, { timeout: 2000 })).toBeInTheDocument();
+});
+
+test('video poker replaces the cards that are not held', async () => {
+  const hand = [{ number: 11, suit: 0 }, { number: 11, suit: 1 }, { number: 3, suit: 0 }, { number: 4, suit: 0 }, { number: 9, suit: 3 }];
+  const game = { id: 'vp', chips: 450, target: 1000, bet: 50, hand, holding: true, handName: 'Jacks or better', paid: 0, prizes: [{ name: 'Jacks or better', pays: 1 }], won: false, lost: false };
+  responses.videopoker = [200, { ...game, hand: [], holding: false, handName: null, chips: 500 }];
+  responses['videopoker/vp/deal'] = [200, game];
+  responses['videopoker/vp/draw'] = [200, { ...game, holding: false, paid: 50, chips: 500 }];
+  open('/videopoker');
+  fireEvent.click(await screen.findByRole('button', { name: 'Deal' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Jack of clubs' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Jack of diamonds' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Draw 3' }));
+  expect(await screen.findByText('Jacks or better! You win 50.')).toBeInTheDocument();
+  expect(bodyOf('/draw')).toEqual({ held: [0, 1] });
 });

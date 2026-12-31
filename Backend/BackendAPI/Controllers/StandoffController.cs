@@ -9,7 +9,7 @@ public class StandoffController(RoomManager<StandoffGame> rooms, ResultRecorder 
     : RoomController<StandoffGame>(rooms, results, "Standoff")
 {
     [HttpPost("{code}/{seatId:guid}/play")]
-    public Task<IActionResult> Play(string code, Guid seatId, StandoffPlayDto play) =>
+    public Task<IActionResult> Play(string code, Guid seatId, CardPlayDto play) =>
         PlayAsync(code, seatId, (game, seat) => game.Play(seat, play.HandIndex), "That card can't be played.");
 
     protected override object GameView(StandoffGame game, int you)

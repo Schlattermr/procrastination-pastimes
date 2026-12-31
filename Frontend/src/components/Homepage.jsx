@@ -41,7 +41,7 @@ const FlatFloor = ({ leaders }) => {
             <div className="bezel">
               <div className="screen">
                 <div className="fan" aria-hidden="true">
-                  {cards.map((card) => <PlayingCard key={card.number} card={card} />)}
+                  {cards.map((card) => <PlayingCard key={`${card.number}-${card.suit}`} card={card} />)}
                 </div>
               </div>
             </div>
@@ -60,7 +60,7 @@ const FlatFloor = ({ leaders }) => {
             </div>
           ))}
         </div>
-        <p className="muted">For Standoff and Poker, only wins against the computer count.</p>
+        <p className="muted">For games with several players, only wins against the computer count.</p>
       </section>
     </div>
   );

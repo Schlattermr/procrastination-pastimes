@@ -53,6 +53,9 @@ public class SavingTests
     {
         PlayToTheEnd(StandoffGame.Create(players, 0), _ => { });
         PlayToTheEnd(PokerGame.Create(players, 0), game => game.NextHand());
+        PlayToTheEnd(CrazyEightsGame.Create(players, 0), _ => { });
+        PlayToTheEnd(HeartsGame.Create(4, 0), _ => { });
+        PlayToTheEnd(MemoryGame.Create(players, 0), _ => { });
     }
 
     private static void PlayToTheEnd<T>(T game, Action<T> between) where T : class, ITableGame<T>

@@ -26,6 +26,7 @@ export const attractScreen = ({ cards }, { glass }) => {
     return mesh;
   });
   const leader = add(textTexture(''), 0, 158);
+  leader.visible = false;
   const play = add(textTexture('PLAY'), 0, -162);
   add(scanlineTexture());
 
@@ -46,6 +47,7 @@ export const attractScreen = ({ cards }, { glass }) => {
   };
 
   const setLeader = (row) => {
+    leader.visible = Boolean(row);
     leader.material.map.dispose();
     leader.material.map = textTexture(row ? `1ST ${row.Username.slice(0, 12)} ${row.Wins}` : '');
   };

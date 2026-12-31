@@ -1,8 +1,9 @@
-import { Mesh } from 'three';
+import { Float32BufferAttribute, Mesh } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Joins every mesh that never moves or changes into one per material, so the graphics chip gets a few
-// large jobs instead of hundreds of small ones. Mark a mesh with userData.live to leave it alone.
+// large jobs instead of hundreds of small ones. Mark a mesh with userData.live to leave it alone. Materials that
+// only differ in color can be joined too: give them the same userData.tinted, a material that takes its colors from the parts.
 export const bake = (root) => {
   root.updateMatrixWorld(true);
   const batches = new Map();
@@ -24,7 +25,12 @@ export const bake = (root) => {
         attribute.array = attribute.array.slice(start * size, (start + count) * size);
         attribute.count = count;
       }
-      const material = materials[materialIndex];
+      let material = materials[materialIndex];
+      if (material.userData.tinted) {
+        const { r, g, b } = material.color;
+        part.setAttribute('color', new Float32BufferAttribute(Array.from({ length: count }, () => [r, g, b]).flat(), 3));
+        material = material.userData.tinted;
+      }
       const key = `${material.uuid} ${mesh.castShadow} ${mesh.receiveShadow}`;
       if (!batches.has(key)) batches.set(key, { material, castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, parts: [] });
       batches.get(key).parts.push(part);

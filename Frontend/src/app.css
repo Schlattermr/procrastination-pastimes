@@ -40,6 +40,11 @@
 .blackjack { --paint: #1c5fbd; --trim: #0f3670; --on-paint: #fff6dc; --glass: #0c2145; }
 .poker { --paint: #f0a41d; --trim: #94540a; --on-paint: #241203; --glass: #33200f; }
 
+.crazyeights { --paint: #7443c4; --trim: #3c1d72; --on-paint: #fff6dc; --glass: #22123f; }
+.memory { --paint: #e6d8ae; --trim: #8d7a48; --on-paint: #241203; --glass: #2b2a22; }
+.hearts { --paint: #d43a80; --trim: #741642; --on-paint: #fff6dc; --glass: #3a1026; }
+.videopoker { --paint: #128a94; --trim: #084a52; --on-paint: #fff6dc; --glass: #08292e; }
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html { scroll-padding-bottom: 180px; -webkit-tap-highlight-color: transparent; } /* Keeps focused controls above the control panel */
@@ -77,8 +82,8 @@ main:focus { outline: none; }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 8px 20px; background: var(--plastic); }
 .nav a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text); }
 .nav a.nav-title { font-family: var(--sign); font-size: 1.25rem; color: var(--amber); }
-.nav-games { display: flex; gap: 4px; }
-.nav-games a { padding: 0 12px; border-radius: 6px; font-weight: 700; transition: background-color 150ms ease; }
+.nav-games { display: flex; gap: 2px; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav-games a { flex: none; padding: 0 10px; border-radius: 6px; font-weight: 700; transition: background-color 150ms ease; }
 .nav-games a.active { background: var(--paint); color: var(--on-paint); }
 .nav-user { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .nav .nav-name { display: block; max-width: 140px; line-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -367,6 +372,35 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .blackjack-player { padding: 8px; border: 3px solid transparent; border-radius: 8px; }
 .blackjack-player > p { margin-top: 8px; }
 
+/* Long hands overlap, just enough to fit. On phones they get a second row instead. */
+.hand-space { container-type: inline-size; margin-top: 14px; }
+.deck .many { gap: 0; }
+.many .card + .card { margin-left: min(6px, calc((100cqw - var(--card-w) * var(--n) - 4px) / (var(--n) - 1))); }
+.unfit { filter: brightness(0.62); }
+.seat.talks { width: 150px; }
+.seat .count { font: 0.75rem/1.4 var(--pixel); color: var(--amber); }
+.seat.talks .muted { min-height: 2.6em; }
+
+.piles { align-items: center; gap: 16px; margin-top: 18px; }
+.wanted { display: grid; justify-items: center; gap: 6px; width: var(--card-w); font-weight: 700; }
+.wanted .pixel-art { font-size: calc(var(--card-w) * 0.5); }
+.suit { color: var(--ink); --top: #fffaf0; --side: #b9ab88; font-size: 1.5rem; }
+.suit:is(.diamonds, .hearts) { color: #c81d25; background-color: #fffaf0; }
+.wanted.hearts, .wanted.diamonds { color: #ff8a80; }
+
+.memory-board { --card-w: min(84px, calc((100vw - 120px) / 6)); --card-h: calc(var(--card-w) * 1.4); display: grid; grid-template-columns: repeat(6, var(--card-w)); justify-content: center; gap: 12px 14px; }
+.taken { opacity: 0.3; }
+.tally { list-style: none; margin: 0; padding: 0; justify-content: center; gap: 10px 26px; color: var(--text-soft); }
+.tally .turn { color: var(--amber); }
+
+.prizes { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 26px; max-width: 720px; margin: 14px auto 0; padding: 0; line-height: 1.5; }
+.prizes li { display: flex; justify-content: space-between; padding: 1px 8px; border-radius: 4px; }
+.prizes span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--amber); }
+.prizes .hit { background: var(--amber); color: var(--ink); font-weight: 700; }
+.prizes .hit span:last-child { color: inherit; }
+.held-card { display: grid; justify-items: center; gap: 12px; }
+.hold { min-height: 1.4em; font: 0.75rem/1.4 var(--pixel); color: var(--amber); }
+
 /* The 3D arcade. The room is drawn behind the page, and the camera brings its machines to where the page needs them. */
 .arcade-room { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms ease, filter 700ms ease; }
 .arcade-room.lit { opacity: 1; }
@@ -428,7 +462,7 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
 @media (max-width: 640px) {
   main { padding: 10px 6px 0; }
   .nav { padding: 4px 10px 8px; }
-  .nav-games { order: 3; width: 100%; justify-content: space-between; }
+  .nav-games { order: 3; width: 100%; }
   .nav-games a { padding: 0 8px; }
   .nav-user { gap: 8px; }
   .nav-user .button { padding-inline: 12px; }
@@ -469,6 +503,18 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .deck .button { padding-inline: 18px; }
   .deck .mine { gap: 6px; }
   .bets { margin-right: 0; }
+  .dot { width: 23px; }
+  .stops .step { margin-inline: 6px; }
+  .deck .many { --card-w: min(48px, calc((100cqw - 32px) / 7)); --card-h: calc(var(--card-w) * 1.4); flex-wrap: wrap; gap: 5px; }
+  .many .card + .card { margin-left: 0; }
+  .hand-space { margin-top: 10px; }
+  .seat.talks { width: 112px; font-size: 0.9375rem; line-height: 1.25; }
+  .four .seat-name { font-size: 0.875rem; letter-spacing: -0.02em; }
+  .four .seat { width: calc((100% - 18px) / 4); min-width: 0; padding-inline: 0; }
+  .memory-board { --card-w: min(68px, calc((100vw - 76px) / 4), calc((100dvh - 330px) / 8.8)); grid-template-columns: repeat(4, var(--card-w)); gap: 9px; }
+  .prizes { grid-template-columns: 1fr 1fr; gap: 0 14px; font-size: 0.9375rem; padding-inline: 6px; }
+  .prizes li { padding-inline: 4px; }
+  .draw-hand { gap: 6px; }
 }
 /* Upright phones: the machine above, its text below */
 @media (max-aspect-ratio: 85/100) {

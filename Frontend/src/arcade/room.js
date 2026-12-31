@@ -9,7 +9,9 @@ import { buildCabinet, sharedMaterials, TOP, WIDTH } from './cabinet';
 import { floorTexture, glowTexture, signTexture } from './textures';
 
 // Where the machines stand: a shallow horseshoe, so the ones at the ends show their sides
-const SPOTS = [[-3.3, 0.85, 0.5], [-1.12, 0, 0.17], [1.12, 0, -0.17], [3.3, 0.85, -0.5]]; // x, z, turn
+const RIGHT = [[0.76, 0, -0.08], [2.28, 0.06, -0.2], [3.8, 0.3, -0.34], [5.27, 0.8, -0.5]]; // x, z, turn
+const SPOTS = [...RIGHT.map(([x, z, turn]) => [-x, z, -turn]).reverse(), ...RIGHT];
+const HALF_ROW = 5.9; // From the middle to the edge of the last machine, seen from the front
 const WALL_Z = -1.5;
 const FOV = 38;
 const FLIGHT = 0.8; // Seconds
@@ -40,7 +42,7 @@ export const createRoom = async (canvas, games) => {
   renderer.shadowMap.enabled = !small;
   const scene = new Scene();
   scene.background = new Color('#0a1128');
-  scene.fog = new Fog('#0a1128', 9, 22);
+  scene.fog = new Fog('#0a1128', 12, 26);
   const camera = new PerspectiveCamera(FOV, 1, 0.05, 40);
 
   const pmrem = new PMREMGenerator(renderer);
@@ -90,19 +92,20 @@ export const createRoom = async (canvas, games) => {
   };
   const wave = Array.from({ length: 13 }, (_, i) => [(i - 6) * 0.11, Math.sin(i * 1.05) * 0.16]);
   const circle = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8) * 0.3, Math.sin(i * Math.PI / 8) * 0.3]);
-  neon(wave, '#4fd0f5', 0, 1.75);
-  neon([[0, 0.34], [0.36, -0.26], [-0.36, -0.26]], '#ffb92e', -2.6, 2.15, true);
-  neon(circle, '#ff5a50', 2.6, 2.15, true, 0.5);
-  neon([[0, 0.36], [0.3, 0], [0, -0.36], [-0.3, 0]], '#3fd28b', -5.2, 2.3, true);
-  neon(wave, '#4fd0f5', 5.2, 2.3);
+  neon([[0, 0.34], [0.36, -0.26], [-0.36, -0.26]], '#ffb92e', -3.38, 2.3, true);
+  neon(circle, '#ff5a50', 3.38, 2.3, true, 0.5);
+  neon([[0, 0.36], [0.3, 0], [0, -0.36], [-0.3, 0]], '#3fd28b', -5.6, 3.3, true);
+  neon(wave, '#4fd0f5', 5.6, 3.3);
 
-  const sign = new Mesh(new PlaneGeometry(5.2, 1.3), new MeshBasicMaterial({ map: signTexture(), transparent: true }));
-  sign.position.set(0, 3.42, WALL_Z + 0.35);
+  const sign = new Mesh(new PlaneGeometry(6.4, 1.6), new MeshBasicMaterial({ map: signTexture(), transparent: true }));
+  sign.position.set(0, 3.5, WALL_Z + 0.35);
   things.add(sign);
-  const signGlow = addGlow(things, '#ff9a2e', 0, 3.4, WALL_Z + 0.2, 8, 3, 0.3);
+  const signGlow = addGlow(things, '#ff9a2e', 0, 3.5, WALL_Z + 0.2, 10, 3.6, 0.3);
 
   // The machines
   const shared = sharedMaterials();
+  const shadows = new Group();
+  const shade = new MeshBasicMaterial({ map: glow, color: '#000', transparent: true, opacity: 0.85, depthWrite: false });
   const machines = games.map((game, i) => {
     const colors = colorsOf(game.slug);
     const cabinet = buildCabinet(game, colors, shared);
@@ -112,25 +115,11 @@ export const createRoom = async (canvas, games) => {
     things.add(cabinet.group);
     cabinet.group.updateMatrixWorld();
 
-    addGlow(things, colors.paint, x * 1.12, 1.7, WALL_Z + 0.12, 3.6, 4, 0.42); // Paints the wall in the machine's color
-    const shadow = new Mesh(new PlaneGeometry(1.9, 1.8), new MeshBasicMaterial({ map: glow, color: '#000', transparent: true, opacity: 0.85, depthWrite: false }));
+    addGlow(things, colors.paint, x * 1.05, 1.7, WALL_Z + 0.12, 2.9, 4, 0.36); // Paints the wall in the machine's color
+    const shadow = new Mesh(new PlaneGeometry(1.9, 1.8), shade);
     shadow.rotation.set(-Math.PI / 2, 0, turn);
     shadow.position.set(x, 0.006, z);
-    scene.add(shadow);
-
-    const spill = new PointLight(new Color(colors.paint).lerp(new Color('#fff'), 0.35), 0, 3.4, 1.6); // Light from the screen
-    spill.position.copy(cabinet.group.localToWorld(new Vector3(0, 1.45, 1.05)));
-    scene.add(spill);
-
-    const lamp = new SpotLight('#ffe7c2', 0, 9, 0.42, 0.7, 1.4);
-    lamp.position.set(x * 0.8, 4.3, z + 2.6);
-    lamp.target = cabinet.group;
-    lamp.castShadow = !small;
-    lamp.shadow.mapSize.set(2048, 2048);
-    lamp.shadow.radius = 5;
-    lamp.shadow.bias = -0.0006;
-    lamp.shadow.normalBias = 0.02;
-    scene.add(lamp);
+    shadows.add(shadow);
 
     const target = new Mesh(new BoxGeometry(WIDTH + 0.1, TOP + 0.55, 1), new MeshBasicMaterial()); // What the pointer hits
     target.position.y = (TOP + 0.55) / 2;
@@ -138,8 +127,32 @@ export const createRoom = async (canvas, games) => {
     target.userData.live = true;
     target.userData.path = game.path;
     cabinet.group.add(target);
-    return { ...game, ...cabinet, spill, lamp, target, light: 0 };
+    return { ...game, ...cabinet, colors, target, light: 0 };
   });
+
+  // Every light makes every pixel more work, so neighbors share theirs
+  const lights = [];
+  for (let i = 0; i < machines.length; i += 2) {
+    const pair = machines.slice(i, i + 2);
+    const middle = (point) => pair.reduce((sum, { group }) => sum.add(group.localToWorld(new Vector3(...point))), new Vector3()).divideScalar(pair.length);
+    const tint = pair.map(({ colors }) => new Color(colors.paint)).reduce((one, other) => one.lerp(other, 0.5)).lerp(new Color('#fff'), 0.35);
+    const spill = new PointLight(tint, 0, 4.2, 1.6); // Light from the screens
+    spill.position.copy(middle([0, 1.45, 1.15]));
+    scene.add(spill);
+
+    const lamp = new SpotLight('#ffe7c2', 0, 9, 0.5, 0.7, 1.4);
+    const { x, z } = middle([0, 0, 0]);
+    lamp.position.set(x * 0.86, 4.3, z + 2.8);
+    lamp.target.position.set(x, 0.3, z);
+    scene.add(lamp.target);
+    lamp.castShadow = !small;
+    lamp.shadow.mapSize.set(2048, 2048);
+    lamp.shadow.radius = 5;
+    lamp.shadow.bias = -0.0006;
+    lamp.shadow.normalBias = 0.02;
+    scene.add(lamp);
+    lights.push({ pair, spill, lamp });
+  }
 
   scene.add(new HemisphereLight('#7f9cf0', '#3a2a4a', 1));
   for (const x of [-7, 7]) { // Shows the sides of the machines
@@ -150,6 +163,8 @@ export const createRoom = async (canvas, games) => {
 
   sign.userData.live = true; // Hidden on upright phones
   bake(things);
+  bake(shadows);
+  scene.add(shadows);
 
   // A mirror image under a floor you can almost see through
   const mirror = things.clone();
@@ -160,9 +175,9 @@ export const createRoom = async (canvas, games) => {
     for (let node = thing; node !== things; node = node.parent) index.unshift(node.parent.children.indexOf(node));
     return index.reduce((node, i) => node.children[i], mirror);
   };
-  const toppers = machines.map(({ topper }) => [topper, twinOf(topper)]);
-  for (const { lamps } of machines) twinOf(lamps).instanceColor = lamps.instanceColor;
-  twinOf(sign).visible = twinOf(signGlow).visible = false; // Too high up to be seen in the floor
+  // Too high up to be seen in the floor, or on top of the control panel
+  const unseen = [sign, signGlow, ...machines.flatMap(({ topper, lamps }) => [topper, lamps])].map(twinOf);
+  for (const twin of unseen) twin.removeFromParent();
   const floorMap = floorTexture();
   floorMap.repeat.set(15, 11);
   const floor = new Mesh(new PlaneGeometry(24, 13.2), new MeshStandardMaterial({ map: floorMap, color: '#a9afc4', roughness: 0.3, transparent: true, opacity: 0.74 }));
@@ -174,7 +189,7 @@ export const createRoom = async (canvas, games) => {
   // Positions are worked out once. Only the roof art turns.
   scene.updateMatrixWorld(true);
   scene.traverse((thing) => { thing.matrixAutoUpdate = false; });
-  for (const pair of toppers) for (const thing of pair) thing.matrixAutoUpdate = true;
+  for (const { topper } of machines) topper.matrixAutoUpdate = true;
 
   // Camera positions
   const poseAt = (machine, from, to) => ({
@@ -184,9 +199,9 @@ export const createRoom = async (canvas, games) => {
   const stationPose = (index) => {
     const portrait = camera.aspect < 0.85;
     if (index <= 0) {
-      const distance = Math.min(Math.max(3.95 / (HALF_VIEW * camera.aspect) + 0.9, 6.4), 11);
-      if (portrait) return { position: new Vector3(-5.1, 1.9, 7.2), look: new Vector3(-2.15, 1.5, 0) }; // Down the row from its left end
-      return { position: new Vector3(0, 1.75, distance), look: new Vector3(0, 1.9, 0) };
+      const distance = Math.min(Math.max(HALF_ROW / (HALF_VIEW * camera.aspect) + 1.25, 7), 13);
+      if (portrait) return { position: new Vector3(-6.4, 1.9, 7.2), look: new Vector3(-4.3, 1.5, 0.2) }; // Down the row from its left end
+      return { position: new Vector3(0, 1.8, distance), look: new Vector3(0, 1.95, 0) };
     }
     const machine = machines[index - 1];
     if (portrait) return poseAt(machine, [-1.4, 1.95, 5.6], [0, 0.92, 0]);
@@ -264,28 +279,27 @@ export const createRoom = async (canvas, games) => {
     const focus = Math.round(stop) - 1;
     const age = time - started;
     machines.forEach((machine, i) => {
-      const { spill, lamp, topper } = machine;
+      const { topper } = machine;
       let on = 1;
       if (playing ? view.slug !== machine.slug : view.kind === 'home' && focus >= 0 && focus !== i) on = 0.5;
       if (hovered === machine.path) on = 1.35;
       // The lights come on one machine after the other, with a flicker
-      const since = age - 0.25 - i * 0.22;
+      const since = age - 0.25 - i * 0.13;
       if (!calm && since < 0.45) on *= since < 0 ? 0 : since < 0.08 ? 1 : since < 0.2 ? 0.25 : 0.9;
       machine.light = calm || since < 0.45 ? on : MathUtils.damp(machine.light, on, 7, step);
       machine.setLight(machine.light);
-      spill.intensity = 2.6 * machine.light;
-      lamp.intensity = 34 * machine.light;
       if (!calm) {
         topper.rotation.y = Math.sin(time * 0.8 + i * 1.3) * 0.55;
         machine.lightButton(Math.floor(time * 3 + i) % 6);
       }
     });
-    roof = calm ? Number(!playing) : MathUtils.damp(roof, Number(!playing), 9, step);
-    for (const [topper, twin] of toppers) {
-      topper.scale.setScalar(Math.max(roof, 0.001));
-      twin.scale.copy(topper.scale);
-      twin.rotation.copy(topper.rotation);
+    for (const { pair, spill, lamp } of lights) {
+      const light = pair.reduce((sum, machine) => sum + machine.light, 0) / pair.length;
+      spill.intensity = 3 * light;
+      lamp.intensity = 38 * light;
     }
+    roof = calm ? Number(!playing) : MathUtils.damp(roof, Number(!playing), 9, step);
+    for (const { topper } of machines) topper.scale.setScalar(Math.max(roof, 0.001));
     signGlow.material.opacity = 0.3 * Math.min(age / 0.8, 1);
 
     // Only the screens that can be seen

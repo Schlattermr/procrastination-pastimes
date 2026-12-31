@@ -25,9 +25,6 @@ public class RoomSeat(string name, bool isComputer)
 /// </summary>
 public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITableGame<TGame>
 {
-    public const int MinPlayers = 2;
-    public const int MaxPlayers = 6;
-
     private readonly List<RoomSeat> seats = [];
 
     public string Code { get; } = code;
@@ -50,7 +47,7 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
     public RoomSeat? Join(string name)
     {
         ClearLobby();
-        if (Game != null || seats.Count >= MaxPlayers)
+        if (Game != null || seats.Count >= TGame.MaxSeats)
         {
             return null;
         }
@@ -75,7 +72,7 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
         }
 
         var people = seats.Where(s => !s.IsAutomatic).ToList();
-        if (computers < 0 || people.Count + computers is < MinPlayers or > MaxPlayers)
+        if (computers < 0 || people.Count + computers < TGame.MinSeats || people.Count + computers > TGame.MaxSeats)
         {
             return false;
         }

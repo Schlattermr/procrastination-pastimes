@@ -42,6 +42,74 @@ const RULES = {
       </ul>
     </>
   ),
+  crazyeights: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Be the first to get rid of all your cards. Everyone starts with five, or seven when there are two players.</p>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Play a card with the same suit or the same number as the last one.</li>
+        <li>An eight goes on anything, and you choose the suit that comes next.</li>
+        <li>If you can&apos;t or don&apos;t want to play, draw a card. If it fits you may play a card after all, otherwise your turn is over.</li>
+      </ul>
+      <h3>Running out</h3>
+      <p>When the stock is empty, the played cards are shuffled and used again. If nobody can move any more, the fewest cards win.</p>
+    </>
+  ),
+  memory: ({ limit }) => (
+    <>
+      <h3>Goal</h3>
+      <p>There are 12 pairs on the table, face down. {limit ? `Find them all in ${limit} turns or fewer.` : 'Collect the most. If you play alone, find them all in 26 turns or fewer.'}</p>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Turn over two cards. If they have the same number you keep them and go again.</li>
+        <li>If they don&apos;t match they turn back over, and the next player is up.</li>
+        <li>Watch the others too: everyone sees every card that is turned over.</li>
+      </ul>
+      <p>The computer forgets cards now and then, just like people do.</p>
+    </>
+  ),
+  hearts: ({ limit = 50 }) => (
+    <>
+      <h3>Goal</h3>
+      <p>Take as few points as you can. The game ends when someone reaches {limit}, and the lowest score wins.</p>
+      <h3>Points</h3>
+      <ul>
+        <li>Every heart you take costs 1 point, and the queen of spades 13.</li>
+        <li>Shooting the moon: if you take all of them, you get none and everyone else gets 26.</li>
+      </ul>
+      <h3>Each hand</h3>
+      <ul>
+        <li>First you pass three cards: to the left, then to the right, then across. Every fourth hand nobody passes.</li>
+        <li>The two of clubs starts. Everyone plays one card, and must follow the suit if they can.</li>
+        <li>The highest card of the suit that was led takes the trick and leads the next one. Aces are high.</li>
+        <li>You can&apos;t lead a heart until one has been played, and the first trick can&apos;t hold any points, unless you have nothing else.</li>
+      </ul>
+    </>
+  ),
+  videopoker: ({ target = 1000 }) => (
+    <>
+      <h3>Goal</h3>
+      <p>You start with 500 chips. Reach {target.toLocaleString('en-US')} to win the game.</p>
+      <h3>Each hand</h3>
+      <ul>
+        <li>Bet, and get five cards. Choose the ones you want to hold.</li>
+        <li>Draw replaces the others, once. Then your hand is paid out, or your bet is lost.</li>
+      </ul>
+      <h3>Prizes, times your bet</h3>
+      <ul className="hand-ranks">
+        <li><strong>250</strong> royal flush: ten to ace, same suit</li>
+        <li><strong>50</strong> straight flush: five in a row, same suit</li>
+        <li><strong>25</strong> four of a kind</li>
+        <li><strong>9</strong> full house: three of a kind and a pair</li>
+        <li><strong>6</strong> flush: five of the same suit</li>
+        <li><strong>4</strong> straight: five in a row</li>
+        <li><strong>3</strong> three of a kind</li>
+        <li><strong>2</strong> two pair</li>
+        <li><strong>1</strong> pair of jacks, queens, kings or aces</li>
+      </ul>
+    </>
+  ),
   blackjack: ({ target = 1000 }) => (
     <>
       <h3>Goal</h3>
