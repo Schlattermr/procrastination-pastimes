@@ -1,14 +1,37 @@
 How to run on LOCAL
 
+REQUIREMENTS: .NET 11 SDK, Node 22.22+ or 24.15+, SQL Server Express LocalDB
+
+0. First time only
+    a. Create the database (from the repo root)
+        sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "CREATE DATABASE CSCE361"
+        sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i csce361.sql
+    b. Set the database connection string (never commit one with a password)
+        cd backend/BackendAPI
+        dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=CSCE361;Integrated Security=True"
+
+        Outside development, set the ConnectionStrings__DefaultConnection environment variable instead.
+    c. Install the frontend packages
+        cd frontend
+        npm install
+
 HAS TO BE ON 2 DIFFERENT TERMINALS
 
-1. Run backend:
-    cd Backend
+1. Run backend
+    cd backend
     cd BackendAPI
     dotnet run
+    
+    or
+
+    cd backend
+    dotnet run --project BackendAPI/BackendAPI.csproj
+
     
 2. Run frontend
     cd frontend
     npm start
 3. go to http://localhost:3000/
-4. DB is hosted in SQL Server locally
+4. DB is SQL Server LocalDB on your own machine (see step 0)
+
+
