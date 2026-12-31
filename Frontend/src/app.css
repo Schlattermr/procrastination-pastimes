@@ -738,6 +738,8 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .checker-board { border-width: 5px; }
   .number-board { --cell: calc((100vw - 64px) / 4.1); }
   .stops .step { display: none; }
+  .room-switch { gap: 8px; }
+  .room-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* Only "Card", so all rooms fit */
   .deck .many { --card-w: min(48px, calc((100cqw - 32px) / 7)); --card-h: calc(var(--card-w) * 1.4); flex-wrap: wrap; gap: 5px; }
   .many .card + .card { margin-left: 0; }
   .hand-space { margin-top: 10px; }
@@ -764,6 +766,8 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .overview h1 { position: static; clip-path: none; width: auto; height: auto; margin-bottom: auto; font-size: min(2.1rem, 8.2vw); color: var(--amber); text-shadow: 0 3px 0 #a3480f, 0 6px 14px rgb(0 0 0 / 70%); }
 }
 @media (max-width: 420px) {
+  .room-switch { gap: 6px; }
+  .room-switch .button { padding-inline: 14px; }
   .machine .marquee { flex-wrap: wrap; gap: 6px 8px; padding-inline: 10px; }
   .machine .marquee .button { padding-inline: 10px; font-size: 0.9375rem; white-space: nowrap; }
   .machine h1 { font-size: min(1.3rem, 5.4vw); }

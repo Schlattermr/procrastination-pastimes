@@ -23,14 +23,17 @@ const CARD_GAMES = [
     cards: [{ number: 12, suit: 2 }, { number: 12, suit: 1 }],
   },
   {
-    name: 'Blackjack', slug: 'blackjack', path: '/blackjack', topper: 'jack', seats: [2, 6],
-    blurb: 'Beat the dealer to 21. Turn 500 chips into 1,000 alone, or out-earn up to 5 friends.',
-    cards: [{ number: 1, suit: 3 }, { number: 11, suit: 2 }],
-  },
-  {
     name: 'Hearts', slug: 'hearts', path: '/hearts', topper: 'hearts', seats: [4, 4],
     blurb: 'Dodge the hearts and the queen of spades. Always four players; the computer fills empty seats.',
     cards: [{ number: 13, suit: 2 }, { number: 12, suit: 3 }, { number: 1, suit: 2 }],
+  },
+];
+
+const CASINO_GAMES = [
+  {
+    name: 'Blackjack', slug: 'blackjack', path: '/blackjack', topper: 'jack', seats: [2, 6],
+    blurb: 'Beat the dealer to 21. Turn 500 chips into 1,000 alone, or out-earn up to 5 friends.',
+    cards: [{ number: 1, suit: 3 }, { number: 11, suit: 2 }],
   },
   {
     name: 'Poker', slug: 'poker', path: '/poker', topper: 'king', seats: [2, 6],
@@ -98,6 +101,7 @@ const DOMINO_GAMES = [
 // Every room has its own row of machines
 export const ROOMS = [
   { name: 'Card Room', games: CARD_GAMES },
+  { name: 'Casino', games: CASINO_GAMES },
   { name: 'Game Room', games: BOARD_GAMES },
   { name: 'Domino Room', games: DOMINO_GAMES },
 ];

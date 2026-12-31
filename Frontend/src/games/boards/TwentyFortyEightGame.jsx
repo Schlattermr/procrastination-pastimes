@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGame } from '../../hooks/useGame';
 import { Earned } from '../../pages/RecordPage';
 import Cabinet from '../shared/Cabinet';
@@ -21,7 +21,7 @@ const TwentyFortyEightGame = () => {
 
   const slide = (direction) => canMove && act('slide', { direction });
   const latest = useRef(slide);
-  useEffect(() => { latest.current = slide; });
+  useLayoutEffect(() => { latest.current = slide; }); // Before the board is on screen, so no key press gets lost
   useEffect(() => {
     const onKey = (e) => {
       if (!KEYS[e.key] || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;

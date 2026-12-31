@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-An arcade with three rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Blackjack, Hearts, Poker and Video Poker for several), board games (Connect Four, Checkers and Battleship for two; Minesweeper and 2048 for one) and dominoes (Dominoes, All Fives, Mexican Train and 42): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
+An arcade with four rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match and Hearts for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Connect Four, Checkers and Battleship for two; Minesweeper and 2048 for one) and dominoes (Dominoes, All Fives, Mexican Train and 42): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
 
 ## Commands
 

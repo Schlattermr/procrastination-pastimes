@@ -112,7 +112,7 @@ test('the 3D arcade shows every machine with its best players, and flies to the 
     fireEvent.click(screen.getByRole('button', { name }));
     for (const game of games) expect(screen.getByRole('link', { name: `Play ${game.name}` })).toBeInTheDocument();
   }
-  expect(room.enter).toHaveBeenLastCalledWith(2, 1);
+  expect(room.enter).toHaveBeenLastCalledWith(3, 1);
   fireEvent.click(screen.getByRole('button', { name: 'Card Room' }));
   await waitFor(() => expect(room.show).toHaveBeenCalledWith({ kind: 'home' }, true));
   room.pick.mockReturnValue('/solitaire');
@@ -539,6 +539,9 @@ test('the doorway in the 3D arcade leads to the next room, and leaving a game go
   room.pick.mockReturnValue('room:1');
   fireEvent.click(screen.getByRole('heading', { name: 'Procrastination Pastimes' }));
   expect(room.enter).toHaveBeenLastCalledWith(1, 1);
+  expect(screen.getByRole('link', { name: 'Play Blackjack' })).toBeInTheDocument();
+  room.pick.mockReturnValue('room:2');
+  fireEvent.click(screen.getByRole('heading', { name: 'Procrastination Pastimes' }));
   responses['minesweeper/easy'] = [200, minefield];
   fireEvent.click(await screen.findByRole('link', { name: 'Play Minesweeper' }));
   expect(await screen.findByText('Mines left: 1')).toBeInTheDocument();

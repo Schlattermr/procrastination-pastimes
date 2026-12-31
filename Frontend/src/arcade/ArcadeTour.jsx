@@ -24,8 +24,9 @@ const ArcadeTour = ({ leaders }) => {
   const goToRoom = (next) => {
     if (next === index) return;
     // Through the doorway on the right to the next room, or on the left to the one before it
-    const isNext = next === (index + 1) % ROOMS.length;
-    room?.enter(next, isNext ? 1 : -1);
+    const steps = (next - index + ROOMS.length) % ROOMS.length;
+    const isRight = steps === 1 || (steps !== ROOMS.length - 1 && next > index);
+    room?.enter(next, isRight ? 1 : -1);
     enterRoom(next);
     setIndex(next);
   };
@@ -33,7 +34,7 @@ const ArcadeTour = ({ leaders }) => {
   return (
     <div className="tour">
       <div className="room-switch" role="group" aria-label="Rooms">
-        {ROOMS.map(({ name }, i) => <button key={name} type="button" className="button quiet" aria-pressed={i === index} onClick={() => goToRoom(i)}>{name}</button>)}
+        {ROOMS.map(({ name }, i) => <button key={name} type="button" className="button quiet" aria-label={name} aria-pressed={i === index} onClick={() => goToRoom(i)}>{name.replace(' Room', '')}{name.endsWith(' Room') && <span>&nbsp;Room</span>}</button>)}
       </div>
       <Row key={index} games={ROOMS[index].games} title={ROOMS[index].name} leaders={leaders} goToRoom={goToRoom} />
     </div>

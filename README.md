@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-A 3D arcade in the browser, with 17 games in three rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
+A 3D arcade in the browser, with 17 games in four rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
 
 ![The arcade: a row of glowing machines under a neon sign](docs/screenshots/arcade.jpg)
 
@@ -14,8 +14,15 @@ A 3D arcade in the browser, with 17 games in three rooms. Walk along the machine
 | **Crazy Eights** | 1–6 | Match the suit or number, and be the first to run out of cards |
 | **Standoff** | 1–6 | War, but you choose which card to play |
 | **Memory Match** | 1–6 | Find the pairs |
-| **Blackjack** | 1–6 | Turn 500 chips into 1,000 alone, or have the most after ten rounds |
 | **Hearts** | 1–4 | Take as few points as you can |
+
+### Casino
+
+For play chips only.
+
+| Game | Players | Goal |
+|---|---|---|
+| **Blackjack** | 1–6 | Turn 500 chips into 1,000 alone, or have the most after ten rounds |
 | **Poker** | 1–6 | Texas Hold'em until one player has all the chips |
 | **Video Poker** | 1–6 | Jacks or better, with the same goals as Blackjack |
 
