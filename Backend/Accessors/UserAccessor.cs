@@ -13,7 +13,7 @@ public class UserAccessor
         // Insert and check the username doesn't already exist
         var query = @"INSERT INTO Users (Username, PasswordHash) 
                     SELECT @Username, @PasswordHash 
-                    WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = @Username)";
+                    WHERE NOT EXISTS (SELECT 1 FROM Users WITH (UPDLOCK, HOLDLOCK) WHERE Username = @Username)";
         var parameters = new Dictionary<string, object>
         {
             {"@Username", username},

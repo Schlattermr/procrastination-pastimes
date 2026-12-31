@@ -10,9 +10,10 @@ public class LeaderboardAccessor
      */
     public async Task RecordWinAsync(int userId, string gameName, string connectionString)
     {
+        // The locks make a second win at the same moment wait, so it doesn't add a duplicate row
         var query = @"
                 UPDATE l SET Wins = l.Wins + 1
-                FROM Leaderboards l
+                FROM Leaderboards l WITH (UPDLOCK, HOLDLOCK)
                 INNER JOIN Games g ON g.GameId = l.GameId
                 WHERE l.UserId = @UserId AND g.GameName = @GameName;
 

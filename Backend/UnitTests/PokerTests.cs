@@ -175,4 +175,21 @@ public class PokerTests
         }
         Assert.True(computerWins > games * 0.5, $"Computer won {computerWins} of {games}");
     }
+
+    [Fact]
+    public void NobodyIsAskedToCallMoreThanAnAllInOpponentBet()
+    {
+        // Seat 0 is left with 5 chips, then posts them as the big blind against a small blind of 10
+        var game = Game(2, "2C 7D AS AH KS KD 9C 4H 5H");
+        game.Act(0, PokerAction.Raise, 995);
+        game.Act(1, PokerAction.Call);
+        while (!game.IsHandOver) game.Act(game.CurrentSeat!.Value, PokerAction.Call);
+        Assert.Equal([5, 1995], game.Seats.Select(s => s.Chips));
+
+        game.NextHand();
+
+        Assert.True(game.IsHandOver); // Seat 1 already covers it, so there's nothing to decide
+        Assert.Equal([1], game.Winners);
+        Assert.Equal(2000, game.Seats[1].Chips);
+    }
 }

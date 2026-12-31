@@ -47,6 +47,7 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
     /// <returns>The new seat, or null if the game has started or the table is full</returns>
     public RoomSeat? Join(string name)
     {
+        ClearLobby();
         if (Game != null || seats.Count >= MaxPlayers)
         {
             return null;
@@ -115,7 +116,17 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
     public void Touch(RoomSeat seat)
     {
         seat.LastSeen = LastUsed = DateTime.UtcNow;
+        ClearLobby();
         Advance();
+    }
+
+    // People who closed their window before the game started would otherwise keep their seats
+    private void ClearLobby()
+    {
+        if (Game == null)
+        {
+            seats.RemoveAll(seat => seat.IsAutomatic);
+        }
     }
 
     private void Advance()

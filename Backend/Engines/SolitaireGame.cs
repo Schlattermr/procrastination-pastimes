@@ -6,7 +6,10 @@ namespace Engines;
 /// </summary>
 public class SolitaireGame : SolitaireRules
 {
-    private readonly Stack<List<(Card Card, bool FacingUp)>[]> history = new();
+    /// <summary>More than any real game needs, but stops a script from filling the server's memory</summary>
+    public const int MaxUndo = 1000;
+
+    private readonly LinkedList<List<(Card Card, bool FacingUp)>[]> history = new();
 
     public IReadOnlyList<TableauPile> Tableaus { get; }
     public IReadOnlyList<FoundationPile> Foundations { get; }
@@ -29,7 +32,7 @@ public class SolitaireGame : SolitaireRules
     /// <summary>Turns over the next stock card, or recycles the discard when the stock is empty</summary>
     public bool Draw()
     {
-        if (Stock.IsEmpty() && Discard.IsEmpty())
+        if (WinSolitaire() || (Stock.IsEmpty() && Discard.IsEmpty()))
         {
             return false;
         }
@@ -47,7 +50,7 @@ public class SolitaireGame : SolitaireRules
     public bool Move(string from, int cardIndex, string? to)
     {
         var source = FindPile(from);
-        if (source == null || cardIndex < 0 || cardIndex >= source.Count())
+        if (WinSolitaire() || source == null || cardIndex < 0 || cardIndex >= source.Count())
         {
             return false;
         }
@@ -72,7 +75,7 @@ public class SolitaireGame : SolitaireRules
 
         if (source.Count() == countBefore) // The rules rejected the move
         {
-            history.Pop();
+            history.RemoveLast();
             return false;
         }
 
@@ -92,7 +95,9 @@ public class SolitaireGame : SolitaireRules
             return false;
         }
 
-        foreach (var (pile, saved) in AllPiles.Zip(history.Pop()))
+        var previous = history.Last!.Value;
+        history.RemoveLast();
+        foreach (var (pile, saved) in AllPiles.Zip(previous))
         {
             pile.cards = saved.Select(entry => entry.Card).ToList();
             saved.ForEach(entry => entry.Card.FacingUp = entry.FacingUp);
@@ -133,6 +138,10 @@ public class SolitaireGame : SolitaireRules
 
     private void SaveForUndo()
     {
-        history.Push(AllPiles.Select(pile => pile.cards.Select(card => (card, card.FacingUp)).ToList()).ToArray());
+        if (history.Count == MaxUndo)
+        {
+            history.RemoveFirst();
+        }
+        history.AddLast(AllPiles.Select(pile => pile.cards.Select(card => (card, card.FacingUp)).ToList()).ToArray());
     }
 }

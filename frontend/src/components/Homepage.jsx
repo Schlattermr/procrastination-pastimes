@@ -7,7 +7,7 @@ const GAMES = [
   {
     name: 'Solitaire',
     path: '/solitaire',
-    blurb: 'Classic Klondike, one card at a time. Unlimited undo.',
+    blurb: 'Classic Klondike, one card at a time, with undo.',
     cards: [{ number: 13, suit: 3 }, { number: 12, suit: 2 }, { number: 11, suit: 0 }],
   },
   {

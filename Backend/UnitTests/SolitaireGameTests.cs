@@ -116,4 +116,33 @@ public class SolitaireGameTests
         Assert.True(game.WinSolitaire());
         Assert.False(game.CanUndo);
     }
+
+    [Fact]
+    public void FinishedGameCannotBePlayedOnToWinAgain()
+    {
+        var game = new SolitaireGame();
+        var cards = new Deck().CreateDeck(GameType.Solitaire);
+        cards.ForEach(card => card.FacingUp = true);
+        foreach (var pile in game.Tableaus) pile.cards.Clear();
+        game.Stock.cards.Clear();
+        for (var suit = 0; suit < 4; suit++)
+        {
+            game.Foundations[suit].cards = cards.Where(card => card.CardSuit == (Suit)suit).ToList();
+        }
+        Assert.True(game.WinSolitaire());
+
+        Assert.False(game.Move("foundation0", 12, "tableau0"));
+        Assert.True(game.WinSolitaire());
+    }
+
+    [Fact]
+    public void UndoHistoryIsLimited()
+    {
+        var game = new SolitaireGame();
+        for (var i = 0; i < 3000; i++) Assert.True(game.Draw());
+
+        var undone = 0;
+        while (game.Undo()) undone++;
+        Assert.Equal(SolitaireGame.MaxUndo, undone);
+    }
 }

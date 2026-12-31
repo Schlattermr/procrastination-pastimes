@@ -42,6 +42,8 @@ export function useGame(name) {
   const act = useCallback(
     async (action, body) => {
       const response = await request(`${name}/${localStorage.getItem(storageKey)}/${action}`, { method: 'POST', body });
+      // Another tab may have changed this game, so show how it really is
+      if (response?.status === 400) await request(`${name}/${localStorage.getItem(storageKey)}`);
       if (response?.status === 404) setError('This game has expired. Start a new one.');
       return response?.ok ? response.data : null;
     },

@@ -110,4 +110,16 @@ public class GameRoomTests
             Assert.True(room.Start(you, 3)); // Play again
         }
     }
+
+    [Fact]
+    public void PeopleWhoDisappearFromTheLobbyFreeTheirSeat()
+    {
+        var room = new RoomManager<StandoffGame>().Create(isSolo: false);
+        var host = room.Join("Ann")!;
+        for (var i = 0; i < 5; i++) room.Join("Ghost")!.LastSeen = DateTime.UtcNow.AddMinutes(-5);
+
+        Assert.NotNull(room.Join("Ben"));
+        room.Touch(host);
+        Assert.Equal(["Ann", "Ben"], room.Seats.Select(seat => seat.Name));
+    }
 }

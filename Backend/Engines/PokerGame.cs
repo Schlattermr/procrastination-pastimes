@@ -216,8 +216,10 @@ public class PokerGame : ITableGame<PokerGame>
         while (true)
         {
             var othersCanBet = seats.Count(seat => !seat.Folded && seat.Chips > 0) > 1;
+            // When the others are all in, there's only a decision if one of them bet more
             bool NeedsToAct(PokerSeat seat) => !seat.Folded && seat.Chips > 0
-                && (seat.Bet < CurrentBet || (othersCanBet && !seat.HasActed));
+                && (othersCanBet ? seat.Bet < CurrentBet || !seat.HasActed
+                    : seats.Any(other => !other.Folded && other.Bet > seat.Bet));
 
             if (seats.Any(NeedsToAct))
             {

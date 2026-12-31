@@ -22,6 +22,6 @@ Check for:
 8. **Fair play**: rules and wins are decided on the server, each win is recorded once, and responses never include face-down cards, other players' hands or seat ids, the Blackjack dealer's hidden card, or upcoming cards.
 9. **Dependencies**: if package files changed, check the results of `dotnet list package --vulnerable --include-transitive` and `npm audit` that you were given. If they are missing, say so. New packages need an exact version.
 
-Known and accepted, so don't report: the leaderboard is public, and Solitaire has unlimited undo.
+Known and accepted, so don't report: the leaderboard is public, and Solitaire has undo.
 
 For each problem give the severity (high, medium or low), `file:line`, how it could be exploited, and the smallest fix. Order them by severity. Leave out style comments and anything you couldn't confirm. If you find nothing, say so and list what you checked.

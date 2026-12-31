@@ -10,7 +10,7 @@ public class GameAccessor
      */
     public async Task<int> AddNewGameAsync(string gameName, string connectionString)
     {
-        var query = "INSERT INTO Games (GameName) VALUES (@GameName); SELECT SCOPE_IDENTITY();";
+        var query = "INSERT INTO Games (GameName) VALUES (@GameName); SELECT SCOPE_IDENTITY() AS GameId;";
         var parameters = new Dictionary<string, object>
         {
             { "@GameName", gameName }
@@ -20,7 +20,7 @@ public class GameAccessor
         var result = await DatabaseUtilities.ExecuteQueryAsync(query, parameters, connectionString);
         if (result.Count > 0)
         {
-            return Convert.ToInt32(result[0]["SCOPE_IDENTITY()"]);
+            return Convert.ToInt32(result[0]["GameId"]);
         }
         else
         {
