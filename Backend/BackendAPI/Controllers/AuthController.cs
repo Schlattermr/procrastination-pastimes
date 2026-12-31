@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Accessors;
 using BackendAPI.DTOs;
+using Managers;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -17,12 +18,14 @@ public class AuthController : ControllerBase
     private static readonly string DummyHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString());
 
     private readonly UserAccessor _userAccessor;
+    private readonly LoginSessions _sessions;
     private readonly ILogger<AuthController> _logger;
     private readonly string _connectionString;
 
-    public AuthController(UserAccessor userAccessor, IConfiguration configuration, ILogger<AuthController> logger)
+    public AuthController(UserAccessor userAccessor, LoginSessions sessions, IConfiguration configuration, ILogger<AuthController> logger)
     {
         _userAccessor = userAccessor;
+        _sessions = sessions;
         _logger = logger;
         _connectionString = configuration.GetConnectionString("DefaultConnection")!; // checked at startup
     }
@@ -69,9 +72,16 @@ public class AuthController : ControllerBase
                 return Unauthorized("Invalid username or password.");
             }
 
+            // Logging in again replaces this browser's previous login
+            _sessions.End(User.FindFirstValue(ClaimTypes.Sid));
+
             // Issue the session cookie that identifies this user on later requests
             var identity = new ClaimsIdentity(
-                [new Claim(ClaimTypes.NameIdentifier, userId!.Value.ToString()), new Claim(ClaimTypes.Name, dto.Username)],
+                [
+                    new Claim(ClaimTypes.NameIdentifier, userId!.Value.ToString()),
+                    new Claim(ClaimTypes.Name, dto.Username),
+                    new Claim(ClaimTypes.Sid, _sessions.Create())
+                ],
                 CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
 
@@ -96,6 +106,7 @@ public class AuthController : ControllerBase
     [DisableRateLimiting]
     public async Task<IActionResult> Logout()
     {
+        _sessions.End(User.FindFirstValue(ClaimTypes.Sid));
         await HttpContext.SignOutAsync();
         return Ok("Logged out.");
     }

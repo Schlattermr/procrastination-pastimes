@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BoxGeometry, CatmullRomCurve3, Color, DirectionalLight, Fog, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  AdditiveBlending, BoxGeometry, CatmullRomCurve3, Color, DirectionalLight, Fog, Frustum, Group, HemisphereLight, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Raycaster, Scene, SpotLight,
   Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
@@ -14,8 +14,7 @@ const WALL_Z = -1.5;
 const FOV = 38;
 const FLIGHT = 0.8; // Seconds
 const MAX_PIXELS = 2.8e6; // Enough for a sharp picture without filling every pixel of a 4K screen
-const MOVING = 1 / 80; // Shortest time between frames, so fast displays don't double the work
-const IDLE = 1 / 32; // The same when only the machines' own lights and screens move
+const FRAME = 1 / 80; // Shortest time between frames, so fast displays don't double the work
 const HALF_VIEW = Math.tan(MathUtils.degToRad(FOV / 2));
 
 const colorsOf = (slug) => { // app.css decides the paint
@@ -221,23 +220,21 @@ export const createRoom = async (canvas, games) => {
   let started = null;
   let roof = 1; // Size of the roof art, which sinks away while playing
   let last = 0;
-  let drawn = -1; // Counts the drawings on the machines' screens
+  let drawn = false; // Whether every machine's screen has a picture
   let frame = 0;
   let slow = 0;
   let quality = 1;
-  let moving = true;
-  let movedAt = 0;
+  const inView = new Frustum();
   const pointer = new Vector2();
   const sway = new Vector2();
 
   const render = (now) => {
     frame = 0;
     const time = now / 1000;
-    if (time - last < (moving ? MOVING : IDLE) - 0.002) {
+    if (time - last < FRAME - 0.002) {
       wake();
       return;
     }
-    const wasMoving = moving;
     const step = Math.min(time - last, 0.1);
     last = time;
     started ??= time;
@@ -262,9 +259,6 @@ export const createRoom = async (canvas, games) => {
     camera.position.x += sway.x * 0.22;
     camera.position.y -= sway.y * 0.1;
     camera.lookAt(pose.look);
-
-    if (flight || pose.position.distanceTo(to.position) > 0.004 || Math.hypot(pointer.x - sway.x, pointer.y - sway.y) > 0.02) movedAt = time;
-    moving = time - movedAt < 0.15 || time - started < 1.6;
 
     const playing = view.kind === 'game';
     const focus = Math.round(stop) - 1;
@@ -294,16 +288,18 @@ export const createRoom = async (canvas, games) => {
     }
     signGlow.material.opacity = 0.3 * Math.min(age / 0.8, 1);
 
-    // The screens take turns, one per frame. The machine the visitor is at gets every other turn.
-    const turn = Math.floor(time * 24);
-    if (drawn < 0) for (const { screen } of machines) screen.draw(calm ? 3 : time);
-    else if (!calm && !playing && turn !== drawn) machines[turn % 2 && focus >= 0 ? focus : Math.floor(turn / 2) % machines.length].screen.draw(time);
-    drawn = turn;
+    // Only the screens that can be seen
+    camera.updateMatrixWorld();
+    inView.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    for (const { screen, target } of machines) {
+      if (!drawn || (!calm && (!playing || flight) && inView.intersectsObject(target))) screen.draw(renderer, calm ? 3 : time);
+    }
+    drawn = true;
     renderer.render(scene, camera);
     renderer.shadowMap.autoUpdate = false; // Nothing that casts a shadow moves far, so one drawing is enough
 
     // Fewer pixels on devices that can't keep up
-    slow = wasMoving && moving && step > 0.028 && step < 0.1 ? slow + 1 : Math.max(slow - 0.5, 0);
+    slow = step > 0.028 && step < 0.1 ? slow + 1 : Math.max(slow - 0.5, 0);
     if (slow > 25 && quality > 0.5) {
       quality *= 0.8;
       slow = 0;
@@ -359,7 +355,7 @@ export const createRoom = async (canvas, games) => {
     setStop: (value) => { stop = MathUtils.clamp(value, 0, machines.length); wake(); },
     setLeaders: (rows) => {
       machines.forEach(({ name, screen }) => screen.setLeader(rows.find((row) => row.GameName === name) ?? null));
-      drawn = -1;
+      drawn = false;
       wake();
     },
     show: (next, instantly = false) => {
@@ -380,6 +376,7 @@ export const createRoom = async (canvas, games) => {
         geometry?.dispose();
         for (const one of [material].flat()) { one?.map?.dispose(); one?.dispose(); }
       });
+      for (const { screen } of machines) screen.dispose();
       scene.environment.dispose();
       renderer.dispose();
     },

@@ -6,6 +6,7 @@ using BackendAPI;
 using Engines;
 using Managers;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,7 +34,8 @@ builder.Services.AddSingleton<GameManager<BlackjackGame>>();
 builder.Services.AddSingleton<RoomManager<StandoffGame>>();
 builder.Services.AddSingleton<RoomManager<PokerGame>>();
 
-// Session cookie issued at login.
+// Session cookie issued at login. It stops working at logout, even if someone copied it.
+builder.Services.AddSingleton(new LoginSessions(TimeProvider.System));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -42,7 +44,16 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest
             : CookieSecurePolicy.Always;
-        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.ExpireTimeSpan = LoginSessions.IdleLimit;
+        options.Events.OnValidatePrincipal = context =>
+        {
+            var sessions = context.HttpContext.RequestServices.GetRequiredService<LoginSessions>();
+            if (!sessions.Use(context.Principal?.FindFirstValue(ClaimTypes.Sid)))
+            {
+                context.RejectPrincipal();
+            }
+            return Task.CompletedTask;
+        };
     });
 builder.Services.AddAuthorization();
 

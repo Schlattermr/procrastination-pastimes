@@ -353,6 +353,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .is-3d main:has(.tour) { padding: 0; }
 .tour { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .track { flex: 1; min-height: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; user-select: none; }
+.track, .track * { touch-action: pan-y pinch-zoom; } /* ArcadeTour.jsx handles sideways swipes */
 .track.dragging { scroll-snap-type: none; cursor: grabbing; }
 .stop { position: relative; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; scrollbar-width: none; display: flex; padding: 24px clamp(20px, 6vw, 96px) 84px; }
 .stop:not(.overview) { background: linear-gradient(90deg, rgb(8 12 30 / 88%), rgb(8 12 30 / 66%) 34%, transparent 58%); }

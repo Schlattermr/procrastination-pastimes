@@ -3,7 +3,8 @@ import {
   MeshStandardMaterial, Path, PlaneGeometry, Shape, SphereGeometry, TorusGeometry,
 } from 'three';
 import { SPRITES } from '../components/PixelArt';
-import { attractScreen, marqueeTexture, sideTexture } from './textures';
+import { attractScreen } from './screen';
+import { marqueeTexture, sideTexture } from './textures';
 
 export const WIDTH = 0.92; // Of a machine, in meters
 export const TOP = 2.04;

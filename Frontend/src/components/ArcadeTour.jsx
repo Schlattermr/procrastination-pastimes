@@ -9,6 +9,7 @@ import Rules from './Rules';
 
 const STOPS = ['The whole arcade', ...GAMES.map(({ name }) => name)];
 const DRAG = 6; // Pixels the pointer moves before a click becomes a drag
+const FLICK = 0.5; // Pixels per millisecond that count as a quick swipe
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The arcade floor in 3D. It's a row of screen-wide stops that scrolls sideways, and the camera follows the scroll position.
@@ -18,6 +19,7 @@ const ArcadeTour = ({ leaders }) => {
   const { state, pathname } = useLocation();
   const trackRef = useRef(null);
   const drag = useRef(null);
+  const gliding = useRef(0);
   const [stop, setStop] = useState(() => GAMES.findIndex(({ path }) => path === state?.from) + 1);
   const firstStop = useRef(stop);
 
@@ -26,6 +28,23 @@ const ArcadeTour = ({ leaders }) => {
     const next = Math.min(Math.max(index, 0), GAMES.length);
     track.scrollTo({ left: next * track.clientWidth, behavior: calm() ? 'instant' : 'smooth' });
   }, []);
+
+  // While a swipe pulls the room along, the browser's own snapping is off: it would pick the next stop too eagerly
+  const pull = useCallback((from, distance) => {
+    const track = trackRef.current;
+    clearTimeout(gliding.current);
+    track.classList.add('dragging');
+    const width = track.clientWidth;
+    track.scrollLeft = from * width + Math.min(Math.max(distance, -width), width); // One stop at a time
+  }, []);
+  // Past halfway, or most of the way there with a quick swipe, goes to the next stop. Anything less goes back.
+  const release = useCallback((from, distance, speed = 0) => {
+    const track = trackRef.current;
+    const share = Math.abs(distance) / track.clientWidth;
+    const flicked = share > 0.3 && Math.abs(speed) > FLICK && Math.sign(speed) === Math.sign(distance);
+    goTo(share > 0.5 || flicked ? from + Math.sign(distance) : from);
+    gliding.current = setTimeout(() => track.classList.remove('dragging'), 700); // Snapping would cut the glide short
+  }, [goTo]);
 
   // Start at the machine the player just left
   useLayoutEffect(() => {
@@ -43,20 +62,58 @@ const ArcadeTour = ({ leaders }) => {
     let current = firstStop.current;
     let quiet = 0; // One turn of the wheel is one stop, however long its events keep coming
     let locked = 0;
+    let swipe = null; // On a trackpad: { from, distance, speed, … }
 
     const onScroll = () => {
       const position = track.scrollLeft / track.clientWidth;
       room?.setStop(position);
       if (Math.round(position) !== current) setStop(current = Math.round(position));
     };
+    const endSwipe = () => {
+      if (!swipe.done) release(swipe.from, swipe.distance);
+      swipe = null;
+    };
+    const onSwipe = (e) => {
+      e.preventDefault();
+      // A trackpad keeps sending movement after the fingers lift, ever slower.
+      // Only turning around or clearly speeding up again starts another swipe.
+      if (swipe) {
+        const speed = Math.abs(e.deltaX) / Math.max(e.timeStamp - swipe.time, 4);
+        swipe.speed = swipe.speed * 0.6 + speed * 0.4;
+        swipe.time = e.timeStamp;
+        const turned = Math.abs(e.deltaX) > 4 && Math.sign(e.deltaX) !== Math.sign(swipe.distance);
+        if (swipe.done && (turned || swipe.speed > swipe.slowest * 2 + 0.5)) {
+          clearTimeout(swipe.timer);
+          swipe = null;
+        } else {
+          swipe.slowest = swipe.done ? Math.min(swipe.slowest, swipe.speed) : swipe.speed;
+        }
+      }
+      swipe ??= { from: Math.round(track.scrollLeft / track.clientWidth), distance: 0, speed: 0, slowest: 0, time: e.timeStamp };
+      if (!swipe.done) {
+        swipe.distance += e.deltaX * Math.max(track.clientWidth / 960, 1); // Wide screens don't need longer swipes
+        pull(swipe.from, swipe.distance);
+        if (Math.abs(swipe.distance) >= track.clientWidth) {
+          swipe.done = true;
+          release(swipe.from, swipe.distance);
+        }
+      }
+      clearTimeout(swipe.timer);
+      swipe.timer = setTimeout(endSwipe, 110);
+    };
     const onWheel = (e) => {
       if (e.target.closest('dialog')) return;
+      if (!e.ctrlKey && !e.shiftKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        onSwipe(e);
+        return;
+      }
+      const turn = e.deltaY || e.deltaX; // Shift turns the wheel sideways
       const page = track.children[current];
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || page.scrollHeight > page.clientHeight + 1) return;
+      if (e.ctrlKey || !turn || page.scrollHeight > page.clientHeight + 1) return;
       e.preventDefault();
       const now = performance.now();
       if ((now > quiet || now > locked + 500) && now > locked) {
-        goTo(current + Math.sign(e.deltaY));
+        goTo(current + Math.sign(turn));
         locked = now + 420;
       }
       quiet = now + 140;
@@ -74,29 +131,38 @@ const ArcadeTour = ({ leaders }) => {
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     return () => {
+      clearTimeout(swipe?.timer);
+      clearTimeout(gliding.current);
       track.removeEventListener('scroll', onScroll);
       track.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
-  }, [room, goTo]);
+  }, [room, goTo, pull, release]);
 
-  // Touch screens scroll by themselves; this lets a mouse drag the room along
+  // A mouse or finger drags the room along
   const onPointerDown = (e) => {
+    if (!e.isPrimary) return;
     drag.current = null;
-    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a, button, dialog')) return;
-    drag.current = { x: e.clientX, left: trackRef.current.scrollLeft, moved: false };
+    const mouse = e.pointerType === 'mouse';
+    if (e.button !== 0 || e.target.closest(mouse ? 'a, button, dialog' : 'dialog')) return;
+    const track = trackRef.current;
+    drag.current = { x: e.clientX, y: e.clientY, from: Math.round(track.scrollLeft / track.clientWidth), distance: 0, speed: 0, time: e.timeStamp, moved: false };
   };
   const onPointerMove = (e) => {
     const track = trackRef.current;
-    const from = drag.current;
-    if (from && e.buttons) {
-      if (!from.moved && Math.abs(e.clientX - from.x) > DRAG) {
-        from.moved = true;
+    const swipe = drag.current;
+    if (swipe && !swipe.ended && e.buttons && e.isPrimary) {
+      const distance = swipe.x - e.clientX;
+      if (!swipe.moved && Math.abs(distance) > DRAG && Math.abs(distance) > Math.abs(e.clientY - swipe.y)) {
+        swipe.moved = true;
         track.setPointerCapture(e.pointerId);
-        track.classList.add('dragging');
       }
-      if (from.moved) track.scrollLeft = from.left - (e.clientX - from.x);
+      if (swipe.moved) {
+        const speed = (distance - swipe.distance) / Math.max(e.timeStamp - swipe.time, 1);
+        Object.assign(swipe, { distance, speed: swipe.speed * 0.4 + speed * 0.6, time: e.timeStamp });
+        pull(swipe.from, distance);
+      }
     } else if (e.pointerType === 'mouse') {
       const path = e.target.closest('a, button, dialog') ? null : room?.pick(e.clientX, e.clientY);
       room?.hover(path ?? null);
@@ -104,15 +170,20 @@ const ArcadeTour = ({ leaders }) => {
     }
   };
   const endDrag = (e) => {
-    const track = trackRef.current;
-    if (!drag.current?.moved) return;
-    track.classList.remove('dragging');
-    const pulled = drag.current.x - e.clientX;
-    const start = Math.round(drag.current.left / track.clientWidth);
-    goTo(Math.abs(pulled) > track.clientWidth * 0.12 ? start + Math.sign(pulled) : start);
+    const swipe = drag.current;
+    if (!swipe?.moved || swipe.ended || !e.isPrimary) return;
+    swipe.ended = true;
+    const paused = e.timeStamp - swipe.time > 80; // Held still before letting go
+    release(swipe.from, e.type === 'pointercancel' ? 0 : swipe.distance, paused ? 0 : swipe.speed);
+  };
+  // Letting go of a drag on top of a button doesn't press it
+  const onClickCapture = (e) => {
+    if (!drag.current?.moved || !e.detail) return;
+    e.preventDefault();
+    e.stopPropagation();
   };
   const onClick = (e) => {
-    if (drag.current?.moved || e.target.closest('a, button, dialog')) return;
+    if (e.target.closest('a, button, dialog')) return;
     const path = room?.pick(e.clientX, e.clientY);
     if (!path) return;
     play('press');
@@ -129,6 +200,7 @@ const ArcadeTour = ({ leaders }) => {
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onPointerLeave={() => room?.hover(null)}
+        onClickCapture={onClickCapture}
         onClick={onClick}
       >
         <section className="stop overview">

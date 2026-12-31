@@ -145,57 +145,44 @@ export const glowTexture = () => {
 };
 
 // What a machine shows while nobody plays it: its cards being dealt, fanned out and gathered up again
-export const attractScreen = ({ cards }, { glass }) => {
-  const [canvas, g] = canvasOf(512, 384);
-  const texture = textureOf(canvas);
-  let leader = null;
+// The parts of a machine's screen, which screen.js puts together
+export const SCREEN = { width: 512, height: 384 };
 
-  // Drawn once and then only copied
-  const [back, b] = canvasOf(512, 384);
-  b.fillStyle = glass;
-  b.fillRect(0, 0, 512, 384);
-  const light = b.createRadialGradient(256, 170, 20, 256, 170, 330);
+export const glassTexture = (glass) => {
+  const [canvas, g] = canvasOf(SCREEN.width, SCREEN.height);
+  g.fillStyle = glass;
+  g.fillRect(0, 0, 512, 384);
+  const light = g.createRadialGradient(256, 170, 20, 256, 170, 330);
   light.addColorStop(0, 'rgb(255 255 255 / 26%)');
   light.addColorStop(1, 'rgb(0 0 0 / 40%)');
-  b.fillStyle = light;
-  b.fillRect(0, 0, 512, 384);
-  const [lines, l] = canvasOf(512, 384);
-  l.fillStyle = 'rgb(0 0 0 / 13%)';
-  for (let y = 0; y < 384; y += 4) l.fillRect(0, y, 512, 1.5);
-  const pictures = cards.map((card) => {
-    const [picture, p] = canvasOf(176, 228);
-    p.translate(88, 106);
-    p.shadowColor = 'rgb(0 0 0 / 55%)';
-    p.shadowBlur = 14;
-    p.shadowOffsetY = 8;
-    drawCard(p, card, 128);
-    return picture;
-  });
+  g.fillStyle = light;
+  g.fillRect(0, 0, 512, 384);
+  return textureOf(canvas);
+};
 
-  const draw = (time) => {
-    g.drawImage(back, 0, 0);
+export const scanlineTexture = () => {
+  const [canvas, g] = canvasOf(SCREEN.width, SCREEN.height);
+  g.fillStyle = 'rgb(0 0 0 / 13%)';
+  for (let y = 0; y < 384; y += 4) g.fillRect(0, y, 512, 1.5);
+  return textureOf(canvas);
+};
 
-    const loop = time % 7;
-    pictures.forEach((picture, i) => {
-      const enter = Math.min(Math.max((loop - i * 0.16) / 0.5, 0), 1);
-      const leave = Math.min(Math.max((loop - 6 - i * 0.08) / 0.45, 0), 1);
-      const there = (1 - (1 - enter) ** 3) * (1 - leave ** 2);
-      const place = i - (cards.length - 1) / 2;
-      g.save();
-      g.translate(256 + place * 88 * there, 196 + Math.abs(place) * 10 + (1 - there) * -330 + Math.sin(time * 2.2 + i * 0.8) * 6);
-      g.rotate(place * 0.15 * there + (1 - there) * 1.4);
-      g.drawImage(picture, -88, -106);
-      g.restore();
-    });
+export const cardTexture = (card) => {
+  const [canvas, g] = canvasOf(176, 228);
+  g.translate(88, 106);
+  g.shadowColor = 'rgb(0 0 0 / 55%)';
+  g.shadowBlur = 14;
+  g.shadowOffsetY = 8;
+  drawCard(g, card, 128);
+  return textureOf(canvas);
+};
 
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = `20px ${PIXEL_FONT}`;
-    g.fillStyle = '#ffb92e';
-    if (leader) g.fillText(`1ST ${leader.Username.slice(0, 12)} ${leader.Wins}`, 256, 34);
-    if (time % 1.2 < 0.8) g.fillText('PLAY', 256, 354);
-    g.drawImage(lines, 0, 0);
-    texture.needsUpdate = true;
-  };
-  return { texture, draw, setLeader: (row) => { leader = row; } };
+export const textTexture = (text) => {
+  const [canvas, g] = canvasOf(SCREEN.width, 40);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `20px ${PIXEL_FONT}`;
+  g.fillStyle = '#ffb92e';
+  g.fillText(text, 256, 20);
+  return textureOf(canvas);
 };
