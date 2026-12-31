@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useGame } from '../useGame';
-import { useUser } from '../UserContext';
 import Cabinet from './Cabinet';
 import PlayingCard from './PlayingCard';
+import { Earned } from './Progress';
 
 const BETS = [10, 20, 50, 100];
 const RESULTS = {
@@ -16,7 +15,6 @@ const RESULTS = {
 
 const BlackjackGame = () => {
   const { game, error, newGame, act } = useGame('blackjack');
-  const { username } = useUser();
   const [chosenBet, setChosenBet] = useState(50);
 
   if (!game) return <Cabinet game="blackjack" title="Blackjack"><p className="status" role="status">{error || 'Dealing…'}</p></Cabinet>;
@@ -93,7 +91,7 @@ const BlackjackGame = () => {
       {(won || lost) && (
         <div className="panel result" role="alert">
           <h2>{won ? 'You beat the house!' : 'You\u2019re out of chips.'}</h2>
-          {won && !username && <p><Link to="/login">Log in</Link> before your next win to get on the leaderboard.</p>}
+          <Earned won={won} />
           <button className="button" onClick={newGame}>Play again</button>
         </div>
       )}

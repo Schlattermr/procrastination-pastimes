@@ -9,9 +9,11 @@ public class SolitaireRules : ISolitaireRules
         FoundationHearts = new FoundationPile(), FoundationSpades = new FoundationPile();
     public Pile Stock = new Pile(), Discard = new Pile(); // Can only select the discard's last card for play
 
-    public void CreateBoard()
+    public void CreateBoard() => CreateBoard(Deck.NewShuffled(GameType.Solitaire));
+
+    protected void CreateBoard(List<Card> cards)
     {
-        Deck.cards = Deck.Shuffle(Deck.CreateDeck(GameType.Solitaire));
+        Deck.cards = cards;
 
         List<FoundationPile> foundationPiles =
             [FoundationClubs, FoundationDiamonds, FoundationHearts, FoundationSpades];

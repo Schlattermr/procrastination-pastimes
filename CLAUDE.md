@@ -21,24 +21,29 @@ Stop a running API before building the solution; it locks its own output files.
 - `Backend/Managers`: keeps games in progress in memory (`GameManager<T>` for Solitaire and Blackjack; `RoomManager<T>` and `GameRoom<T>` for the lobbies, seats and computer turns of Standoff and Poker)
 - `Backend/Engines`: game rules and models, no I/O; covered by `Backend/UnitTests`. `SolitaireGame`, `BlackjackGame`, `StandoffGame` and `PokerGame` are the entry points. Games with several players implement `ITableGame`
 - `Backend/Accessors`: all SQL, using parameterized queries through `DatabaseUtilities`
+- `Backend/BackendAPI/GameSaver.cs`: copies games in progress and logins to the `SavedGames` table every 2 seconds and loads them at startup. `Managers/Snapshot.cs` turns a game into bytes by copying its fields, so rules classes need nothing extra; it handles simple values, arrays, lists and the project's own classes. Mark a field `[NonSerialized]` to leave it out
+- `Backend/Engines/DailyDeal.cs` (Solitaire deal of the day, checked to be winnable) and `PlayerStats.cs` (streaks and achievements, worked out from the `GameResults` table)
 - `Backend/View`: leftover MVC project, not used by the React app
 - `Frontend/src/components`: one component per page, plus `PlayingCard`
 - `Backend/BackendAPI/Controllers/RoomController.cs` and `Frontend/src/components/RoomGame.jsx`: menu, lobby and seats shared by Standoff and Poker
 - `Frontend/src/useGame.js` (one-player games) and `useRoom.js` (Standoff and Poker, polls every second in multiplayer): all server requests go through `api.js`
+- `Frontend/src/components/Invite.jsx`: invite link and QR code. `/network-address` in `vite.config.js` tells it the address other devices can reach
+- `Frontend/src/components/Progress.jsx`: the record page, and what a player earned after a game
 - `Frontend/src/components/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
 - `Frontend/src/components/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games.js` lists the machines, and `app.css` holds the design tokens and each machine's colors
 - `Frontend/src/arcade/`: the 3D room (three.js, loaded separately from the rest). `room.js` has the lights, camera positions and drawing loop, `cabinet.js` the machines, `textures.js` everything printed on them, `screen.js` the moving pictures on their screens. `bake.js` joins all meshes that never change; mark a mesh `userData.live` if it has to stay separate. `Arcade.jsx` shows it behind every page and flies the camera when the route changes; `ArcadeTour.jsx` is the homepage on top of it, where the sideways scroll position moves the camera. The room stops drawing during a game or while a rules card is open
 - Without WebGL or a graphics chip the homepage is `FlatFloor` in `Homepage.jsx`; keep both working. The tests run without WebGL
 - `Frontend/src/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `sound.js` makes the sounds, off by default
-- `csce361.sql`: schema and seed data; not safe to run twice
+- `csce361.sql`: schema and seed data; not safe to run twice. `csce361-updates.sql`: later changes, run after it; every statement must be safe to run again
+- `.github/workflows/checks.yml`: tests, builds and vulnerability checks on every push, on Linux, so paths are case-sensitive there. Pin actions to a commit
 
 ## Rules
 
 - Never commit credentials. The connection string is `ConnectionStrings:DefaultConnection`, from .NET user secrets or the `ConnectionStrings__DefaultConnection` environment variable. The API won't start without it.
 - The browser calls `/api` on port 3000, and Vite passes it on to the API at 5013. Don't bind the API itself to the network.
 - Take the user's identity from the session cookie (`User.Identity`), never from the request body. Standoff and Poker seats are separate: each browser window holds a secret seat id, so one browser can fill several seats. Never send a seat id to other players.
-- Game rules run on the server, which also records wins (`WinRecorder`). The browser only sends moves, and never receives hidden cards.
-- A login only works while its id is in `LoginSessions` (in memory, so restarting the API logs everyone out). Registering rejects the passwords in `common-passwords.txt`.
+- Game rules run on the server, which also records wins (`ResultRecorder`). The browser only sends moves, and never receives hidden cards.
+- A login only works while its id is in `LoginSessions` (in memory; only hashes of the ids are saved). Registering rejects the passwords in `common-passwords.txt`.
 - Vite sends the pages' security headers (`vite.config.js`). `npm run lan` has a strict content security policy: anything loaded from another site has to be added there.
 - Don't return exception messages to clients; log them with `ILogger`.
 - Files containing JSX must end in `.jsx`, or the Vite build fails.
@@ -49,10 +54,10 @@ Stop a running API before building the solution; it locks its own output files.
 
 ## Gotchas
 
-- A new game needs a row in the `Games` table, in `csce361.sql` and in existing databases, or its wins aren't saved.
-- Only solo Standoff and Poker wins count for the leaderboard, since anyone could win multiplayer against their own windows.
+- A new game needs a row in the `Games` table, added in `csce361-updates.sql`, or its results aren't saved.
+- Only solo Standoff and Poker games count for the leaderboard and a player's record, since anyone could win multiplayer against their own windows.
 - Standoff and Poker players who leave, or aren't heard from for 2 minutes, are played by the computer.
-- Games in progress are lost when the API restarts; the frontend then starts a new one. Guests can play, but only logged-in players' wins are saved.
+- Changing the fields of a game class drops the saved games of that kind at the next start; the frontend then starts a new one. Without the `SavedGames` table games still work, but don't survive a restart. Guests can play, but only logged-in players' wins are saved.
 - Standoff is a variation on War in which players choose their cards. Its rules are described on `StandoffGame` and on its rules card (`Rules.jsx`).
 - `TestUser1` and `TestUser2` are seed rows without real password hashes, so they can't log in.
 - Per IP address and minute: 20 login/register requests and 30 new or joined games.

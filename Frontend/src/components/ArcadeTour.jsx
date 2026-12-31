@@ -5,6 +5,7 @@ import { GAMES } from '../games';
 import { FlowLink } from '../PageFlow';
 import { play } from '../sound';
 import GameScores from './GameScores';
+import { Streak } from './Progress';
 import Rules from './Rules';
 
 const STOPS = ['The whole arcade', ...GAMES.map(({ name }) => name)];
@@ -205,6 +206,7 @@ const ArcadeTour = ({ leaders }) => {
       >
         <section className="stop overview">
           <h1>Procrastination Pastimes</h1>
+          <div className="daily"><Streak /><FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink></div>
           <p>Pick a machine to play, or scroll to walk along the row.</p>
         </section>
         {GAMES.map((game) => (

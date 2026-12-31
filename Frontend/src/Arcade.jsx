@@ -13,7 +13,7 @@ const canShowRoom = () => {
 const viewOf = (path) => {
   const game = GAMES.find((one) => one.path === path);
   if (game) return { kind: 'game', slug: game.slug };
-  return { kind: path === '/login' || path === '/register' ? 'desk' : 'home' };
+  return { kind: ['/login', '/register', '/record'].includes(path) ? 'desk' : 'home' };
 };
 
 const ArcadeContext = createContext({ is3D: false, room: null });

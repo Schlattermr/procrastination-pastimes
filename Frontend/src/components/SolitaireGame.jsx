@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useGame } from '../useGame';
 import { play } from '../sound';
 import { setDropped } from '../useCardFlow';
-import { useUser } from '../UserContext';
 import Cabinet from './Cabinet';
 import PixelArt from './PixelArt';
 import PlayingCard, { cardName, SUITS } from './PlayingCard';
+import { DailyScores, Earned } from './Progress';
 
 const SolitaireGame = () => {
-  const { game, error, newGame, act } = useGame('solitaire');
-  const { username } = useUser();
+  const daily = useSearchParams()[0].has('daily');
+  return <Klondike key={daily} daily={daily} />;
+};
+
+const Klondike = ({ daily }) => {
+  const { game, error, newGame, act } = useGame('solitaire', daily ? 'daily' : undefined);
   const [selected, setSelected] = useState(null); // { from, cardIndex }
   const [message, setMessage] = useState('');
   const [lastAction, setLastAction] = useState(null);
@@ -83,16 +87,19 @@ const SolitaireGame = () => {
       game="solitaire"
       title="Solitaire"
       outcome={game.won ? 'win' : null}
-      options={<button className="button quiet" onClick={startOver}>New game</button>}
+      options={<button className="button quiet" onClick={startOver}>{daily ? 'Start over' : 'New game'}</button>}
       controls={
         <div className="buttons">
           <button className="button" disabled={game.stockCount + game.discardCount === 0 || game.won} onClick={() => run('draw')}>Draw</button>
           <button className="button quiet" disabled={!game.canUndo} onClick={() => run('undo')}>Undo</button>
+          {daily
+            ? <Link className="button quiet" to="/solitaire">Random deal</Link>
+            : <Link className="button quiet" to="/solitaire?daily=1">Daily deal</Link>}
           {game.canFinish && <button className="button gold" onClick={() => run('finish')}>Finish</button>}
         </div>
       }
     >
-      <p className="hud"><span>Moves: {game.moves}</span><span>Stock: {game.stockCount}</span></p>
+      <p className="hud">{daily && <span>Daily deal</span>}<span>Moves: {game.moves}</span><span>Stock: {game.stockCount}</span></p>
       <p className="status" role="status">
         {error || message || 'Drag cards, or click one and then where it goes. Double-click sends a card up.'}
       </p>
@@ -100,8 +107,9 @@ const SolitaireGame = () => {
       {game.won && (
         <div className="panel result" role="alert">
           <h2>You won in {game.moves} moves!</h2>
-          {!username && <p><Link to="/login">Log in</Link> before your next win to get on the leaderboard.</p>}
-          <button className="button" onClick={startOver}>Deal again</button>
+          <Earned won />
+          {daily && <DailyScores />}
+          <button className="button" onClick={startOver}>{daily ? 'Try for fewer moves' : 'Deal again'}</button>
         </div>
       )}
 

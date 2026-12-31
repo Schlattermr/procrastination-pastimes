@@ -4,8 +4,9 @@ import { api, errorMessage } from './api';
 const OFFLINE = "Can't reach the game server. Check that the API is running.";
 
 // Loads the game in progress, or starts a new one, and sends moves to the server.
-export function useGame(name) {
-  const storageKey = `${name}-game`;
+// A variant, such as Solitaire's daily deal, is a separate game that is started in its own way.
+export function useGame(name, variant) {
+  const storageKey = variant ? `${name}-${variant}-game` : `${name}-game`;
   const [game, setGame] = useState(null);
   const [error, setError] = useState('');
   const busy = useRef(false);
@@ -33,10 +34,10 @@ export function useGame(name) {
   );
 
   const newGame = useCallback(async () => {
-    const response = await request(name, { method: 'POST' });
+    const response = await request(variant ? `${name}/${variant}` : name, { method: 'POST' });
     if (response && !response.ok) setError(errorMessage(response));
     return response?.ok ?? false;
-  }, [name, request]);
+  }, [name, variant, request]);
 
   // Returns the new state, or null if the move was rejected
   const act = useCallback(

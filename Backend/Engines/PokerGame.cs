@@ -43,7 +43,7 @@ public class PokerGame : ITableGame<PokerGame>
     private const int Simulations = 120;
 
     private readonly PokerSeat[] seats;
-    private readonly Func<List<Card>> newDeck;
+    private readonly Func<List<Card>>? newDeck; // For tests
     private List<Card> deck = [];
     private int minRaise;
 
@@ -67,7 +67,7 @@ public class PokerGame : ITableGame<PokerGame>
     public PokerGame(int players, int button = 0, Func<List<Card>>? newDeck = null)
     {
         seats = Enumerable.Range(0, players).Select(_ => new PokerSeat()).ToArray();
-        this.newDeck = newDeck ?? (() => Deck.NewShuffled(GameType.Solitaire)); // 52 cards, no jokers
+        this.newDeck = newDeck;
         Button = button;
         StartHand();
     }
@@ -155,7 +155,7 @@ public class PokerGame : ITableGame<PokerGame>
         IsHandOver = false;
         Board.Clear();
         Log.Clear();
-        deck = newDeck();
+        deck = newDeck?.Invoke() ?? Deck.NewShuffled(GameType.Solitaire); // 52 cards, no jokers
         foreach (var seat in seats)
         {
             seat.Folded = seat.Chips == 0;

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useRoom } from '../useRoom';
 import { useUser } from '../UserContext';
 import Cabinet from './Cabinet';
+import Invite from './Invite';
+import { Earned } from './Progress';
 
 const MAX_PLAYERS = 6;
-const isThisComputer = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+const NAME_KEY = 'player-name'; // So friends only type their name once
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
@@ -20,17 +22,44 @@ const RoomGame = ({ name, title, Table }) => {
 };
 
 const Menu = ({ game, title, enter, error }) => {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { username } = useUser();
   const [opponents, setOpponents] = useState(1);
   const [typedName, setTypedName] = useState(null);
   const [code, setCode] = useState(params.get('join') ?? '');
-  const name = typedName ?? username?.slice(0, 20) ?? '';
+  const name = typedName ?? username?.slice(0, 20) ?? localStorage.getItem(NAME_KEY) ?? '';
+  const invited = params.has('join');
 
   const submit = (action) => (e) => {
     e.preventDefault();
     action();
   };
+  const host = () => {
+    localStorage.setItem(NAME_KEY, name);
+    enter('host', { name });
+  };
+  const join = async () => {
+    if (!name.trim()) return;
+    localStorage.setItem(NAME_KEY, name);
+    if (await enter(`join/${encodeURIComponent(code.trim())}`, { name }) && invited) setParams({}, { replace: true });
+  };
+
+  if (invited) {
+    return (
+      <Cabinet game={game} title={title}>
+        <form className="menu invited" onSubmit={submit(join)}>
+          <h2>You&apos;re invited to play {title}</h2>
+          <p role="alert" className="error">{error}</p>
+          <label>
+            Your name
+            <input value={name} onChange={(e) => setTypedName(e.target.value)} maxLength={20} name="player" autoComplete="off" spellCheck={false} required />
+          </label>
+          <button className="button">Join game {code}</button>
+          <button type="button" className="button quiet" onClick={() => { setCode(''); setParams({}, { replace: true }); }}>Play something else</button>
+        </form>
+      </Cabinet>
+    );
+  }
 
   return (
     <Cabinet game={game} title={title}>
@@ -54,10 +83,10 @@ const Menu = ({ game, title, enter, error }) => {
             Your name
             <input value={name} onChange={(e) => setTypedName(e.target.value)} maxLength={20} name="player" autoComplete="off" spellCheck={false} form="host-game" required />
           </label>
-          <form id="host-game" onSubmit={submit(() => enter('host', { name }))}>
+          <form id="host-game" onSubmit={submit(host)}>
             <button className="button">Host a game</button>
           </form>
-          <form className="join" onSubmit={submit(() => name.trim() && enter(`join/${encodeURIComponent(code.trim())}`, { name }))}>
+          <form className="join" onSubmit={submit(join)}>
             <input
               aria-label="Game code"
               placeholder="Code"
@@ -89,10 +118,7 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
       <div className="lobby">
         <h2>Game code</h2>
         <p className="code">{code}</p>
-        <p>
-          Open <strong>{window.location.origin}/{name}?join={code}</strong> in another window to join.
-          {isThisComputer && ' To play on other devices, run "npm run lan" and use the Network address it shows.'}
-        </p>
+        <Invite name={name} code={code} />
         <h2>Players ({people} of {MAX_PLAYERS})</h2>
         <ul>
           {players.map((player, i) => (
@@ -120,13 +146,10 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
 
 // Shown by the Table when the game is over
 export const RoomResult = ({ room, title, won, act }) => {
-  const { username } = useUser();
   return (
     <div className="panel result" role="alert">
       <h2>{title}</h2>
-      {room.solo && won && !username && (
-        <p><Link to="/login">Log in</Link> before your next win to get on the leaderboard.</p>
-      )}
+      {room.solo && <Earned won={won} />}
       {room.isHost ? (
         <button className="button" onClick={() => act('start', { computers: room.players.filter((p) => p.computer).length })}>
           Play again

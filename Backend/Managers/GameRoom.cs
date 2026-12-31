@@ -12,6 +12,7 @@ public class RoomSeat(string name, bool isComputer)
     public string Name { get; } = name;
     public bool IsComputer { get; } = isComputer;
     public bool HasLeft { get; set; }
+    [field: NonSerialized]
     public DateTime LastSeen { get; set; } = DateTime.UtcNow;
 
     /// <summary>The computer plays for people who left or stopped responding, so the others aren't stuck</summary>
@@ -39,6 +40,7 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
     /// <summary>The game has a winner, or everyone who was playing has been knocked out by the computer</summary>
     public bool IsFinished => Game != null
         && (Game.IsOver || !seats.Where((seat, i) => !seat.IsComputer && !seat.HasLeft && Game.IsActive(i)).Any());
+    [field: NonSerialized]
     public DateTime LastUsed { get; private set; } = DateTime.UtcNow;
 
     /// <summary>The first person still here runs the table</summary>
@@ -118,6 +120,13 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
         seat.LastSeen = LastUsed = DateTime.UtcNow;
         ClearLobby();
         Advance();
+    }
+
+    /// <summary>After a restart, everyone gets time to come back before the computer plays for them</summary>
+    public void Resume(DateTime lastUsed)
+    {
+        LastUsed = lastUsed;
+        seats.ForEach(seat => seat.LastSeen = DateTime.UtcNow);
     }
 
     // People who closed their window before the game started would otherwise keep their seats

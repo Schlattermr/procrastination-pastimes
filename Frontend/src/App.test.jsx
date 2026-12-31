@@ -54,7 +54,7 @@ const allow3D = () => {
 };
 
 let responses;
-const reply = (status, data) => ({ ok: status < 400, status, text: async () => JSON.stringify(data) });
+const reply = (status, data) => ({ ok: status < 400, status, text: async () => JSON.stringify(data), json: async () => data });
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -70,7 +70,7 @@ beforeEach(() => {
     'standoff/solo': [200, standoff],
     'standoff/host': [200, lobby],
   };
-  vi.stubGlobal('fetch', vi.fn(async (url) => reply(...(responses[url.split('/api/')[1]] ?? [404, 'Not found']))));
+  vi.stubGlobal('fetch', vi.fn(async (url) => reply(...(responses[url.split('/api/')[1] ?? url] ?? [404, 'Not found']))));
 });
 
 const open = (path) =>
@@ -249,4 +249,64 @@ test('an expired solitaire game is replaced with a new one', async () => {
   open('/solitaire');
   await screen.findByText('Moves: 0');
   await waitFor(() => expect(localStorage.getItem('solitaire-game')).toBe('game-1'));
+});
+
+const stats = {
+  dayStreak: 3, bestDayStreak: 5, wonToday: true,
+  games: [{ game: 'Solitaire', wins: 4, finished: 4, fewestMoves: 118 }],
+  achievements: [
+    { name: 'On a roll', description: 'Win on 3 days in a row', progress: 3, goal: 3, isNew: true, isEarned: true },
+    { name: 'High roller', description: 'Win 50 games', progress: 4, goal: 50, isNew: false, isEarned: false },
+  ],
+};
+
+test('an invite link only asks for a name, and joins the lobby', async () => {
+  responses['standoff/join/ABCD'] = [200, { ...lobby, isHost: false, you: 1 }];
+  open('/standoff?join=ABCD');
+  expect(screen.queryByRole('button', { name: 'Play solo' })).not.toBeInTheDocument();
+  fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'sam' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Join game ABCD' }));
+  expect(await screen.findByText(/Waiting for the host/)).toBeInTheDocument();
+  expect(bodyOf('/join/ABCD')).toEqual({ name: 'sam' });
+  expect(localStorage.getItem('player-name')).toBe('sam');
+});
+
+test('the lobby shows a QR code only when other devices can reach the arcade', async () => {
+  responses['standoff/host'] = [200, lobby];
+  localStorage.setItem('player-name', 'casey');
+  const { unmount } = open('/standoff');
+  fireEvent.click(await screen.findByRole('button', { name: 'Host a game' }));
+  expect(await screen.findByText(/only works in another window/)).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument();
+  unmount();
+
+  responses['standoff/ABCD/seat-1'] = [200, lobby];
+  responses['/network-address'] = [200, { origin: 'http://192.168.1.20:3000' }];
+  open('/standoff');
+  expect(await screen.findByRole('img', { name: /QR code/ })).toBeInTheDocument();
+  expect(screen.getByLabelText('Invite link')).toHaveValue('http://192.168.1.20:3000/standoff?join=ABCD');
+});
+
+test('the daily deal is kept apart from the ordinary game and shows what was earned', async () => {
+  responses['auth/me'] = [200, { username: 'casey' }];
+  responses['solitaire/daily'] = [200, { ...solitaire, id: 'daily-1', won: true, moves: 118 }];
+  responses['solitaire/daily/scores'] = [200, [{ username: 'sam', moves: 101 }]];
+  responses.stats = [200, stats];
+  open('/solitaire?daily=1');
+  expect(await screen.findByText('Daily deal')).toBeInTheDocument();
+  expect(await screen.findByText('On a roll')).toBeInTheDocument();
+  expect(screen.queryByText('High roller')).not.toBeInTheDocument();
+  expect(await screen.findByText('101')).toBeInTheDocument();
+  expect(localStorage.getItem('solitaire-daily-game')).toBe('daily-1');
+  expect(localStorage.getItem('solitaire-game')).toBeNull();
+});
+
+test('players can look up their record', async () => {
+  responses['auth/me'] = [200, { username: 'casey' }];
+  responses.stats = [200, stats];
+  open('/');
+  fireEvent.click(await screen.findByRole('link', { name: 'casey' }));
+  expect(await screen.findByText('Achievements (1 of 2)')).toBeInTheDocument();
+  expect(screen.getByText('5 days')).toBeInTheDocument();
+  expect(screen.getByText('4/50')).toBeInTheDocument();
 });

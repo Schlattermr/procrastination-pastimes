@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BackendAPI.Controllers;
 
-public class StandoffController(RoomManager<StandoffGame> rooms, WinRecorder wins)
-    : RoomController<StandoffGame>(rooms, wins, "Standoff")
+public class StandoffController(RoomManager<StandoffGame> rooms, ResultRecorder results)
+    : RoomController<StandoffGame>(rooms, results, "Standoff")
 {
     [HttpPost("{code}/{seatId:guid}/play")]
     public Task<IActionResult> Play(string code, Guid seatId, StandoffPlayDto play) =>

@@ -29,6 +29,8 @@ LocalDB is Windows-only. On macOS or Linux, ask the user which SQL Server to use
 3. Only if it doesn't exist, create it:
    - `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -Q "CREATE DATABASE CSCE361"`
    - `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -i csce361.sql`
+4. Always bring it up to date, which only adds what is missing:
+   `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -i csce361-updates.sql`
 
 Never run `csce361.sql` against a database that already has tables, and never drop an existing database without asking.
 

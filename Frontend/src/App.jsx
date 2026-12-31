@@ -10,6 +10,7 @@ import AuthPage from './components/AuthPage';
 import BlackjackGame from './components/BlackjackGame';
 import Homepage from './components/Homepage';
 import PokerGame from './components/PokerGame';
+import RecordPage from './components/Progress';
 import SolitaireGame from './components/SolitaireGame';
 import StandoffGame from './components/StandoffGame';
 import { GAMES } from './games';
@@ -56,7 +57,7 @@ const NavBar = () => {
         <SoundButton />
         {username ? (
           <>
-            <span className="nav-name">{username}</span>
+            <FlowLink to="/record" className="nav-name">{username}</FlowLink>
             <button className="button quiet" onClick={logOut}>Log out</button>
           </>
         ) : (
@@ -78,6 +79,7 @@ const App = () => (
           <Route path="/homepage" element={<Homepage />} />
           <Route path="/login" element={<AuthPage key="login" mode="login" />} />
           <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+          <Route path="/record" element={<RecordPage />} />
           <Route path="/standoff" element={<StandoffGame />} />
           <Route path="/blackjack" element={<BlackjackGame />} />
           <Route path="/poker" element={<PokerGame />} />

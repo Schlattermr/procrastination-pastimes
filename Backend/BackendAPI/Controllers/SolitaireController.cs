@@ -1,3 +1,4 @@
+using Accessors;
 using BackendAPI.DTOs;
 using Engines;
 using Managers;
@@ -8,8 +9,11 @@ namespace BackendAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class SolitaireController(GameManager<SolitaireGame> games, WinRecorder wins) : ControllerBase
+public class SolitaireController(GameManager<SolitaireGame> games, ResultRecorder results, ResultAccessor scores, IConfiguration configuration,
+    ILogger<SolitaireController> logger) : ControllerBase
 {
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
+
     [HttpPost]
     [EnableRateLimiting("newGame")]
     public IActionResult Create()
@@ -18,8 +22,33 @@ public class SolitaireController(GameManager<SolitaireGame> games, WinRecorder w
         return Ok(View(id, game));
     }
 
+    /// <summary>Starts today's deal, which is the same for everyone</summary>
+    [HttpPost("daily")]
+    [EnableRateLimiting("newGame")]
+    public IActionResult CreateDaily()
+    {
+        var (id, game) = games.Add(DailyDeal.For(Today));
+        return Ok(View(id, game));
+    }
+
+    [HttpGet("daily/scores")]
+    public async Task<IActionResult> DailyScores()
+    {
+        try
+        {
+            return Ok(await scores.GetDailyScoresAsync(Today, configuration.GetConnectionString("DefaultConnection")!));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to load the daily scores");
+            return StatusCode(500, "Today's scores aren't available right now.");
+        }
+    }
+
+    // Yesterday's daily deal can be finished, but not opened again
     [HttpGet("{id:guid}")]
-    public Task<IActionResult> Get(Guid id) => Update(id, _ => true);
+    public async Task<IActionResult> Get(Guid id) =>
+        games.Find(id)?.Daily < Today ? NotFound("That daily deal is over.") : await Update(id, _ => true);
 
     [HttpPost("{id:guid}/draw")]
     public Task<IActionResult> Draw(Guid id) => Update(id, game => game.Draw());
@@ -57,7 +86,7 @@ public class SolitaireController(GameManager<SolitaireGame> games, WinRecorder w
 
         if (justWon)
         {
-            await wins.RecordAsync(User, "Solitaire");
+            await results.RecordAsync(User, "Solitaire", true, game.Moves, game.Daily);
         }
         return Ok(view);
     }
@@ -65,6 +94,7 @@ public class SolitaireController(GameManager<SolitaireGame> games, WinRecorder w
     private static object View(Guid id, SolitaireGame game) => new
     {
         id,
+        daily = game.Daily,
         stockCount = game.Stock.Count(),
         discardCount = game.Discard.Count(),
         discard = CardDto.From(game.Discard.LastCard()),

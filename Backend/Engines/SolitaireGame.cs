@@ -14,6 +14,9 @@ public class SolitaireGame : SolitaireRules
     public IReadOnlyList<TableauPile> Tableaus { get; }
     public IReadOnlyList<FoundationPile> Foundations { get; }
     public int Moves { get; private set; }
+
+    /// <summary>The day this was the daily deal, or null for an ordinary game</summary>
+    public DateOnly? Daily { get; }
     public bool CanUndo => history.Count > 0 && !WinSolitaire();
 
     // Once every card is face up and the stock is used, the rest is just clicking
@@ -22,11 +25,14 @@ public class SolitaireGame : SolitaireRules
 
     private IEnumerable<Pile> AllPiles => [.. Tableaus, .. Foundations, Stock, Discard];
 
-    public SolitaireGame()
+    public SolitaireGame() : this(Deck.NewShuffled(GameType.Solitaire)) { }
+
+    public SolitaireGame(List<Card> cards, DateOnly? daily = null)
     {
+        Daily = daily;
         Tableaus = [Tableau1, Tableau2, Tableau3, Tableau4, Tableau5, Tableau6, Tableau7];
         Foundations = [FoundationClubs, FoundationDiamonds, FoundationHearts, FoundationSpades];
-        CreateBoard();
+        CreateBoard(cards);
     }
 
     /// <summary>Turns over the next stock card, or recycles the discard when the stock is empty</summary>

@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BackendAPI.Controllers;
 
-public class PokerController(RoomManager<PokerGame> rooms, WinRecorder wins)
-    : RoomController<PokerGame>(rooms, wins, "Poker")
+public class PokerController(RoomManager<PokerGame> rooms, ResultRecorder results)
+    : RoomController<PokerGame>(rooms, results, "Poker")
 {
     [HttpPost("{code}/{seatId:guid}/act")]
     public Task<IActionResult> Act(string code, Guid seatId, PokerActionDto move) =>

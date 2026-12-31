@@ -7,6 +7,7 @@ import { FlowLink } from '../PageFlow';
 import ArcadeTour from './ArcadeTour';
 import GameScores from './GameScores';
 import PlayingCard from './PlayingCard';
+import { Streak } from './Progress';
 
 let poweredOn = false; // The lights only come on once per visit
 
@@ -32,6 +33,7 @@ const FlatFloor = ({ leaders }) => {
   return (
     <div className={`home ${startUp ? 'power-on' : ''}`}>
       <h1>Procrastination Pastimes</h1>
+      <div className="daily"><Streak /><FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink></div>
       <div className="floor">
         {GAMES.map(({ name, slug, path, blurb, cards }) => (
           <section className={`cabinet ${slug} ${state?.from === path ? 'zooms' : ''}`} data-path={path} key={slug}>

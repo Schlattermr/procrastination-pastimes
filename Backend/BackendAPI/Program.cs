@@ -26,16 +26,25 @@ builder.Services.AddDbContext<AppDBContext>(options => options.UseSqlServer(conn
 // Register UserAccessor as a scoped service.
 builder.Services.AddScoped<UserAccessor>();
 builder.Services.AddScoped<LeaderboardAccessor>();
-builder.Services.AddScoped<WinRecorder>();
+builder.Services.AddScoped<ResultRecorder>();
+builder.Services.AddSingleton<ResultAccessor>();
+builder.Services.AddSingleton<SavedGameAccessor>();
 
-// Games in progress are kept in memory.
-builder.Services.AddSingleton<GameManager<SolitaireGame>>();
-builder.Services.AddSingleton<GameManager<BlackjackGame>>();
-builder.Services.AddSingleton<RoomManager<StandoffGame>>();
-builder.Services.AddSingleton<RoomManager<PokerGame>>();
+// Games in progress are kept in memory, and GameSaver copies them to the database.
+AddPersistent(new GameManager<SolitaireGame>());
+AddPersistent(new GameManager<BlackjackGame>());
+AddPersistent(new RoomManager<StandoffGame>());
+AddPersistent(new RoomManager<PokerGame>());
+builder.Services.AddHostedService<GameSaver>();
+
+void AddPersistent<T>(T store) where T : class, IPersistent
+{
+    builder.Services.AddSingleton(store);
+    builder.Services.AddSingleton<IPersistent>(store);
+}
 
 // Session cookie issued at login. It stops working at logout, even if someone copied it.
-builder.Services.AddSingleton(new LoginSessions(TimeProvider.System));
+AddPersistent(new LoginSessions(TimeProvider.System));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {

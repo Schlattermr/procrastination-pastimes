@@ -11,7 +11,7 @@ namespace BackendAPI.Controllers;
 // and several windows of the same browser can each have their own seat.
 [ApiController]
 [Route("api/[controller]")]
-public abstract class RoomController<TGame>(RoomManager<TGame> rooms, WinRecorder wins, string gameName) : ControllerBase
+public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultRecorder results, string gameName) : ControllerBase
     where TGame : class, ITableGame<TGame>
 {
     /// <summary>What one player may see. Never include hidden cards that aren't theirs.</summary>
@@ -71,21 +71,21 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, WinRecorde
         return true;
     });
 
-    /// <summary>Does something in the game for one player, and saves the win if that finishes a solo game</summary>
+    /// <summary>Does something in the game for one player, and saves the result if that finishes a solo game</summary>
     protected async Task<IActionResult> PlayAsync(string code, Guid seatId, Func<TGame, int, bool> action, string error)
     {
-        var wonSolo = false;
+        bool? wonSolo = null;
         var result = Update(code, seatId, (room, seat) =>
         {
             var played = room.Play(seat, action);
-            // Nothing can be played after the game ends, so this is only true once per game
-            wonSolo = played && room.IsSolo && room.Game!.Winners is [var winner] && room.Seats[winner] == seat;
+            // Nothing can be played after the game ends, so this only happens once per game
+            if (played && room.IsSolo && room.IsFinished) wonSolo = room.Game!.Winners is [var winner] && room.Seats[winner] == seat;
             return played;
         }, error);
 
-        if (wonSolo)
+        if (wonSolo is { } won)
         {
-            await wins.RecordAsync(User, gameName);
+            await results.RecordAsync(User, gameName, won);
         }
         return result;
     }

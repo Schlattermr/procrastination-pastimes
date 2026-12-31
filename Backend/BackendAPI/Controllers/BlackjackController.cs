@@ -8,7 +8,7 @@ namespace BackendAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class BlackjackController(GameManager<BlackjackGame> games, WinRecorder wins) : ControllerBase
+public class BlackjackController(GameManager<BlackjackGame> games, ResultRecorder results) : ControllerBase
 {
     [HttpPost]
     [EnableRateLimiting("newGame")]
@@ -45,21 +45,21 @@ public class BlackjackController(GameManager<BlackjackGame> games, WinRecorder w
         }
 
         object view;
-        bool justWon;
+        bool justEnded;
         lock (game)
         {
-            var wonBefore = game.IsWon;
+            var overBefore = game.IsWon || game.IsLost;
             if (!action(game))
             {
                 return BadRequest("You can't do that right now.");
             }
-            justWon = !wonBefore && game.IsWon;
+            justEnded = !overBefore && (game.IsWon || game.IsLost);
             view = View(id, game);
         }
 
-        if (justWon)
+        if (justEnded)
         {
-            await wins.RecordAsync(User, "Blackjack");
+            await results.RecordAsync(User, "Blackjack", game.IsWon);
         }
         return Ok(view);
     }

@@ -1,0 +1,29 @@
+-- Changes to the database since csce361.sql. Run this after it, and again whenever it changes: it only adds what is missing.
+USE CSCE361;
+GO
+
+-- games in progress and logins, so they survive a restart of the API
+IF OBJECT_ID('SavedGames') IS NULL
+CREATE TABLE SavedGames (
+    Kind NVARCHAR(50) NOT NULL,
+    Id NVARCHAR(64) NOT NULL,
+    Data VARBINARY(MAX) NOT NULL,
+    SavedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    PRIMARY KEY (Kind, Id)
+);
+GO
+
+-- every game a logged-in player finished
+IF OBJECT_ID('GameResults') IS NULL
+CREATE TABLE GameResults (
+    ResultId INT PRIMARY KEY IDENTITY(1,1),
+    UserId INT NOT NULL FOREIGN KEY REFERENCES Users(UserId),
+    GameId INT NOT NULL FOREIGN KEY REFERENCES Games(GameId),
+    Won BIT NOT NULL,
+    Moves INT NULL, -- Solitaire only
+    DailyDate DATE NULL, -- the day of the daily deal, if it was one
+    PlayedOn DATE NOT NULL,
+    INDEX IX_GameResults_User (UserId, ResultId),
+    INDEX IX_GameResults_Daily (DailyDate, Moves)
+);
+GO
