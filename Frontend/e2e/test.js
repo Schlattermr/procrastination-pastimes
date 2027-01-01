@@ -1,7 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test as base } from '@playwright/test';
 
 export { expect } from '@playwright/test';
@@ -17,7 +16,7 @@ const LIMITS = {
   games: { perMinute: 30, perTest: 10, url: /\/api\/(\w+\/(solo|host|join\/\w+)|solitaire(\/daily)?|minesweeper\/[a-z]+|blackjack|videopoker|twentyfortyeight)$/ },
   logins: { perMinute: 20, perTest: 6, url: /\/api\/auth\/(login|register)$/ },
 };
-const FILE = join(tmpdir(), 'arcade-e2e-requests.json');
+const FILE = fileURLToPath(new URL('../node_modules/.e2e-requests.json', import.meta.url));
 const recent = () => {
   try {
     return JSON.parse(readFileSync(FILE, 'utf8')).filter(({ at }) => at > Date.now() - 61_000);
