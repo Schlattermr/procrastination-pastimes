@@ -142,7 +142,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         // After two draw cards that reverse, what is pending is back at whoever played them
         var again = card.Face is HouseFace.Ten or HouseFace.Encore
             || (card.Reverses && count == 2)
-            || (two && card.Face is HouseFace.Detour or HouseFace.UTurn);
+            || (two && card.Face == HouseFace.Detour);
         if (again) return;
 
         switch (card.Face)

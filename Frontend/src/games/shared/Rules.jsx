@@ -302,7 +302,7 @@ const RULES = {
       <HouseRule cards={[['Ten', 'Pink']]} name="Ten">Play again.</HouseRule>
       <HouseRule cards={[['Detour', 'Purple']]} name="Detour">The next player loses their turn. With two players, you play again.</HouseRule>
       <HouseRule cards={[['Encore', 'Teal']]} name="Encore">Play again.</HouseRule>
-      <HouseRule cards={[['UTurn', 'Orange']]} name="U-turn">Turns the direction around. With two players, you play again.</HouseRule>
+      <HouseRule cards={[['UTurn', 'Orange']]} name="U-turn">Turns the direction around. With only two players left, the other one is next as usual, and it just changes which way a zero passes the hands.</HouseRule>
       <HouseRule cards={[['CleanSweep', 'Pink']]} name="Clean sweep">Throw away all your cards of its color.</HouseRule>
       <HouseRule cards={[['WildSweep']]} name="Wild sweep">Throw away all your cards of a color you choose.</HouseRule>
       <HouseRule cards={[['ColorHunt']]} name="Color hunt">The next player names a color, draws until it turns up, and loses their turn.</HouseRule>

@@ -102,11 +102,30 @@ public class HouseOfAndersonTests
     }
 
     [Fact]
-    public void UTurnIsAnotherTurnForTwoPlayers()
+    public void UTurnOnlyTurnsTheDirectionForTwoPlayers()
     {
         var game = Everyone(2, C(UTurn, Pink));
-        game.Play(0, new(C(UTurn, Pink)));
+        Assert.True(game.Play(0, new(C(UTurn, Pink))));
+        Assert.Equal(1, game.CurrentSeat);
+        Assert.False(game.IsClockwise);
+
+        game = Everyone(2, C(Detour, Pink)); // Unlike this one
+        Assert.True(game.Play(0, new(C(Detour, Pink))));
         Assert.Equal(0, game.CurrentSeat);
+    }
+
+    [Fact]
+    public void UTurnWithTwoPlayersLeftChangesWhereAZeroPassesTheHands()
+    {
+        var game = Start([[C(WildDrawEleven), C(WildDrawEleven), C(UTurn, Purple)], [], [C(Three, Purple), C(Zero, Purple), C(Nine, Orange)]]);
+        game.Play(0, new(C(WildDrawEleven), 2, Purple));
+        game.Draw(1); // Out
+        Assert.True(game.Play(2, new(C(Three, Purple))));
+        Assert.True(game.Play(0, new(C(UTurn, Purple))));
+        Assert.Equal(2, game.CurrentSeat);
+        Assert.True(game.Play(2, new(C(Zero, Purple))));
+        Assert.Contains(C(Nine, Orange), game.Hand(1)); // The other way round, 0 would have got it
+        Assert.True(game.IsOut(0));
     }
 
     [Fact]
