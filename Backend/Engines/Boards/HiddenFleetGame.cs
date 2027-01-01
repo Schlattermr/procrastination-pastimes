@@ -3,14 +3,14 @@ namespace Engines;
 /// <param name="Cell">Its left or top end, counted row by row from the top left</param>
 public record Ship(int Size, int Cell, bool Across)
 {
-    public IEnumerable<int> Cells => Enumerable.Range(0, Size).Select(i => Cell + i * (Across ? 1 : BattleshipGame.Size));
+    public IEnumerable<int> Cells => Enumerable.Range(0, Size).Select(i => Cell + i * (Across ? 1 : HiddenFleetGame.Size));
 }
 
 /// <summary>
-/// Battleship for two players. Both hide five ships on a board of ten by ten, and take turns calling a shot.
+/// Hidden Fleet for two players. Both hide five ships on a board of ten by ten, and take turns calling a shot.
 /// The first to sink the whole other fleet wins.
 /// </summary>
-public class BattleshipGame : ITableGame<BattleshipGame>
+public class HiddenFleetGame : ITableGame<HiddenFleetGame>
 {
     public const int Size = 10;
     public static readonly IReadOnlyList<int> ShipSizes = [5, 4, 3, 3, 2];
@@ -34,9 +34,9 @@ public class BattleshipGame : ITableGame<BattleshipGame>
     public bool IsOver => Winners.Count > 0;
     public IReadOnlyList<int> Winners => IsPlacing ? [] : Enumerable.Range(0, 2).Where(seat => fleets[1 - seat].All(ship => IsSunk(ship, 1 - seat))).ToList();
 
-    public BattleshipGame(int firstSeat = 0) => turn = firstSeat;
+    public HiddenFleetGame(int firstSeat = 0) => turn = firstSeat;
 
-    public static BattleshipGame Create(int players, int firstSeat) => new(firstSeat);
+    public static HiddenFleetGame Create(int players, int firstSeat) => new(firstSeat);
     public bool IsActive(int seat) => true; // Nobody is knocked out
 
     public bool IsHit(int owner, int cell) => fleets[owner].Any(ship => ship.Cells.Contains(cell));

@@ -167,7 +167,7 @@ const RULES = {
       </ol>
     </>
   ),
-  connectfour: () => (
+  fourinarow: () => (
     <>
       <h3>Goal</h3>
       <p>Be the first to get four of your discs in a row: across, up and down, or diagonally.</p>
@@ -194,7 +194,7 @@ const RULES = {
       <p>It&apos;s a draw after 40 turns each in which nobody jumps or moves an ordinary piece.</p>
     </>
   ),
-  battleship: () => (
+  hiddenfleet: () => (
     <>
       <h3>Goal</h3>
       <p>Sink the other fleet before yours is gone.</p>

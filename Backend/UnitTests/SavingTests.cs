@@ -81,9 +81,9 @@ public class SavingTests
         PlayToTheEnd(DominoesGame.Create(Math.Min(players, 4), 0), game => game.NextRound());
         PlayToTheEnd(AllFivesGame.Create(Math.Min(players, 4), 0), game => game.NextRound());
         PlayToTheEnd(FortyTwoGame.Create(4, 0), game => game.NextHand());
-        PlayToTheEnd(ConnectFourGame.Create(2, 0), _ => { });
+        PlayToTheEnd(FourInARowGame.Create(2, 0), _ => { });
         PlayToTheEnd(CheckersGame.Create(2, 0), _ => { });
-        PlayToTheEnd(BattleshipGame.Create(2, 0), _ => { });
+        PlayToTheEnd(HiddenFleetGame.Create(2, 0), _ => { });
     }
 
     private static void PlayToTheEnd<T>(T game, Action<T> between) where T : class, ITableGame<T>
@@ -111,7 +111,7 @@ public class SavingTests
     [Fact]
     public void ManyRoomsFitAtOnce()
     {
-        var rooms = new RoomManager<ConnectFourGame>();
+        var rooms = new RoomManager<FourInARowGame>();
         var first = rooms.Create(isSolo: true);
         for (var i = 0; i < 4000; i++) rooms.Create(isSolo: true);
         Assert.Same(first, rooms.Find(first.Code));

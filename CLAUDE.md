@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-An arcade with four rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and House of Anderson for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Connect Four, Checkers and Battleship for two; Minesweeper and 2048 for one) and dominoes (Dominoes, All Fives, Mexican Train and 42): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
+An arcade with four rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and House of Anderson for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Four in a Row, Checkers and Hidden Fleet for two; Minesweeper and 2048 for one) and dominoes (Dominoes, All Fives, Mexican Train and 42): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
 
 ## Commands
 
@@ -29,6 +29,7 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/hooks/useGame.js` (one-player games) and `useRoom.js` (room games, polls every second in multiplayer; `useReveal` keeps a finished round on screen for a moment): all server requests go through `api.js`
 - `Frontend/src/games/shared/Invite.jsx`: invite link and QR code. `/network-address` in `vite.config.js` tells it the address other devices can reach
 - `Frontend/src/pages/RecordPage.jsx`: the record page, and what a player earned after a game
+- `Frontend/src/pages/LegalPage.jsx`: privacy policy, terms and refund policy. They describe what the code really does, so change them (and `UPDATED`) along with anything that is stored, logged, sent elsewhere or sold. `Frontend/src/legal.js` has the owner's details, and the pages are marked as drafts until those are filled in
 - `Frontend/src/components/Featured.jsx`: the poster for House of Anderson on both homepages
 - `Frontend/src/components/Failure.jsx`: catches a page that crashes, so the rest of the site stays. `Close.jsx`: the close button (and Escape) of the pages on top of the arcade, such as the login and the record
 - `Frontend/src/games/shared/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
@@ -69,6 +70,7 @@ Stop a running API before building the solution; it locks its own output files.
 - Changing the fields of a game class drops the saved games of that kind at the next start; the frontend then starts a new one. Without the `SavedGames` table games still work, but don't survive a restart. Guests can play, but only logged-in players' wins are saved.
 - Standoff is a variation on War in which players choose their cards. Its rules are described on `StandoffGame` and on its rules card (`Rules.jsx`).
 - House of Anderson runs on a clock, because people act out of turn (jumping in): `ITableGame.Tick` and `IsWaiting` give the computer its time, `game.live` in the view makes the browser poll twice a second even in solo games, and a game can end during a poll. Tests use `PassTime` instead of waiting. Its name, card designs and wording are our own: never use the names or art of the commercial game it resembles.
+- Four in a Row and Hidden Fleet are named that way because the better-known names are trademarks. Check the name of a new game before using it.
 - 42 is played in teams (`ITableGame.HasTeams`): players 1 and 3 against 2 and 4. `GameRoom.Start` seats two friends as partners.
 - `games/dominoes/layout.js` works out where the tiles of a line lie; a test checks that none overlap.
 - Per IP address and minute: 20 login/register requests and 30 new or joined games.

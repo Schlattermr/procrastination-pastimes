@@ -54,8 +54,8 @@ const CASINO_GAMES = [
 
 const BOARD_GAMES = [
   {
-    name: 'Connect Four', slug: 'connectfour', path: '/connectfour', topper: 'four', seats: [2, 2],
-    blurb: 'Drop your discs and get four in a row, against the computer or a friend.',
+    name: 'Four in a Row', slug: 'fourinarow', path: '/fourinarow', topper: 'four', seats: [2, 2],
+    blurb: 'Drop your discs and line up four of them, against the computer or a friend.',
     cards: [{ sprite: 'disc', color: '#d92b2b' }, { sprite: 'disc', color: '#e59a00' }, { sprite: 'disc', color: '#d92b2b' }],
   },
   {
@@ -64,7 +64,7 @@ const BOARD_GAMES = [
     cards: [{ sprite: 'disc', color: '#171225' }, { sprite: 'queen', color: '#c81d25' }],
   },
   {
-    name: 'Battleship', slug: 'battleship', path: '/battleship', topper: 'ship', seats: [2, 2],
+    name: 'Hidden Fleet', slug: 'hiddenfleet', path: '/hiddenfleet', topper: 'ship', seats: [2, 2],
     blurb: 'Hide your fleet, and find theirs first. Against the computer or a friend.',
     cards: [{ sprite: 'ship', color: '#33507a' }, { sprite: 'blast', color: '#d92b2b' }],
   },

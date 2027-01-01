@@ -106,6 +106,7 @@ const AuthPage = ({ mode }) => {
           <p>Capitals, numbers and symbols are welcome but not required. The longest is 72 characters.</p>
         </div>
       )}
+      {registering && <p className="hint">By creating an account you agree to the <Link to="/terms" target="_blank">terms</Link>. The <Link to="/privacy" target="_blank">privacy policy</Link> says what we keep.</p>}
       <button className="button" disabled={busy}>{registering ? 'Create account' : 'Log in'}</button>
       <p role="alert" className="error">{message}</p>
       {registering ? (

@@ -4,7 +4,7 @@ import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 
 const SIZE = 10;
 const CELLS = Array.from({ length: SIZE * SIZE }, (_, i) => i);
-const NAMES = { 5: 'Carrier', 4: 'Battleship', 3: 'Cruiser', 2: 'Destroyer' };
+const NAMES = { 5: 'Carrier', 4: 'Dreadnought', 3: 'Cruiser', 2: 'Destroyer' };
 const cellName = (cell) => `${'ABCDEFGHIJ'[Math.floor(cell / SIZE)]}${(cell % SIZE) + 1}`;
 
 const cellsOf = ({ size, cell, across }) => Array.from({ length: size }, (_, i) => cell + i * (across ? 1 : SIZE));
@@ -97,7 +97,7 @@ const Placing = ({ game, send, sending, waitingFor }) => {
   );
 };
 
-const BattleshipTable = ({ room, act, leave, error }) => {
+const HiddenFleetTable = ({ room, act, leave, error }) => {
   const { game, players, you, over } = room;
   const [sending, setSending] = useState(false);
   const other = 1 - you;
@@ -119,7 +119,7 @@ const BattleshipTable = ({ room, act, leave, error }) => {
   const [mine, theirs] = [game.shots.at(-1), game.theirShots.at(-1)];
 
   return (
-    <Cabinet game="battleship" title="Battleship" outcome={over ? outcome : null} options={<button className="button quiet" onClick={leave}>Leave</button>}>
+    <Cabinet game="hiddenfleet" title="Hidden Fleet" outcome={over ? outcome : null} options={<button className="button quiet" onClick={leave}>Leave</button>}>
       {error && <p className="error" role="alert">{error}</p>}
       {game.placing ? <Placing game={game} send={send} sending={sending} waitingFor={nameOf(other)} /> : (
         <>
@@ -152,5 +152,5 @@ const BattleshipTable = ({ room, act, leave, error }) => {
   );
 };
 
-const BattleshipGame = () => <RoomGame name="battleship" title="Battleship" Table={BattleshipTable} />;
-export default BattleshipGame;
+const HiddenFleetGame = () => <RoomGame name="hiddenfleet" title="Hidden Fleet" Table={HiddenFleetTable} />;
+export default HiddenFleetGame;

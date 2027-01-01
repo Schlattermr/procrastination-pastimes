@@ -47,9 +47,9 @@
 
 .anderson { --paint: #e2692c; --trim: #6b2409; --on-paint: #2a0f04; --glass: #251a35; }
 
-.connectfour { --paint: #2563c9; --trim: #12357a; --on-paint: #fff6dc; --glass: #0d1f42; }
+.fourinarow { --paint: #2563c9; --trim: #12357a; --on-paint: #fff6dc; --glass: #0d1f42; }
 .checkers { --paint: #b5382c; --trim: #5d1710; --on-paint: #fff6dc; --glass: #2b1512; }
-.battleship { --paint: #4d6f96; --trim: #263b55; --on-paint: #fff6dc; --glass: #0c2236; }
+.hiddenfleet { --paint: #4d6f96; --trim: #263b55; --on-paint: #fff6dc; --glass: #0c2236; }
 .minesweeper { --paint: #8fa83a; --trim: #47561a; --on-paint: #171c06; --glass: #1d2411; }
 .twenty48 { --paint: #e8833a; --trim: #83410f; --on-paint: #2a1303; --glass: #2f1c0e; }
 
@@ -339,6 +339,14 @@ label small { font-size: 0.9375rem; font-weight: 500; color: var(--text-soft); }
 .settings-list > .muted { padding: 6px 0; font-size: 1rem; }
 .reset { margin-top: 26px; }
 
+/* The privacy policy, terms and refund policy */
+.legal.auth { max-width: 720px; }
+.legal h2 { margin: 12px 0 -6px; }
+.legal ul { display: grid; gap: 8px; margin: 0; padding-left: 1.3em; }
+.legal .draft { padding: 12px 14px; border-radius: 6px; background: var(--amber); color: var(--ink); }
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; }
+.legal-links a { line-height: 44px; }
+
 /* A player's own record */
 .record.auth { max-width: 620px; }
 .record h1 { overflow-wrap: anywhere; }
@@ -600,7 +608,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .needs { min-width: 34px; padding: 4px; border-radius: 6px; background: var(--paper); color: var(--ink); font: 1rem/1.4 var(--pixel); text-align: center; }
 .open-flag { padding: 0 8px; border-radius: 99px; background: var(--amber); color: var(--ink); font-size: 0.9375rem; font-weight: 700; }
 
-/* Connect Four */
+/* Four in a Row */
 .disc { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, transparent 46%, rgb(0 0 0 / 22%) 48% 54%, transparent 56%) var(--disc); box-shadow: inset 0 3px 3px rgb(255 255 255 / 35%), inset 0 -4px 5px rgb(0 0 0 / 30%); }
 .seat-0 { --disc: #df3030; } .seat-1 { --disc: #ffc02e; }
 .tally .disc, .tally .checker { display: inline-block; width: 1.3em; margin-right: 0.6em; vertical-align: -0.3em; }
@@ -630,7 +638,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .checker.moved { position: relative; z-index: 3; animation: slide-in 340ms 90ms var(--ease-in-out) backwards; }
 @keyframes slide-in { from { transform: translate(calc(var(--dx) * 125%), calc(var(--dy) * 125%)); } }
 
-/* Battleship */
+/* Hidden Fleet */
 .seas { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; max-width: 860px; margin: 0 auto; }
 .seas h2 { margin-bottom: 10px; font-size: 1.15rem; overflow-wrap: anywhere; }
 .sea { display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr); width: min(100%, 460px, calc(100dvh - 330px)); min-width: min(100%, 290px); aspect-ratio: 1; margin: 0 auto; border-radius: 6px; overflow: hidden; background: linear-gradient(160deg, #1d5f8f, #123f68); box-shadow: 0 0 0 4px #0b1a2e, 0 14px 18px rgb(0 0 0 / 45%); touch-action: manipulation; }
@@ -710,6 +718,8 @@ select.level.level.level { width: auto; min-height: 44px; }
 .overview { flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; }
 .overview h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } /* The sign on the wall says it */
 .overview .button { font-size: 1.25rem; }
+.overview .legal-links { padding-inline: 20px; border-radius: 22px; background: rgb(8 12 30 / 82%); }
+@media (max-height: 700px) { .overview .legal-links { display: none; } } /* They are in the settings too */
 .stops { position: absolute; inset: auto 12px 18px; display: flex; justify-content: center; align-items: center; gap: 4px; pointer-events: none; }
 .stops > * { pointer-events: auto; }
 .stops .step { flex: none; width: 48px; min-height: 48px; padding: 0; margin-inline: 14px; }

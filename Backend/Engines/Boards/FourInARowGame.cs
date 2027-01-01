@@ -1,10 +1,10 @@
 namespace Engines;
 
 /// <summary>
-/// Connect Four for two players. Drop a disc in one of seven columns; the first to get four in a row, in any direction, wins.
+/// Four in a Row for two players. Drop a disc in one of seven columns; the first to get four in a row, in any direction, wins.
 /// A full board without four in a row is a draw.
 /// </summary>
-public class ConnectFourGame : ITableGame<ConnectFourGame>
+public class FourInARowGame : ITableGame<FourInARowGame>
 {
     public const int Columns = 7;
     public const int Rows = 6;
@@ -27,9 +27,9 @@ public class ConnectFourGame : ITableGame<ConnectFourGame>
     public bool IsOver => WinningLine.Count > 0 || !cells.Contains(Empty);
     public IReadOnlyList<int> Winners => !IsOver ? [] : WinningLine is [var cell, ..] ? [cells[cell]] : [0, 1];
 
-    public ConnectFourGame(int firstSeat = 0) => turn = firstSeat;
+    public FourInARowGame(int firstSeat = 0) => turn = firstSeat;
 
-    public static ConnectFourGame Create(int players, int firstSeat) => new(firstSeat);
+    public static FourInARowGame Create(int players, int firstSeat) => new(firstSeat);
     public bool IsActive(int seat) => true; // Nobody is knocked out
 
     public bool Drop(int seat, int column)

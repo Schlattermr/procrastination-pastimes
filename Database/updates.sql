@@ -31,10 +31,15 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Leaderboards_User')
 CREATE INDEX IX_Leaderboards_User ON Leaderboards (UserId, GameId) INCLUDE (Wins);
 GO
 
+-- two games have new names, and keep everyone's wins. This has to come before the games are added below.
+UPDATE Games SET GameName = 'Four in a Row' WHERE GameName = 'Connect Four' AND NOT EXISTS (SELECT 1 FROM Games WHERE GameName = 'Four in a Row');
+UPDATE Games SET GameName = 'Hidden Fleet' WHERE GameName = 'Battleship' AND NOT EXISTS (SELECT 1 FROM Games WHERE GameName = 'Hidden Fleet');
+GO
+
 -- more games
 INSERT INTO Games (GameName)
 SELECT GameName FROM (VALUES ('Crazy Eights'), ('Memory Match'), ('Hearts'), ('Video Poker'),
-    ('Connect Four'), ('Checkers'), ('Battleship'), ('Minesweeper'), ('2048'),
+    ('Four in a Row'), ('Checkers'), ('Hidden Fleet'), ('Minesweeper'), ('2048'),
     ('Dominoes'), ('All Fives'), ('Mexican Train'), ('42'),
     ('House of Anderson')) AS added(GameName)
 WHERE GameName NOT IN (SELECT GameName FROM Games);

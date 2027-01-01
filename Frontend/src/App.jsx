@@ -15,14 +15,15 @@ import HouseOfAndersonGame from './games/cards/HouseOfAndersonGame';
 import Homepage from './pages/Homepage';
 import MemoryGame from './games/cards/MemoryGame';
 import PokerGame from './games/cards/PokerGame';
+import LegalPage from './pages/LegalPage';
 import RecordPage from './pages/RecordPage';
 import Settings, { MuteButton, Sounds } from './components/Settings';
 import SolitaireGame from './games/cards/SolitaireGame';
 import StandoffGame from './games/cards/StandoffGame';
 import VideoPokerGame from './games/cards/VideoPokerGame';
-import BattleshipGame from './games/boards/BattleshipGame';
+import HiddenFleetGame from './games/boards/HiddenFleetGame';
 import CheckersGame from './games/boards/CheckersGame';
-import ConnectFourGame from './games/boards/ConnectFourGame';
+import FourInARowGame from './games/boards/FourInARowGame';
 import MinesweeperGame from './games/boards/MinesweeperGame';
 import TwentyFortyEightGame from './games/boards/TwentyFortyEightGame';
 import { AllFivesGame, DominoesGame } from './games/dominoes/DominoMatch';
@@ -87,6 +88,9 @@ const Pages = () => {
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/record" element={<RecordPage />} />
+        <Route path="/privacy" element={<LegalPage key="privacy" name="privacy" />} />
+        <Route path="/terms" element={<LegalPage key="terms" name="terms" />} />
+        <Route path="/refunds" element={<LegalPage key="refunds" name="refunds" />} />
         <Route path="/standoff" element={<StandoffGame />} />
         <Route path="/blackjack" element={<BlackjackGame />} />
         <Route path="/poker" element={<PokerGame />} />
@@ -95,9 +99,9 @@ const Pages = () => {
         <Route path="/hearts" element={<HeartsGame />} />
         <Route path="/memory" element={<MemoryGame />} />
         <Route path="/videopoker" element={<VideoPokerGame />} />
-        <Route path="/connectfour" element={<ConnectFourGame />} />
+        <Route path="/fourinarow" element={<FourInARowGame />} />
         <Route path="/checkers" element={<CheckersGame />} />
-        <Route path="/battleship" element={<BattleshipGame />} />
+        <Route path="/hiddenfleet" element={<HiddenFleetGame />} />
         <Route path="/minesweeper" element={<MinesweeperGame />} />
         <Route path="/2048" element={<TwentyFortyEightGame />} />
         <Route path="/dominoes" element={<DominoesGame />} />

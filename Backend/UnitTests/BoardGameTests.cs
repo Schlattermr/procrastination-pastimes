@@ -11,9 +11,9 @@ public class BoardGameTests
         Assert.Equal([0], Drop(0, 0, 1, 1, 2, 2, 3).Winners); // Across
         Assert.Equal([0], Drop(0, 1, 1, 2, 2, 3, 2, 3, 3, 6, 3).Winners); // Diagonally
 
-        static ConnectFourGame Drop(params int[] columns)
+        static FourInARowGame Drop(params int[] columns)
         {
-            var game = new ConnectFourGame();
+            var game = new FourInARowGame();
             foreach (var column in columns) Assert.True(game.Drop(game.CurrentSeat!.Value, column));
             Assert.Equal(4, game.WinningLine.Count);
             Assert.Null(game.CurrentSeat);
@@ -24,7 +24,7 @@ public class BoardGameTests
     [Fact]
     public void AFullColumnTakesNoMoreDiscs()
     {
-        var game = new ConnectFourGame();
+        var game = new FourInARowGame();
         for (var i = 0; i < 6; i++) Assert.True(game.Drop(i % 2, 0));
         Assert.False(game.Drop(0, 0));
         Assert.False(game.Drop(0, 7));
@@ -32,19 +32,19 @@ public class BoardGameTests
     }
 
     [Fact]
-    public void TheComputerWinsAndBlocksInConnectFour()
+    public void TheComputerWinsAndBlocksInFourInARow()
     {
         for (var i = 0; i < 10; i++)
         {
-            var winning = new ConnectFourGame();
+            var winning = new FourInARowGame();
             foreach (var column in new[] { 0, 6, 0, 6, 0, 5 }) winning.Drop(winning.CurrentSeat!.Value, column);
             winning.PlayComputerTurn();
             Assert.Equal([0], winning.Winners);
 
-            var blocking = new ConnectFourGame();
+            var blocking = new FourInARowGame();
             foreach (var column in new[] { 0, 6, 0, 5, 0 }) blocking.Drop(blocking.CurrentSeat!.Value, column);
             blocking.PlayComputerTurn();
-            Assert.Equal(1, blocking.Cells[2 * ConnectFourGame.Columns]);
+            Assert.Equal(1, blocking.Cells[2 * FourInARowGame.Columns]);
         }
     }
 
@@ -100,7 +100,7 @@ public class BoardGameTests
     [Fact]
     public void ShipsMustFitOnTheBoardWithoutTouchingTheSameCell()
     {
-        var game = new BattleshipGame();
+        var game = new HiddenFleetGame();
         Assert.False(game.Place(0, Fleet[..4]));
         Assert.False(game.Place(0, [.. Fleet[..4], new(2, 9, true)])); // Over the edge
         Assert.False(game.Place(0, [.. Fleet[..4], new(2, 95, false)]));
@@ -117,7 +117,7 @@ public class BoardGameTests
     [Fact]
     public void SinkingTheWholeFleetWins()
     {
-        var game = new BattleshipGame();
+        var game = new HiddenFleetGame();
         game.Place(0, Fleet);
         game.Place(1, Fleet);
         var targets = Fleet.SelectMany(ship => ship.Cells).ToList();
@@ -138,7 +138,7 @@ public class BoardGameTests
         var total = 0;
         for (var i = 0; i < 20; i++)
         {
-            var game = BattleshipGame.Create(2, 0);
+            var game = HiddenFleetGame.Create(2, 0);
             while (!game.IsOver) game.PlayComputerTurn();
             total += game.ShotsBy(game.Winners[0]).Count;
         }

@@ -22,13 +22,13 @@ public record PokerActionDto([property: JsonConverter(typeof(JsonStringEnumConve
 
 public record PokerNextDto(int AfterHand);
 
-public record ConnectFourDropDto(int Column);
+public record FourInARowDropDto(int Column);
 
 public record CheckersMoveDto(int From, int To);
 
 public record ShipDto(int Size, int Cell, bool Across);
 
-public record BattleshipPlaceDto([Required, Length(5, 5)] ShipDto[] Ships);
+public record HiddenFleetPlaceDto([Required, Length(5, 5)] ShipDto[] Ships);
 
 /// <summary>A place on the board, counted row by row from the top left</summary>
 public record CellDto(int Cell);

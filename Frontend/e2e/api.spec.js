@@ -8,10 +8,10 @@ const NEXT = { next: ['afterRound'] };
 const TILES = { play: ['handIndex', 'end'], draw: [], ...NEXT };
 const CHIPS = { hit: [], stand: [], double: [], split: [] };
 const ROOMS = {
-  battleship: { place: ['ships'], fire: ['cell'] },
+  hiddenfleet: { place: ['ships'], fire: ['cell'] },
   blackjacktable: { bet: ['bet'], ...CHIPS },
   checkers: { move: ['from', 'to'] },
-  connectfour: { drop: ['column'] },
+  fourinarow: { drop: ['column'] },
   crazyeights: { play: ['handIndex', 'suit'], draw: [], keep: [] },
   dominoes: TILES,
   allfives: TILES,

@@ -8,6 +8,7 @@ import { play } from '../audio/sound';
 import Featured from '../components/Featured';
 import GameScores from '../components/GameScores';
 import PixelArt from '../components/PixelArt';
+import { LegalLinks } from '../pages/LegalPage';
 import { Streak } from '../pages/RecordPage';
 import Rules from '../games/shared/Rules';
 
@@ -247,6 +248,7 @@ const Row = ({ games, title, leaders, goToRoom }) => {
           <h2 className="visually-hidden">{title}</h2>
           {games.some(({ slug }) => slug === 'anderson') && <Featured />}
           <div className="daily"><Streak />{games.some(({ slug }) => slug === 'solitaire') && <FlowLink to="/solitaire?daily=1" className="button gold">Today&apos;s Solitaire deal</FlowLink>}</div>
+          <LegalLinks />
         </section>
         {games.map((game) => (
           <section className={`stop ${game.slug}`} key={game.slug}>

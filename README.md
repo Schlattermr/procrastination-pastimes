@@ -43,16 +43,16 @@ For play chips only.
 
 | Game | Players | Goal |
 |---|---|---|
-| **Connect Four** | 1–2 | Get four discs in a row |
+| **Four in a Row** | 1–2 | Drop your discs and line up four |
 | **Checkers** | 1–2 | Take every piece, or leave the other player without a move |
-| **Battleship** | 1–2 | Find and sink the other fleet first |
+| **Hidden Fleet** | 1–2 | Find and sink the other fleet first |
 | **Minesweeper** | 1 | Open every cell without a mine, on three levels |
 | **2048** | 1 | Slide and join tiles until you make 2048 |
 
 | | |
 |---|---|
-| ![The Game Room](docs/screenshots/game-room.jpg) | ![A game of Connect Four](docs/screenshots/connectfour.jpg) |
-| ![A game of Checkers](docs/screenshots/checkers.jpg) | ![A game of Battleship](docs/screenshots/battleship.jpg) |
+| ![The Game Room](docs/screenshots/game-room.jpg) | ![A game of Four in a Row](docs/screenshots/four-in-a-row.jpg) |
+| ![A game of Checkers](docs/screenshots/checkers.jpg) | ![A game of Hidden Fleet](docs/screenshots/hidden-fleet.jpg) |
 | ![A game of Minesweeper](docs/screenshots/minesweeper.jpg) | ![A game of 2048](docs/screenshots/2048.jpg) |
 
 ### Domino Room
@@ -131,6 +131,18 @@ npm start
 ```
 
 Then open http://localhost:3000.
+
+### Before you put it online
+
+- Fill in your name, contact address and law in `Frontend/src/legal.js`. Until then, the privacy policy, terms and refund policy are marked as drafts.
+- The privacy policy promises to delete an account when its owner asks. Make sure it's theirs, then run this on the database:
+
+  ```sql
+  DECLARE @id INT = (SELECT UserId FROM Users WHERE Username = 'the username');
+  DELETE FROM GameResults WHERE UserId = @id;
+  DELETE FROM Leaderboards WHERE UserId = @id;
+  DELETE FROM Users WHERE UserId = @id;
+  ```
 
 ### Play with other devices
 

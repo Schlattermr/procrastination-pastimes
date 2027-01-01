@@ -14,15 +14,15 @@ const accept = async (page, invite, name) => {
 };
 const drop = (page, column) => page.getByRole('button', { name: `Column ${column},` }).click();
 
-test('two friends play Connect Four from an invite to the end, and again', async ({ page: ana, newPlayer }) => {
+test('two friends play Four in a Row from an invite to the end, and again', async ({ page: ana, newPlayer }) => {
   const ben = await newPlayer();
-  const { invite } = await host(ana, '/connectfour', 'Ana');
+  const { invite } = await host(ana, '/fourinarow', 'Ana');
 
   const seenByBen = [];
-  ben.on('response', async (response) => response.url().includes('/api/connectfour/') && seenByBen.push(await response.text().catch(() => '')));
+  ben.on('response', async (response) => response.url().includes('/api/fourinarow/') && seenByBen.push(await response.text().catch(() => '')));
   await accept(ben, invite, 'Ben');
   await expect(ana.getByText('Ben')).toBeVisible();
-  const seatId = await ana.evaluate(() => sessionStorage.getItem('connectfour-seat').split('/')[1]);
+  const seatId = await ana.evaluate(() => sessionStorage.getItem('fourinarow-seat').split('/')[1]);
   await ana.getByRole('button', { name: 'Start game' }).click();
 
   // Ana fills the first column, and Ben never gets four in a row. Anyone can have the first turn.
@@ -83,7 +83,7 @@ test('a player who reloads keeps their seat, and one who leaves is replaced', as
 });
 
 test('two windows of one browser have their own seats', async ({ page: ana, context }) => {
-  const { invite } = await host(ana, '/battleship', 'Ana');
+  const { invite } = await host(ana, '/hiddenfleet', 'Ana');
   const ben = await context.newPage();
   await accept(ben, invite, 'Ben');
   await expect(ben.getByText('Ben (you)')).toBeVisible();
