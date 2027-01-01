@@ -105,6 +105,7 @@ for (const [path, api] of [['/anderson', 'houseofanderson'], ['/crazyeights', 'c
       const response = await route.fetch();
       const room = await response.json();
       room.game?.seats?.forEach((seat) => Object.assign(seat, { cards: 24, total: 1234, points: 310 }));
+      if (api === 'houseofanderson' && room.game) room.game.pending = 10;
       if (roundOver) Object.assign(room.game, { roundOver, roundWinner: 0, turn: null });
       await route.fulfill({ response, json: room });
     });
@@ -124,6 +125,9 @@ for (const [path, api] of [['/anderson', 'houseofanderson'], ['/crazyeights', 'c
           return [...seat.children].filter((child) => child.getBoundingClientRect().left < left || child.getBoundingClientRect().right > right).map((child) => child.textContent);
         }));
         expect(tooWide, `${width} wide, ${size} text`).toEqual([]);
+        // On narrow screens, the number of cards to draw is right above what happened
+        const badge = width < 600 && await page.locator('.house-pending').boundingBox({ timeout: 100 }).catch(() => null);
+        if (badge) expect(badge.y + badge.height, `${width} wide, ${size} text`).toBeLessThanOrEqual((await page.locator('.house-news').boundingBox()).y);
       }
     }
   });

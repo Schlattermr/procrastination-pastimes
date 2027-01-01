@@ -815,7 +815,7 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .deck .buttons:has(.house-color) { gap: 6px; }
   .house-color .pixel-art { margin-right: 0.2em; }
   .house-count { bottom: 2%; font-size: 0.75rem; }
-  .house-pending { bottom: -18px; }
+  .house-pending { bottom: -4px; } /* Any lower covers what happened */
   .train { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 5px 7px; }
   .train-news:empty { display: none; }
   .track-tiles { grid-area: 2 / 1; }

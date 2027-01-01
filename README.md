@@ -2,7 +2,7 @@
 
 A 3D arcade in the browser, with 18 games in four rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
 
-![The arcade: a row of glowing machines under a neon sign](docs/screenshots/arcade.jpg)
+![The Card Room: a row of glowing machines under a neon sign, and a poster for House of Anderson](docs/screenshots/arcade.jpg)
 
 ## The games
 
@@ -17,6 +17,14 @@ A 3D arcade in the browser, with 18 games in four rooms. Walk along the machines
 | **Memory Match** | 1–6 | Find the pairs |
 | **Hearts** | 1–4 | Take as few points as you can |
 
+**House of Anderson** is the house specialty. Its deck has 190 cards, from plain numbers to a wild +10. You can play two identical cards at once, or jump in out of turn with the same card as the last one. With 25 cards you’re out, unless a zero brings you a smaller hand.
+
+![House of Anderson against four computer players](docs/screenshots/anderson.jpg)
+
+| | |
+|---|---|
+| ![The Solitaire deal of the day](docs/screenshots/solitaire.jpg) | ![A hand of Hearts](docs/screenshots/hearts.jpg) |
+
 ### Casino
 
 For play chips only.
@@ -26,6 +34,10 @@ For play chips only.
 | **Blackjack** | 1–6 | Turn 500 chips into 1,000 alone, or have the most after ten rounds |
 | **Poker** | 1–6 | Texas Hold'em until one player has all the chips |
 | **Video Poker** | 1–6 | Jacks or better, with the same goals as Blackjack |
+
+| | |
+|---|---|
+| ![The Casino, with doorways to the rooms next to it](docs/screenshots/casino.jpg) | ![A poker table with four computer players](docs/screenshots/poker.jpg) |
 
 ### Game Room
 
@@ -37,6 +49,12 @@ For play chips only.
 | **Minesweeper** | 1 | Open every cell without a mine, on three levels |
 | **2048** | 1 | Slide and join tiles until you make 2048 |
 
+| | |
+|---|---|
+| ![The Game Room](docs/screenshots/game-room.jpg) | ![A game of Connect Four](docs/screenshots/connectfour.jpg) |
+| ![A game of Checkers](docs/screenshots/checkers.jpg) | ![A game of Battleship](docs/screenshots/battleship.jpg) |
+| ![A game of Minesweeper](docs/screenshots/minesweeper.jpg) | ![A game of 2048](docs/screenshots/2048.jpg) |
+
 ### Domino Room
 
 | Game | Players | Goal |
@@ -46,14 +64,12 @@ For play chips only.
 | **Mexican Train** | 1–6 | Build your train, and have the fewest points after five rounds |
 | **42** | 1–4 | The Texas game of bids, trumps and tricks, in two teams; first to 7 marks |
 
-The computer fills empty seats, and every machine has a rules card.
-
 | | |
 |---|---|
-| ![A Blackjack machine up close](docs/screenshots/machine.jpg) | ![A hand of Hearts](docs/screenshots/hearts.jpg) |
-| ![A poker table with four computer players](docs/screenshots/poker.jpg) | ![A game of Solitaire](docs/screenshots/solitaire.jpg) |
-| ![The Domino Room, with a doorway to the next room](docs/screenshots/domino-room.jpg) | ![A game of Mexican Train](docs/screenshots/mexican-train.jpg) |
-| ![A game of Checkers](docs/screenshots/checkers.jpg) | ![A game of All Fives](docs/screenshots/all-fives.jpg) |
+| ![The Domino Room](docs/screenshots/domino-room.jpg) | ![A game of Mexican Train](docs/screenshots/mexican-train.jpg) |
+| ![A game of All Fives](docs/screenshots/all-fives.jpg) | ![A hand of 42](docs/screenshots/fortytwo.jpg) |
+
+The computer fills empty seats, and every machine has a rules card.
 
 ## What else it does
 
@@ -66,7 +82,8 @@ The computer fills empty seats, and every machine has a rules card.
 
 <p>
   <img src="docs/screenshots/phone-arcade.jpg" alt="The arcade on a phone" width="260">
-  <img src="docs/screenshots/phone-blackjack.jpg" alt="Blackjack with three computer players on a phone" width="260">
+  <img src="docs/screenshots/phone-anderson.jpg" alt="House of Anderson on a phone" width="260">
+  <img src="docs/screenshots/phone-blackjack.jpg" alt="Blackjack on a phone" width="260">
 </p>
 
 ## Run it yourself
@@ -135,10 +152,17 @@ The sounds and music are made by code, so there are no audio files.
 
 ### Tests
 
-```
-dotnet test Backend/UnitTests/UnitTests.csproj
-cd Frontend
-npm test -- --run
-```
+| What | Command | Run it in |
+|---|---|---|
+| Game rules | `dotnet test Backend/UnitTests/UnitTests.csproj` | the main folder |
+| Pages | `npm test -- --run` | `Frontend` |
+| The whole app in Chrome | `npm run e2e` | `Frontend` |
 
-GitHub runs both on every push, builds everything, and checks the packages for known vulnerabilities.
+The browser tests need the database, and nothing else running on port 3000. A robot plays all 18 games, friends play together in separate windows, and every move of every game gets nonsense thrown at it. They also crash the server to see if the games survive, and look for accessibility problems on every page.
+
+GitHub runs all of this on every push and every week. It also looks for:
+
+- security holes in the code, with CodeQL
+- packages with known vulnerabilities
+- leaked passwords and keys, in every commit
+- mistakes in the checks themselves
