@@ -2,7 +2,7 @@ import HouseCard from '../games/cards/HouseCard';
 import Rules from '../games/shared/Rules';
 import { FlowLink } from '../PageFlow';
 
-const CARDS = [['WildReverseDrawEight'], ['Seven', 'Red'], ['WildSuddenDeath'], ['Zero', 'Blue'], ['WildDrawTen']];
+const CARDS = [['BoomerangNine'], ['Seven', 'Pink'], ['PackedHouse'], ['Zero', 'Purple'], ['WildDrawEleven']];
 
 // The poster for our own game, in the middle of the first thing visitors see
 const Featured = () => (

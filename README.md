@@ -17,7 +17,7 @@ A 3D arcade in the browser, with 18 games in four rooms. Walk along the machines
 | **Memory Match** | 1–6 | Find the pairs |
 | **Hearts** | 1–4 | Take as few points as you can |
 
-**House of Anderson** is the house specialty. Its deck has 190 cards, from plain numbers to a wild +10. You can play two identical cards at once, or jump in out of turn with the same card as the last one. With 25 cards you’re out, unless a zero brings you a smaller hand.
+**House of Anderson** is the house specialty. Its deck has 190 cards, from plain numbers to a wild +11. You can play two identical cards at once, or jump in out of turn with the same card as the last one. With 26 cards you’re out, unless a zero brings you a smaller hand.
 
 ![House of Anderson against four computer players](docs/screenshots/anderson.jpg)
 

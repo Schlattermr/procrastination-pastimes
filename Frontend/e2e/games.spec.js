@@ -104,8 +104,8 @@ for (const [path, api] of [['/anderson', 'houseofanderson'], ['/crazyeights', 'c
     await page.route(`**/api/${api}/**`, async (route) => {
       const response = await route.fetch();
       const room = await response.json();
-      room.game?.seats?.forEach((seat) => Object.assign(seat, { cards: 24, total: 1234, points: 310 }));
-      if (api === 'houseofanderson' && room.game) room.game.pending = 10;
+      room.game?.seats?.forEach((seat) => Object.assign(seat, { cards: 25, total: 1234, points: 310 }));
+      if (api === 'houseofanderson' && room.game) room.game.pending = 11;
       if (roundOver) Object.assign(room.game, { roundOver, roundWinner: 0, turn: null });
       await route.fulfill({ response, json: room });
     });
@@ -113,7 +113,7 @@ for (const [path, api] of [['/anderson', 'houseofanderson'], ['/crazyeights', 'c
     const opponents = page.getByLabel('Computer opponents');
     await opponents.selectOption(await opponents.locator('option').last().getAttribute('value'));
     await page.getByRole('button', { name: 'Play solo' }).click();
-    await expect(page.getByText('24 cards').first()).toBeVisible();
+    await expect(page.getByText('25 cards').first()).toBeVisible();
 
     for (roundOver of api === 'houseofanderson' ? [false, true] : [false]) {
       if (roundOver) await expect(page.getByText('1234 pts (+310)').first()).toBeVisible();

@@ -36,8 +36,8 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   const questionOf = ({ card, count, color, discard, target }, owned) => {
     if (owned > 1 && !count) return 'count';
     if (me.cards === (count ?? 1)) return null; // The last card doesn't do anything any more
-    if (card.face === 'WildDiscardAll' && !discard) return 'discard';
-    if (!card.color && card.face !== 'WildRoulette' && !color) return 'color';
+    if (card.face === 'WildSweep' && !discard) return 'discard';
+    if (!card.color && card.face !== 'ColorHunt' && !color) return 'color';
     if (card.face === 'Seven' && target === undefined) return 'target';
     return null;
   };
@@ -56,13 +56,13 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
 
   let status = `Waiting for ${nameOf(game.turn)}…`;
   if (me.isOut && !game.roundOver) status = 'You’re out, unless a zero brings you a smaller hand.';
-  else if (yourTurn && game.pickColor) status = 'Roulette! Pick a color, and draw until you find it.';
+  else if (yourTurn && game.pickColor) status = 'Color hunt! Pick a color, and draw until you find it.';
   else if (taking) status = stuck ? `You have to take ${game.pending} cards.` : `Pass on the ${game.pending} cards, or take them.`;
   else if (yourTurn) status = stuck ? 'Nothing fits. Draw a card.' : 'Your turn.';
   else if (game.hand.some(({ jumps }) => jumps)) status = 'You have the same card. Jump in!';
   if (question) {
     status = {
-      count: picked.card.face.startsWith('WildReverse') ? 'Careful: two of these come back to you, unless you add another draw card.' : 'You have more than one of these.', discard: 'Which color do you throw away?', color: 'Which color comes next?', target: 'Who do you swap hands with?',
+      count: picked.card.face.startsWith('Boomerang') ? 'Careful: two of these come back to you, unless you add another draw card.' : 'You have more than one of these.', discard: 'Which color do you throw away?', color: 'Which color comes next?', target: 'Who do you swap hands with?',
     }[question];
   }
   const lastOnes = game.roundOver ? [] : [...players.keys()].filter((seat) => game.seats[seat].cards === 1);
@@ -75,7 +75,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   const youLost = game.losers.includes(you);
   const lost = game.losers.map(nameOf).join(' and ');
   const news = ({ seat, kind, card, count, other, color }) => {
-    const cards = card && `${count > 1 ? 'two ' : seat === you ? 'the ' : 'a '}${houseName(card)}${count > 1 ? ' cards' : ''}`;
+    const cards = card && `${count > 1 ? 'two ' : seat === you ? 'the ' : card.color === 'Orange' ? 'an ' : 'a '}${houseName(card)}${count > 1 ? ' cards' : ''}`;
     const extra = `${other === null ? '' : ` and swapped with ${other === you ? 'you' : nameOf(other)}`}${color ? `, ${color.toLowerCase()} is next` : ''}`;
     return {
       Played: `played ${cards}${extra}`, JumpedIn: `jumped in with ${cards}${extra}`, Drew: `drew ${cardsOf(count)}`, PickedColor: `picked ${color?.toLowerCase()}`,

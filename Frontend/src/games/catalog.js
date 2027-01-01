@@ -5,7 +5,7 @@ const CARD_GAMES = [
   {
     name: 'House of Anderson', short: 'Anderson', slug: 'anderson', path: '/anderson', topper: 'house', seats: [2, 6],
     blurb: 'A family’s merciless house rules. Pile it on, jump in, swap hands, and don’t be the first to 1,000 points. For 1 to 6 players.',
-    cards: [{ text: '+8', color: '#c81d25' }, { sprite: 'skull', color: '#171225' }, { text: '7', color: '#1c5fbd' }],
+    cards: [{ text: '7', color: '#c4297a' }, { sprite: 'broom', color: '#0b7a75' }, { text: '+9', color: '#171225' }],
   },
   {
     name: 'Solitaire', slug: 'solitaire', path: '/solitaire', topper: 'spades',

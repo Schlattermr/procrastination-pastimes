@@ -1,22 +1,22 @@
 import PixelArt from '../../components/PixelArt';
 
 // Every color has its own sign, so they can be told apart without seeing the colors
-export const COLORS = { Green: 'clubs', Gold: 'diamonds', Red: 'hearts', Blue: 'spades' };
+export const COLORS = { Teal: 'clubs', Orange: 'diamonds', Pink: 'hearts', Purple: 'spades' };
 const NUMBERS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const FACES = {
-  Skip: { name: 'skip', sprite: 'skip' },
-  SkipEveryone: { name: 'skip everyone', sprite: 'again' },
-  Reverse: { name: 'reverse', sprite: 'reverse' },
-  DiscardAll: { name: 'discard all', sprite: 'stack' },
-  DrawTwo: { name: 'draw 2', text: '+2' },
-  DrawFour: { name: 'draw 4', text: '+4' },
-  WildReverseDrawFour: { name: 'wild reverse draw 4', text: '+4', corner: 'reverse' },
-  WildDrawSix: { name: 'wild draw 6', text: '+6' },
-  WildReverseDrawEight: { name: 'wild reverse draw 8', text: '+8', corner: 'reverse' },
-  WildDrawTen: { name: 'wild draw 10', text: '+10' },
-  WildRoulette: { name: 'wild roulette', sprite: 'wheel' },
-  WildDiscardAll: { name: 'wild discard all', sprite: 'stack' },
-  WildSuddenDeath: { name: 'sudden death', sprite: 'skull' },
+  TimeOut: { name: 'time-out', sprite: 'hourglass' },
+  Encore: { name: 'encore', sprite: 'again' },
+  UTurn: { name: 'U-turn', sprite: 'uturn' },
+  CleanSweep: { name: 'clean sweep', sprite: 'broom' },
+  DrawThree: { name: '+3', text: '+3' },
+  DrawFive: { name: '+5', text: '+5' },
+  BoomerangFive: { name: 'boomerang +5', text: '+5', corner: 'uturn' },
+  WildDrawSeven: { name: 'wild +7', text: '+7' },
+  BoomerangNine: { name: 'boomerang +9', text: '+9', corner: 'uturn' },
+  WildDrawEleven: { name: 'wild +11', text: '+11' },
+  ColorHunt: { name: 'color hunt', sprite: 'magnifier' },
+  WildSweep: { name: 'wild sweep', sprite: 'broom' },
+  PackedHouse: { name: 'packed house', sprite: 'house' },
 };
 const lookOf = (face) => FACES[face] ?? { name: String(NUMBERS.indexOf(face)), text: String(NUMBERS.indexOf(face)), number: true };
 
