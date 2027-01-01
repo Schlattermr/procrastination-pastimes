@@ -66,9 +66,13 @@ jobs:
       - run: npm test -- --run
       - run: npm run build
 
-  # The whole app in a real browser, with a real database: playing the games, logins, security headers and every page
+  # The whole app in a real browser, with a real database: one job for each file in Frontend/e2e
   app:
-    name: App in a browser
+    name: Browser, ${{ matrix.tests }}
+    strategy:
+      fail-fast: false
+      matrix: # Each group has its own server and database, so they run at the same time
+        tests: [accounts, api, games, rooms, security, site]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -105,7 +109,9 @@ jobs:
       - run: dotnet build Backend/BackendAPI/BackendAPI.csproj
       - run: npm ci --ignore-scripts
         working-directory: Frontend
-      - run: npm run e2e
+      - run: npm run e2e -- "/$TESTS.spec.js"
+        env:
+          TESTS: ${{ matrix.tests }}
         working-directory: Frontend
 
   packages:

@@ -74,7 +74,7 @@ const PokerTable = ({ room, act, leave, error }) => {
         ))}
       </div>
 
-      <div className="hand board" aria-label="Cards on the table">
+      <div className="hand board" role="group" aria-label="Cards on the table">
         {[0, 1, 2, 3, 4].map((i) => (game.board[i] ? <PlayingCard key={i} card={game.board[i]} /> : <div key={i} className="slot" />))}
       </div>
       <p className="status" role="status">{error || status}</p>

@@ -11,7 +11,7 @@ public class BattleshipController(RoomManager<BattleshipGame> rooms, ResultRecor
 {
     [HttpPost("{code}/{seatId:guid}/place")]
     public Task<IActionResult> Place(string code, Guid seatId, BattleshipPlaceDto place) => PlayAsync(code, seatId,
-        (game, seat) => game.Place(seat, place.Ships.Select(ship => new Ship(ship.Size, ship.Cell, ship.Across)).ToList()), "The ships don't fit like that.");
+        (game, seat) => !place.Ships.Contains(null!) && game.Place(seat, place.Ships.Select(ship => new Ship(ship.Size, ship.Cell, ship.Across)).ToList()), "The ships don't fit like that.");
 
     [HttpPost("{code}/{seatId:guid}/fire")]
     public Task<IActionResult> Fire(string code, Guid seatId, CellDto target) =>

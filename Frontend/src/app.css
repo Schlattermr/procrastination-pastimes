@@ -42,8 +42,8 @@
 
 .crazyeights { --paint: #7443c4; --trim: #3c1d72; --on-paint: #fff6dc; --glass: #22123f; }
 .memory { --paint: #e6d8ae; --trim: #8d7a48; --on-paint: #241203; --glass: #2b2a22; }
-.hearts { --paint: #d43a80; --trim: #741642; --on-paint: #fff6dc; --glass: #3a1026; }
-.videopoker { --paint: #128a94; --trim: #084a52; --on-paint: #fff6dc; --glass: #08292e; }
+.hearts { --paint: #c63678; --trim: #741642; --on-paint: #fff6dc; --glass: #3a1026; }
+.videopoker { --paint: #107b84; --trim: #084a52; --on-paint: #fff6dc; --glass: #08292e; }
 
 .anderson { --paint: #e2692c; --trim: #6b2409; --on-paint: #2a0f04; --glass: #251a35; }
 
@@ -55,8 +55,8 @@
 
 .dominoes { --paint: #ece6d6; --trim: #6b6452; --on-paint: #1c1710; --glass: #16332b; }
 .allfives { --paint: #8a4bd0; --trim: #45206f; --on-paint: #fff6dc; --glass: #241539; }
-.mexicantrain { --paint: #138a5b; --trim: #084a2f; --on-paint: #fff6dc; --glass: #0a2a1f; }
-.fortytwo { --paint: #c8452d; --trim: #651c0e; --on-paint: #fff6dc; --glass: #1c2440; }
+.mexicantrain { --paint: #117f54; --trim: #084a2f; --on-paint: #fff6dc; --glass: #0a2a1f; }
+.fortytwo { --paint: #c4442c; --trim: #651c0e; --on-paint: #fff6dc; --glass: #1c2440; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
