@@ -618,7 +618,7 @@ test('house of anderson asks what a card needs, and warns about two boomerangs',
   const wild = { face: 'WildSweep', color: null };
   const boomerang = { face: 'BoomerangFive', color: null };
   const game = {
-    live: true, round: 1, limit: 1000, top: { face: 'Five', color: 'Pink' }, color: 'Pink', pending: 0, stock: 90, clockwise: true, turn: 0, pickColor: false,
+    live: true, round: 1, limit: 1000, top: { face: 'Five', color: 'Pink' }, color: 'Pink', pending: 0, stock: 90, clockwise: true, turn: 0,
     hand: [{ card: pink, count: 2, fits: true, jumps: false }, { card: wild, count: 1, fits: true, jumps: false }, { card: boomerang, count: 2, fits: true, jumps: false }],
     roundOver: false, roundWinner: null, losers: [], seats: [seat, seat], events: [],
   };
@@ -641,7 +641,7 @@ test('house of anderson announces the last card', async () => {
   sessionStorage.setItem('houseofanderson-seat', 'ABCD/seat-1');
   const seat = { cards: 1, isOut: false, total: 0, points: 0 };
   responses['houseofanderson/ABCD/seat-1'] = [200, { ...standoff, game: {
-    live: true, round: 1, limit: 1000, top: { face: 'BoomerangFive', color: null }, color: 'Pink', pending: 10, stock: 90, clockwise: true, turn: 0, pickColor: false,
+    live: true, round: 1, limit: 1000, top: { face: 'BoomerangFive', color: null }, color: 'Pink', pending: 10, stock: 90, clockwise: true, turn: 0,
     hand: [{ card: { face: 'Two', color: 'Purple' }, count: 1, fits: false, jumps: false }, { card: { face: 'Two', color: 'Orange' }, count: 1, fits: false, jumps: false }],
     roundOver: false, roundWinner: null, losers: [], seats: [{ ...seat, cards: 2 }, seat], events: [{ number: 4, seat: 1, kind: 'OneLeft', card: null, count: 0, other: null, color: null }],
   } }];

@@ -20,7 +20,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   const me = game.seats[you];
   const yourTurn = game.turn === you;
   const taking = yourTurn && game.pending > 0;
-  const stuck = yourTurn && !game.pickColor && !game.hand.some(({ fits }) => fits);
+  const stuck = yourTurn && !game.hand.some(({ fits }) => fits);
 
   const send = async (action, body) => {
     if (sending) return;
@@ -37,7 +37,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
     if (owned > 1 && !count) return 'count';
     if (me.cards === (count ?? 1)) return null; // The last card doesn't do anything any more
     if (card.face === 'WildSweep' && !discard) return 'discard';
-    if (!card.color && card.face !== 'ColorHunt' && !color) return 'color';
+    if (!card.color && !color) return 'color';
     if (card.face === 'Seven' && target === undefined) return 'target';
     return null;
   };
@@ -56,13 +56,12 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
 
   let status = `Waiting for ${nameOf(game.turn)}…`;
   if (me.isOut && !game.roundOver) status = 'You’re out, unless a zero brings you a smaller hand.';
-  else if (yourTurn && game.pickColor) status = 'Color hunt! Pick a color, and draw until you find it.';
   else if (taking) status = stuck ? `You have to take ${game.pending} cards.` : `Pass on the ${game.pending} cards, or take them.`;
   else if (yourTurn) status = stuck ? 'Nothing fits. Draw a card.' : 'Your turn.';
   else if (game.hand.some(({ jumps }) => jumps)) status = 'You have the same card. Jump in!';
   if (question) {
     status = {
-      count: picked.card.face.startsWith('Boomerang') ? 'Careful: two of these come back to you, unless you add another draw card.' : 'You have more than one of these.', discard: 'Which color do you throw away?', color: 'Which color comes next?', target: 'Who do you swap hands with?',
+      count: picked.card.face.startsWith('Boomerang') ? 'Careful: two of these come back to you, unless you add another draw card.' : 'You have more than one of these.', discard: 'Which color do you throw away?', color: picked.card.face === 'ColorHunt' ? 'Which color does the next player have to find?' : 'Which color comes next?', target: 'Who do you swap hands with?',
     }[question];
   }
   const lastOnes = game.roundOver ? [] : [...players.keys()].filter((seat) => game.seats[seat].cards === 1);
@@ -78,7 +77,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
     const cards = card && `${count > 1 ? 'two ' : seat === you ? 'the ' : card.color === 'Orange' ? 'an ' : 'a '}${houseName(card)}${count > 1 ? ' cards' : ''}`;
     const extra = `${other === null ? '' : ` and swapped with ${other === you ? 'you' : nameOf(other)}`}${color ? `, ${color.toLowerCase()} is next` : ''}`;
     return {
-      Played: `played ${cards}${extra}`, JumpedIn: `jumped in with ${cards}${extra}`, Drew: `drew ${cardsOf(count)}`, PickedColor: `picked ${color?.toLowerCase()}`,
+      Played: `played ${cards}${extra}`, JumpedIn: `jumped in with ${cards}${extra}`, Drew: `drew ${cardsOf(count)}`,
       Out: seat === you ? 'are out!' : 'is out!', Back: seat === you ? 'are back in!' : 'is back in!',
       OneLeft: seat === you ? 'have one card left!' : 'has one card left!',
     }[kind];
@@ -97,8 +96,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
                 : question === 'discard' ? <Colors onPick={(discard) => answer({ ...picked, discard }, held.count)} />
                   : question === 'color' ? <Colors onPick={(color) => answer({ ...picked, color }, held.count)} />
                     : question === 'target' ? targets.map((target) => <button key={target} type="button" className="button" onClick={() => answer({ ...picked, target }, held.count)}>{nameOf(target)} ({game.seats[target].cards})</button>)
-                      : yourTurn && game.pickColor ? <Colors onPick={(color) => send('color', { color })} />
-                        : <button type="button" className="button" disabled={!yourTurn || sending || (!taking && !stuck)} onClick={() => send('draw')}>{taking ? `Take ${game.pending}` : 'Draw'}</button>}
+                      : <button type="button" className="button" disabled={!yourTurn || sending || (!taking && !stuck)} onClick={() => send('draw')}>{taking ? `Take ${game.pending}` : 'Draw'}</button>}
           </div>
           <div className={`house-hand ${yourTurn ? '' : 'waiting'} ${game.hand.length > 13 ? 'crowded' : ''}`} role="group" aria-label="Your hand">
             {game.hand.map((held) => (

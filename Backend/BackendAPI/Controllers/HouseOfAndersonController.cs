@@ -19,10 +19,6 @@ public class HouseOfAndersonController(RoomManager<HouseOfAndersonGame> rooms, R
     public Task<IActionResult> Draw(string code, Guid seatId) =>
         PlayAsync(code, seatId, (game, seat) => game.Draw(seat), "You can't draw right now.");
 
-    [HttpPost("{code}/{seatId:guid}/color")]
-    public Task<IActionResult> Color(string code, Guid seatId, HouseColorDto pick) =>
-        PlayAsync(code, seatId, (game, seat) => game.PickColor(seat, pick.Color), "You can't choose a color right now.");
-
     // Someone else may have started the next round already
     [HttpPost("{code}/{seatId:guid}/next")]
     public Task<IActionResult> Next(string code, Guid seatId, NextRoundDto next) =>
@@ -37,7 +33,7 @@ public class HouseOfAndersonController(RoomManager<HouseOfAndersonGame> rooms, R
         {
             card = HouseCardDto.From(cards.Key),
             count = cards.Count(),
-            fits = game.CurrentSeat == you && !game.MustPickColor && !game.IsOut(you) && game.Fits(cards.Key),
+            fits = game.CurrentSeat == you && !game.IsOut(you) && game.Fits(cards.Key),
             jumps = !game.IsOut(you) && game.CanJumpIn(cards.Key)
         }).ToList(),
         top = HouseCardDto.From(game.Top),
@@ -46,7 +42,6 @@ public class HouseOfAndersonController(RoomManager<HouseOfAndersonGame> rooms, R
         stock = game.StockCount,
         clockwise = game.IsClockwise,
         turn = game.CurrentSeat,
-        pickColor = game.MustPickColor,
         roundOver = game.IsRoundOver,
         roundWinner = game.RoundWinner,
         losers = game.Losers,

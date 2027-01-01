@@ -63,7 +63,7 @@ public readonly record struct HouseCard(HouseFace Face, HouseColor? Color)
 /// <param name="Target">Who to swap hands with, for a seven</param>
 public readonly record struct HousePlay(HouseCard Card, int Count = 1, HouseColor? Color = null, HouseColor? Discard = null, int? Target = null);
 
-public enum HouseEventKind { Played, JumpedIn, Drew, PickedColor, Out, Back, OneLeft }
+public enum HouseEventKind { Played, JumpedIn, Drew, Out, Back, OneLeft }
 
 /// <summary>Something that happened, for the other players to read</summary>
 /// <param name="Count">Cards played or drawn</param>

@@ -305,7 +305,7 @@ const RULES = {
       <HouseRule cards={[['UTurn', 'Orange']]} name="U-turn">Turns the direction around. With only two players left, the other one is next as usual, and it just changes which way a zero passes the hands.</HouseRule>
       <HouseRule cards={[['CleanSweep', 'Pink']]} name="Clean sweep">Throw away all your cards of its color.</HouseRule>
       <HouseRule cards={[['WildSweep']]} name="Wild sweep">Throw away all your cards of a color you choose.</HouseRule>
-      <HouseRule cards={[['ColorHunt']]} name="Color hunt">The next player names a color, draws until it turns up, and loses their turn.</HouseRule>
+      <HouseRule cards={[['ColorHunt']]} name="Color hunt">You name a color. The next player draws until it turns up, and loses their turn.</HouseRule>
       <HouseRule cards={[['PackedHouse']]} name="Packed house">Everyone draws until they have 25 cards, in the order of play. Whoever played it draws last.</HouseRule>
       <h3>Out</h3>
       <p>With 26 cards you&apos;re out, and all 26 count against you at the end of the round. A zero can bring you a smaller hand before that, and then you&apos;re back. If only one player is left, they win the round.</p>

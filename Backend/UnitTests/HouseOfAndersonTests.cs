@@ -233,15 +233,32 @@ public class HouseOfAndersonTests
     }
 
     [Fact]
-    public void ColorHuntDrawsUntilTheColorTurnsUp()
+    public void ColorHuntMakesTheNextPlayerDrawUntilTheColorTurnsUp()
     {
-        var game = Start([[C(ColorHunt)], [], []], C(Two, Pink), C(WildDrawSeven), C(Four, Purple), C(Five, Orange));
-        Assert.True(game.Play(0, new(C(ColorHunt))));
-        Assert.False(game.Draw(1));
-        Assert.False(game.PickColor(0, Purple));
-        Assert.True(game.PickColor(1, Purple));
+        HouseCard[] stock = [C(Two, Pink), C(WildDrawSeven), C(Four, Purple), C(Five, Orange), C(Six, Purple)];
+        var game = Start([[C(ColorHunt), C(ColorHunt)], [], []], stock);
+        Assert.False(game.Play(0, new(C(ColorHunt)))); // Whoever plays it names the color
+        Assert.True(game.Play(0, new(C(ColorHunt), Color: Purple)));
+        Assert.Equal(C(Four, Purple), game.Hand(1)[^1]);
         Assert.Equal(10, game.Hand(1).Count);
         Assert.Equal((2, Purple), (game.CurrentSeat, game.Color));
+
+        game = Start([[C(ColorHunt), C(ColorHunt)], [], []], stock);
+        Assert.True(game.Play(0, new(C(ColorHunt), 2, Purple))); // Two of them: until it turns up twice
+        Assert.Equal(12, game.Hand(1).Count);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ColorHuntCanKnockSomeoneOut(int players)
+    {
+        var game = Everyone(players, C(ColorHunt)); // Only teal ones in the stock
+        Assert.True(game.Play(0, new(C(ColorHunt), Color: Purple)));
+        Assert.True(game.IsOut(1));
+        Assert.Equal(26, game.Hand(1).Count);
+        Assert.Equal(players == 2, game.IsRoundOver);
+        Assert.Equal(players == 2 ? null : 2, game.CurrentSeat);
     }
 
     [Fact]

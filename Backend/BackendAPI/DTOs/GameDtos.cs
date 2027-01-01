@@ -53,8 +53,6 @@ public record HousePlayDto(
     [property: JsonConverter(typeof(JsonStringEnumConverter<HouseColor>))] HouseColor? Discard,
     int? Target);
 
-public record HouseColorDto([property: JsonConverter(typeof(JsonStringEnumConverter<HouseColor>))] HouseColor Color);
-
 /// <summary>Sent with the names of its face and color. A wild card has no color.</summary>
 public record HouseCardDto(string Face, string? Color)
 {

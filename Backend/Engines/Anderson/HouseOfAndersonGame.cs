@@ -25,7 +25,6 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
     private readonly int firstSeat;
     private int turn;
     private int direction = 1;
-    private int huntedCards; // How many cards of their color the player whose turn it is has to find
 
     private DateTime turnAt; // The computer's turn starts then
     private bool isJumpDecided;
@@ -57,7 +56,6 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
     public HouseCard Top => pile[^1];
     public int StockCount => stock.Count;
     public bool IsClockwise => direction == 1;
-    public bool MustPickColor => huntedCards > 0;
     public IReadOnlyList<HouseEvent> Events => events;
     public IReadOnlyList<int> Totals => totals;
     public IReadOnlyList<int> RoundPoints => roundPoints;
@@ -88,25 +86,25 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         && (Pending == 0 || card.Draws >= pendingValue);
 
     /// <summary>Whether anyone may play it now, even out of turn</summary>
-    public bool CanJumpIn(HouseCard card) => !IsRoundOver && huntedCards == 0 && card == Top;
+    public bool CanJumpIn(HouseCard card) => !IsRoundOver && card == Top;
 
     public bool Play(int seat, HousePlay play)
     {
         var (card, count, chosen, discard, target) = play;
         var hand = hands[seat];
-        if (IsRoundOver || huntedCards > 0 || IsOut(seat)) return false;
+        if (IsRoundOver || IsOut(seat)) return false;
         if (count is not (1 or 2) || hand.Count(c => c == card) < count) return false;
 
         var isTurn = seat == turn && Fits(card);
         if (!isTurn && !CanJumpIn(card)) return false;
         if (hand.Count > count) // The last card doesn't do anything any more
         {
-            if (card.IsWild && card.Face != HouseFace.ColorHunt && !IsColor(chosen)) return false;
+            if (card.IsWild && !IsColor(chosen)) return false;
             if (card.Face == HouseFace.WildSweep && !IsColor(discard)) return false;
             if (card.Face == HouseFace.Seven && (target is not { } other || other == seat || !Playing.Contains(other))) return false;
         }
 
-        if (!card.IsWild || card.Face == HouseFace.ColorHunt) chosen = null; // A color hunt lets the next player choose
+        if (!card.IsWild) chosen = null;
         var hadOne = hands.Select(cards => cards.Count == 1).ToList();
         for (var i = 0; i < count; i++)
         {
@@ -162,7 +160,15 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
                 hands[turn].RemoveAll(c => c.Color == color);
                 break;
             case HouseFace.ColorHunt:
-                huntedCards = count;
+                // The next player draws until they have found the color, and loses their turn
+                NextTurn();
+                var had = hands[turn].Count;
+                for (var missing = count; missing > 0 && !IsOut(turn) && DrawCard(turn);)
+                {
+                    if (hands[turn][^1].Color == Color) missing--;
+                }
+                Drew(turn, had);
+                if (IsRoundOver) return;
                 break;
             case HouseFace.PackedHouse:
                 // In the order of play, and whoever played it last
@@ -199,7 +205,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
     /// </summary>
     public bool Draw(int seat)
     {
-        if (seat != CurrentSeat || huntedCards > 0) return false;
+        if (seat != CurrentSeat) return false;
         var before = hands[seat].Count;
         if (Pending > 0)
         {
@@ -219,24 +225,6 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         return true;
     }
 
-    /// <summary>After a color hunt: names a color, then draws until it turns up</summary>
-    public bool PickColor(int seat, HouseColor color)
-    {
-        if (seat != CurrentSeat || huntedCards == 0 || !IsColor(color)) return false;
-        Color = color;
-        Log(seat, HouseEventKind.PickedColor, color: color);
-        var before = hands[seat].Count;
-        while (huntedCards > 0 && !IsOut(seat) && DrawCard(seat))
-        {
-            if (hands[seat][^1].Color == color) huntedCards--;
-        }
-        huntedCards = 0;
-        Drew(seat, before);
-        if (!IsRoundOver) NextTurn();
-        StartClock();
-        return true;
-    }
-
     public bool NextRound()
     {
         if (!IsRoundOver || IsOver) return false;
@@ -252,7 +240,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         Array.Clear(roundPoints);
         events.Clear();
         direction = 1;
-        Pending = huntedCards = 0;
+        Pending = 0;
         for (var seat = 0; seat < hands.Length; seat++)
         {
             hands[seat] = deck.GetRange(seat * HandSize, HandSize);
@@ -364,11 +352,6 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
     public void PlayComputerTurn()
     {
         if (CurrentSeat is not { } seat) return;
-        if (huntedCards > 0)
-        {
-            PickColor(seat, BestColor(hands[seat]));
-            return;
-        }
         var plays = hands[seat].Where(Fits).Distinct().Select(card => PlanFor(seat, card)).ToList();
         if (plays.Count == 0) Draw(seat);
         else Play(seat, plays.MaxBy(play => Worth(seat, play, plays.Count)));

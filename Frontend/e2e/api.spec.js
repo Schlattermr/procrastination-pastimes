@@ -17,7 +17,7 @@ const ROOMS = {
   allfives: TILES,
   fortytwo: { bid: ['amount'], trump: ['trump'], play: ['handIndex'], ...NEXT },
   hearts: { pass: ['handIndexes'], play: ['handIndex'] },
-  houseofanderson: { play: ['face', 'color', 'count', 'chosen', 'discard', 'target'], draw: [], color: ['color'], ...NEXT },
+  houseofanderson: { play: ['face', 'color', 'count', 'chosen', 'discard', 'target'], draw: [], ...NEXT },
   memory: { flip: ['index'] },
   mexicantrain: { play: ['handIndex', 'train'], draw: [], ...NEXT },
   poker: { act: ['action', 'raiseTo'], next: ['afterHand'] },
