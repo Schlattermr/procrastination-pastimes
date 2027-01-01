@@ -521,7 +521,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .house-pending { position: absolute; left: 50%; bottom: -8px; translate: -50%; padding: 2px 12px; border-radius: 99px; background: var(--red); color: #fff; font: 400 1.7rem/1.4 var(--sign); box-shadow: 0 0 0 3px #fffaf0, 0 5px 10px rgb(0 0 0 / 60%); animation: put-down 240ms var(--ease-out) backwards; }
 .house-news { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; color: var(--text-soft); line-height: 1.35; }
 .house-news li:last-child { color: var(--text); }
-.house-seat { gap: 3px; width: 7.6rem; padding-block: 4px; }
+.house-seat { gap: 3px; width: 8.6rem; padding: 4px 2px; }
 .house-seat .count { font-size: 0.9375rem; white-space: nowrap; }
 .anderson .seats { margin-block: 0; }
 .house-seat.out { opacity: 0.6; }
@@ -809,8 +809,7 @@ html:not(.is-3d) :is(.machine, .zooms) .bezel { view-transition-name: screen; }
   .one-left { position: absolute; clip-path: inset(50%); } /* The red number above says it */
   .house-table { grid-column: 1; gap: 14px; min-height: 126px; }
   .house-table .top { --house-w: 84px; }
-  .house-seat { width: 5.9rem; padding: 4px 0; }
-  .house-seat .count { font-size: 0.8125rem; }
+  .house-seat { width: 6.5rem; padding: 4px 0; }
   .house-news { min-height: 5.4em; text-align: center; font-size: 0.9375rem; }
   .deck .button.house-color { padding-inline: 9px; }
   .deck .buttons:has(.house-color) { gap: 6px; }

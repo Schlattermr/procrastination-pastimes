@@ -97,3 +97,34 @@ test('minesweeper keeps a game for each level', async ({ page }) => {
   await page.getByLabel('Level').selectOption('easy');
   await expect(page.getByRole('button', { name: 'Row 1, column 1: flag' })).toBeVisible();
 });
+
+for (const [path, api] of [['/anderson', 'houseofanderson'], ['/crazyeights', 'crazyeights']]) {
+  test(`${path} has room for players with many cards and points`, async ({ page }) => {
+    let roundOver = false;
+    await page.route(`**/api/${api}/**`, async (route) => {
+      const response = await route.fetch();
+      const room = await response.json();
+      room.game?.seats?.forEach((seat) => Object.assign(seat, { cards: 24, total: 1234, points: 310 }));
+      if (roundOver) Object.assign(room.game, { roundOver, roundWinner: 0, turn: null });
+      await route.fulfill({ response, json: room });
+    });
+    await page.goto(path);
+    const opponents = page.getByLabel('Computer opponents');
+    await opponents.selectOption(await opponents.locator('option').last().getAttribute('value'));
+    await page.getByRole('button', { name: 'Play solo' }).click();
+    await expect(page.getByText('24 cards').first()).toBeVisible();
+
+    for (roundOver of api === 'houseofanderson' ? [false, true] : [false]) {
+      if (roundOver) await expect(page.getByText('1234 pts (+310)').first()).toBeVisible();
+      for (const [width, size] of [[1280, 'normal'], [1280, 'largest'], [700, 'normal'], [375, 'normal'], [375, 'largest'], [320, 'normal']]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.evaluate((text) => { document.documentElement.dataset.text = text; }, size);
+        const tooWide = await page.locator('.seat').evaluateAll((seats) => seats.flatMap((seat) => {
+          const { left, right } = seat.getBoundingClientRect();
+          return [...seat.children].filter((child) => child.getBoundingClientRect().left < left || child.getBoundingClientRect().right > right).map((child) => child.textContent);
+        }));
+        expect(tooWide, `${width} wide, ${size} text`).toEqual([]);
+      }
+    }
+  });
+}

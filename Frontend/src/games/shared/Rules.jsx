@@ -317,7 +317,8 @@ const RULES = {
           {[
             [[['Zero', 'Green'], ['Seven', 'Gold'], ['Ten', 'Red']], 'Numbers', 'What they show: 0 to 10'],
             [[['Skip', 'Blue'], ['SkipEveryone', 'Green'], ['Reverse', 'Gold'], ['DiscardAll', 'Red'], ['DrawTwo', 'Blue'], ['DrawFour', 'Green']], 'Other cards with a color', '15'],
-            [[['WildReverseDrawFour'], ['WildDrawSix'], ['WildReverseDrawEight'], ['WildDrawTen'], ['WildRoulette'], ['WildDiscardAll'], ['WildSuddenDeath']], 'Wild cards', '25'],
+            [[['WildReverseDrawFour'], ['WildDrawSix'], ['WildReverseDrawEight'], ['WildDrawTen'], ['WildRoulette'], ['WildDiscardAll']], 'Wild cards', '25'],
+            [[['WildSuddenDeath']], 'Sudden death', '50'],
           ].map(([cards, name, points]) => (
             <tr key={name}><td>{name}<HouseCards cards={cards} /></td><td>{points}</td></tr>
           ))}

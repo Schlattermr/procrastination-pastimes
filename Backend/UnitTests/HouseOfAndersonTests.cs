@@ -24,7 +24,11 @@ public class HouseOfAndersonTests
         Assert.Equal(190, deck.Count);
         Assert.Equal(38, deck.Count(card => card.IsWild));
         Assert.Equal(8, deck.Count(card => card.Face == Ten));
-        Assert.Equal([7, 10, 15, 15, 25], new[] { C(Seven, Red), C(Ten, Red), C(DrawFour, Red), C(SkipEveryone, Red), C(WildDrawTen) }.Select(card => card.Points));
+        Assert.All(new[] { Skip, Reverse, DiscardAll, DrawTwo }, face => Assert.Equal(12, deck.Count(card => card.Face == face)));
+        Assert.All(new[] { SkipEveryone, DrawFour, WildReverseDrawFour, WildRoulette, WildDiscardAll }, face => Assert.Equal(8, deck.Count(card => card.Face == face)));
+        Assert.All(new[] { WildDrawSix, WildReverseDrawEight, WildDrawTen }, face => Assert.Equal(4, deck.Count(card => card.Face == face)));
+        Assert.Equal(2, deck.Count(card => card.Face == WildSuddenDeath));
+        Assert.Equal([7, 10, 15, 15, 25, 50], new[] { C(Seven, Red), C(Ten, Red), C(DrawFour, Red), C(SkipEveryone, Red), C(WildDrawTen), C(WildSuddenDeath) }.Select(card => card.Points));
     }
 
     [Fact]

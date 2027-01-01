@@ -29,7 +29,7 @@ public readonly record struct HouseCard(HouseFace Face, HouseColor? Color)
     public bool Reverses => Face is HouseFace.Reverse or HouseFace.WildReverseDrawFour or HouseFace.WildReverseDrawEight;
 
     /// <summary>What it costs to still have it at the end of a round</summary>
-    public int Points => IsWild ? 25 : Face <= HouseFace.Ten ? (int)Face : 15;
+    public int Points => Face == HouseFace.WildSuddenDeath ? 50 : IsWild ? 25 : Face <= HouseFace.Ten ? (int)Face : 15;
 
     public static List<HouseCard> NewShuffled()
     {
