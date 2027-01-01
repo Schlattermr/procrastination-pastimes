@@ -28,3 +28,7 @@ Desktop.ini
 *.mdf
 *.ldf
 .playwright-mcp/
+
+# Playwright
+Frontend/test-results/
+Frontend/playwright-report/

@@ -1,0 +1,24 @@
+# Weekly pull requests with updates. New releases wait a week first, since most hijacked ones are caught within days;
+# security updates don't wait.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ['*'] }
+
+  - package-ecosystem: npm
+    directory: /Frontend
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      frontend: { patterns: ['*'], update-types: [minor, patch] }
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      backend: { patterns: ['*'], update-types: [minor, patch] }

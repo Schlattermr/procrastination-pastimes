@@ -11,6 +11,7 @@ Run from the repo root unless noted.
 - Share on the local network: `npm run lan` in `Frontend/` (serves the built app, not the source)
 - Backend tests: `dotnet test Backend/UnitTests/UnitTests.csproj`
 - Frontend tests: `npm test -- --run` in `Frontend/` (plain `npm test` stays in watch mode)
+- Browser tests: `npm run e2e` in `Frontend/`. Needs the database and Chrome (or `CHROMIUM_PATH`), and nothing else on port 3000
 - Build everything: `dotnet build ProcrastinationPastimes.sln`, and `npm run build` in `Frontend/`
 
 Stop a running API before building the solution; it locks its own output files.
@@ -38,7 +39,8 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/hooks/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `audio/sound.js` makes the sounds and `audio/music.js` the two tunes, which are written there as notes; no audio files
 - `Database/schema.sql`: schema and seed data; not safe to run twice. `Database/updates.sql`: later changes, run after it; every statement must be safe to run again. Neither names a database; pass it with `sqlcmd -d`
 - `README.md`: what the project is and how to run it, with pictures in `docs/screenshots`. Keep its table of games in step with `games/catalog.js`
-- `.github/workflows/checks.yml`: tests, builds and vulnerability checks on every push, on Linux, so paths are case-sensitive there. Pin actions to a commit
+- `.github/workflows/checks.yml`: tests, builds, browser tests against a real database, and searches for vulnerable packages, leaked secrets and unsafe workflows, on every push and weekly. It runs on Linux, so paths are case-sensitive there. `codeql.yml` is GitHub's code analysis. Pin actions to a commit, and tools and images to a hash. `.github/dependabot.yml` updates packages and actions; the tools and images have to be updated by hand
+- `Frontend/e2e`: browser tests of the security promises below (headers, cookies, login limits, hidden information). Extend them when those change
 
 ## Rules
 
@@ -51,6 +53,7 @@ Stop a running API before building the solution; it locks its own output files.
 - Don't return exception messages to clients; log them with `ILogger`.
 - Files containing JSX must end in `.jsx`, or the Vite build fails.
 - New NuGet packages restore through the repo's `nuget.config`. Commit the `packages.lock.json` files with them; if a restore fails with NU1403, a package's contents changed, so find out why instead of deleting the lock file.
+- Security warnings of the C# compiler fail the checks (`Directory.Build.props` turns them all on). Fix them; only silence one with a comment that says why it's safe.
 - Install frontend packages with `npm ci`; use `npm install` only to add or update one.
 - Pin MCP servers and other tools that Claude runs to an exact version, never `@latest`. Treat changes to `.claude/` as code: review them.
 

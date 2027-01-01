@@ -1,21 +1,37 @@
-# Tests and builds everything on each push and pull request. Actions are pinned to the exact commit of a release.
+# Tests, builds and security checks on each push and pull request, and weekly, because new problems are found in
+# old packages. Actions, tools and images are pinned to exact contents, so nobody can swap them for something else.
 name: Checks
 
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: checks-${{ github.ref }}
+  group: checks-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # Unlike the default, this also fails when a command before a | fails
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_NOLOGO: 'true'
 
 jobs:
   backend:
+    name: Backend
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      NuGetAudit: 'false' # The packages job does this, so a new vulnerability doesn't hide the test results
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,12 +40,16 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - run: dotnet restore ProcrastinationPastimes.sln --locked-mode
-      - run: dotnet build ProcrastinationPastimes.sln --no-restore
+      - name: Build, with security warnings as errors
+        run: dotnet build ProcrastinationPastimes.sln --no-restore -warnaserror
       - run: dotnet test Backend/UnitTests/UnitTests.csproj --no-build
 
   frontend:
+    name: Frontend
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: Frontend
@@ -42,15 +62,17 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: Frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm test -- --run
       - run: npm run build
 
-  # Can start failing without a change here, when a problem is found in a package
-  packages:
-    name: known vulnerabilities
+  # The whole app in a real browser, with a real database: logins, security headers and every game page
+  app:
+    name: App in a browser
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,10 +83,113 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: npm audit --audit-level=high
-        working-directory: Frontend
-      - name: Check the NuGet packages
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - name: Start the database
+        env:
+          IMAGE: mcr.microsoft.com/mssql/server@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901 # 2025
         run: |
-          dotnet restore ProcrastinationPastimes.sln --locked-mode
-          dotnet list ProcrastinationPastimes.sln package --vulnerable --include-transitive | tee report.txt
-          ! grep -q "has the following vulnerable packages" report.txt
+          MSSQL_SA_PASSWORD="Aa1-$(openssl rand -hex 16)"
+          export MSSQL_SA_PASSWORD
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          docker run -d --name database -p 127.0.0.1:1433:1433 -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD "$IMAGE"
+          echo "ConnectionStrings__DefaultConnection=Server=127.0.0.1;Database=Arcade;User Id=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True" >> "$GITHUB_ENV"
+      - name: Create the tables
+        run: |
+          sql() { docker exec -i database bash -c '/opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P "$MSSQL_SA_PASSWORD" "$@"' _ "$@"; }
+          for _ in $(seq 60); do sql -Q "SELECT 1" > /dev/null 2>&1 && break; sleep 1; done
+          sql -Q "CREATE DATABASE Arcade"
+          sql -d Arcade < Database/schema.sql
+          sql -d Arcade < Database/updates.sql
+          sql -d Arcade < Database/updates.sql # It has to be safe to run again
+      - run: dotnet build Backend/BackendAPI/BackendAPI.csproj
+      - run: npm ci --ignore-scripts
+        working-directory: Frontend
+      - run: npm run e2e
+        working-directory: Frontend
+
+  packages:
+    name: Packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Known vulnerabilities in NuGet packages
+        run: dotnet restore ProcrastinationPastimes.sln --locked-mode -p:NuGetAuditMode=all -p:NuGetAuditLevel=low "-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905"
+      - name: Known vulnerabilities in npm packages
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=moderate
+        working-directory: Frontend
+      - name: npm packages are signed by the registry
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --ignore-scripts
+          npm audit signatures
+        working-directory: Frontend
+
+  # What a pull request adds or updates: vulnerable packages, and licenses that don't suit the project
+  new-packages:
+    name: New packages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          deny-licenses: AGPL-3.0-only, AGPL-3.0-or-later, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Every commit, because a deleted password is still in the history
+      - name: Search all commits for passwords and keys
+        env:
+          IMAGE: zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f # 8.30.1
+        run: docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" "$IMAGE" git /repo --redact --verbose --no-banner
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Mistakes in the workflows
+        env:
+          IMAGE: rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
+        run: docker run --rm --network none -v "$PWD:/repo:ro" -w /repo "$IMAGE" -color
+      - name: Security problems in the workflows
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }} # To check that the pinned commits belong to the actions
+        run: |
+          echo 'zizmor==1.34.0 --hash=sha256:e571bfa5d8d97da8c5979bd03a8748a3abb9a3aab029bb9e7411572e49537e10' > "$RUNNER_TEMP/zizmor.txt"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --no-deps --require-hashes -r "$RUNNER_TEMP/zizmor.txt"
+          "$RUNNER_TEMP/venv/bin/zizmor" .github

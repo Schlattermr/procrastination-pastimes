@@ -43,5 +43,5 @@ export default defineConfig({
   server: { port: 3000, strictPort: true, open: true, proxy, headers },
   preview: { port: 3000, strictPort: true, proxy, headers: strictHeaders }, // Used by "npm run lan"
   build: { outDir: 'build' },
-  test: { environment: 'jsdom', globals: true, setupFiles: './src/setupTests.js' },
+  test: { environment: 'jsdom', globals: true, setupFiles: './src/setupTests.js', include: ['src/**/*.test.{js,jsx}'] },
 });

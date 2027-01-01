@@ -5,5 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Records a hash of every package, including indirect ones, so a changed package fails to restore -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- All security rules, except the one against Random: it only shuffles and deals, and the chips aren't money -->
+    <AnalysisModeSecurity>All</AnalysisModeSecurity>
+    <NoWarn>$(NoWarn);CA5394</NoWarn>
   </PropertyGroup>
 </Project>

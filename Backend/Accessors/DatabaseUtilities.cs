@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Data;
 
 namespace Accessors;
+#pragma warning disable CA2100 // The queries are written in the accessors; values from players are always parameters
 public class DatabaseUtilities 
 {
     /*
