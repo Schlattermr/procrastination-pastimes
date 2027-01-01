@@ -39,3 +39,25 @@ jobs:
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
+
+  # The analysis itself also passes when it finds something. Findings dismissed in the Security tab don't count.
+  findings:
+    name: No open findings
+    needs: analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      security-events: read
+    steps:
+      - name: Count the open findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        # Only the number, because anyone can read this log but not the Security tab
+        run: |
+          count=$(gh api -X GET "repos/$GITHUB_REPOSITORY/code-scanning/alerts" -f ref="$REF" -f state=open -f tool_name=CodeQL -f per_page=100 --jq length)
+          echo "Open findings: $count"
+          if [ "$count" -ne 0 ]; then
+            echo "::error::CodeQL has $count open findings (at most 100 are counted). See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/security/code-scanning"
+            exit 1
+          fi
