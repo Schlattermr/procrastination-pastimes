@@ -8,7 +8,7 @@ namespace Managers;
 /// </summary>
 public class GameManager<TGame> : IPersistent where TGame : class, new()
 {
-    private const int MaxGames = 1000;
+    private const int MaxGames = 5000;
     private static readonly TimeSpan IdleLimit = TimeSpan.FromDays(7);
 
     private readonly ConcurrentDictionary<Guid, (TGame Game, DateTime LastUsed)> games = new();

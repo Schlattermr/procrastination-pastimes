@@ -31,7 +31,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
     private bool isJumpDecided;
     private int? jumper;
     private DateTime jumpAt = DateTime.UnixEpoch;
-    private DateTime lastTick;
+    [NonSerialized] private DateTime lastTick; // Changes with every poll, so saving it would save every game all the time
 
     public static HouseOfAndersonGame Create(int players, int firstSeat) => new(players, firstSeat);
 

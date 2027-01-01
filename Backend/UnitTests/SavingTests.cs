@@ -98,6 +98,26 @@ public class SavingTests
     }
 
     [Fact]
+    public void LookingAtAGameDoesNotChangeWhatIsSaved()
+    {
+        var game = HouseOfAndersonGame.Create(3, 0);
+        game.Tick(_ => false);
+        var before = Show(game);
+        Thread.Sleep(20);
+        game.Tick(_ => false);
+        Assert.Equal(before, Show(game));
+    }
+
+    [Fact]
+    public void ManyRoomsFitAtOnce()
+    {
+        var rooms = new RoomManager<ConnectFourGame>();
+        var first = rooms.Create(isSolo: true);
+        for (var i = 0; i < 4000; i++) rooms.Create(isSolo: true);
+        Assert.Same(first, rooms.Find(first.Code));
+    }
+
+    [Fact]
     public void RoomsAndSeatsComeBackAfterARestart()
     {
         var before = new RoomManager<StandoffGame>();

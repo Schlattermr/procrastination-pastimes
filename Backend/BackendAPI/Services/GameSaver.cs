@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using Accessors;
 using Managers;
@@ -13,8 +15,10 @@ public class GameSaver(IEnumerable<IPersistent> stores, SavedGameAccessor access
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 
     private readonly string connectionString = configuration.GetConnectionString("DefaultConnection")!;
-    private readonly Dictionary<(IPersistent Store, string Id), string> saved = []; // Hashes of what is in the database
-    private readonly Dictionary<(IPersistent Store, string Id), byte[]> waiting = []; // Still to be saved
+    private static readonly ParallelOptions AFewAtOnce = new() { MaxDegreeOfParallelism = 8 };
+
+    private readonly ConcurrentDictionary<(IPersistent Store, string Id), string> saved = []; // Hashes of what is in the database
+    private readonly ConcurrentDictionary<(IPersistent Store, string Id), byte[]> waiting = []; // Still to be saved
     private bool isFailing;
 
     // The first request has to find its game, so load them before the API starts listening
@@ -71,6 +75,8 @@ public class GameSaver(IEnumerable<IPersistent> stores, SavedGameAccessor access
 
     private async Task SaveAsync()
     {
+        var clock = Stopwatch.StartNew();
+        var writes = 0;
         try
         {
             foreach (var store in stores)
@@ -78,26 +84,29 @@ public class GameSaver(IEnumerable<IPersistent> stores, SavedGameAccessor access
                 foreach (var (id, data) in store.TakeUsed())
                 {
                     if (saved.GetValueOrDefault((store, id)) != Hash(data)) waiting[(store, id)] = data;
-                    else waiting.Remove((store, id));
+                    else waiting.TryRemove((store, id), out _);
                 }
             }
 
-            foreach (var (key, data) in waiting.ToList())
+            await Parallel.ForEachAsync(waiting.ToList(), AFewAtOnce, async (entry, token) =>
             {
+                var (key, data) = entry;
                 if (key.Store.Contains(key.Id))
                 {
                     await accessor.SaveAsync(key.Store.Kind, key.Id, data, connectionString);
                     saved[key] = Hash(data);
+                    Interlocked.Increment(ref writes);
                 }
-                waiting.Remove(key);
-            }
+                waiting.TryRemove(key, out _);
+            });
 
-            foreach (var key in saved.Keys.Where(key => !key.Store.Contains(key.Id)).ToList())
+            await Parallel.ForEachAsync(saved.Keys.Where(key => !key.Store.Contains(key.Id)).ToList(), AFewAtOnce, async (key, token) =>
             {
                 await accessor.DeleteAsync(key.Store.Kind, key.Id, connectionString);
-                saved.Remove(key);
-            }
+                saved.TryRemove(key, out _);
+            });
             isFailing = false;
+            logger.LogDebug("Saved {Count} games and logins in {Milliseconds} ms", writes, clock.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {

@@ -8,7 +8,7 @@ namespace Managers;
 /// </summary>
 public class RoomManager<TGame> : IPersistent where TGame : class, ITableGame<TGame>
 {
-    private const int MaxRooms = 500;
+    private const int MaxRooms = 5000; // For each game. Anyone playing in a room that is dropped loses their game, so leave plenty.
     private const string CodeLetters = "ABCDEFGHJKMNPQRSTUVWXYZ"; // Without I, L and O, which look like digits
     private static readonly TimeSpan IdleLimit = TimeSpan.FromHours(6);
 

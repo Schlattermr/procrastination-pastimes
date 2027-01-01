@@ -64,6 +64,8 @@ Stop a running API before building the solution; it locks its own output files.
 - A new game needs a row in the `Games` table, added in `Database/updates.sql`, or its results aren't saved.
 - Of the room games, only solo games count for the leaderboard and a player's record, since anyone could win multiplayer against their own windows.
 - Players of room games who leave, or aren't heard from for 2 minutes, are played by the computer.
+- Only one copy of the API can run at a time: games, seats, logins, request limits and the leaderboard's cache are in its memory. A full `RoomManager` or `GameManager` drops its oldest game, so keep their limits well above the number of players.
+- Don't save anything that changes when a player is only looking (mark it `[NonSerialized]`): every poll would make `GameSaver` write the game again.
 - Changing the fields of a game class drops the saved games of that kind at the next start; the frontend then starts a new one. Without the `SavedGames` table games still work, but don't survive a restart. Guests can play, but only logged-in players' wins are saved.
 - Standoff is a variation on War in which players choose their cards. Its rules are described on `StandoffGame` and on its rules card (`Rules.jsx`).
 - House of Anderson runs on a clock, because people act out of turn (jumping in): `ITableGame.Tick` and `IsWaiting` give the computer its time, `game.live` in the view makes the browser poll twice a second even in solo games, and a game can end during a poll. Tests use `PassTime` instead of waiting. Its name, card designs and wording are our own: never use the names or art of the commercial game it resembles.

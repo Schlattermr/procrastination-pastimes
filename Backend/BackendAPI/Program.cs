@@ -22,6 +22,7 @@ if (string.IsNullOrEmpty(builder.Configuration.GetConnectionString("DefaultConne
 builder.Services.AddScoped<UserAccessor>();
 builder.Services.AddScoped<LeaderboardAccessor>();
 builder.Services.AddScoped<ResultRecorder>();
+builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<ResultAccessor>();
 builder.Services.AddSingleton<SavedGameAccessor>();
 

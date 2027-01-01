@@ -26,6 +26,11 @@ CREATE TABLE GameResults (
 );
 GO
 
+-- finds a player's wins without reading everyone's
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Leaderboards_User')
+CREATE INDEX IX_Leaderboards_User ON Leaderboards (UserId, GameId) INCLUDE (Wins);
+GO
+
 -- more games
 INSERT INTO Games (GameName)
 SELECT GameName FROM (VALUES ('Crazy Eights'), ('Memory Match'), ('Hearts'), ('Video Poker'),

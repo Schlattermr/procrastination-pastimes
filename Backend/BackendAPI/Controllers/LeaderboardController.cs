@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Accessors;
 
 namespace BackendAPI.Controllers;
@@ -7,13 +8,19 @@ namespace BackendAPI.Controllers;
 [Route("api/[controller]")]
 public class LeaderboardController : ControllerBase
 {
+    /// <summary>Every visit of the homepage asks for it, so it's kept for a moment. ResultRecorder drops it after a win.</summary>
+    public const string CacheKey = "leaderboard";
+    private static readonly TimeSpan CacheTime = TimeSpan.FromSeconds(10);
+
+    private readonly IMemoryCache _cache;
     private readonly LeaderboardAccessor _leaderboardAccessor;
     private readonly ILogger<LeaderboardController> _logger;
     private readonly string _connectionString;
 
-    public LeaderboardController(LeaderboardAccessor leaderboardAccessor, IConfiguration configuration, ILogger<LeaderboardController> logger)
+    public LeaderboardController(LeaderboardAccessor leaderboardAccessor, IMemoryCache cache, IConfiguration configuration, ILogger<LeaderboardController> logger)
     {
         _leaderboardAccessor = leaderboardAccessor;
+        _cache = cache;
         _logger = logger;
         _connectionString = configuration.GetConnectionString("DefaultConnection")!; // checked at startup
     }
@@ -24,7 +31,11 @@ public class LeaderboardController : ControllerBase
         try
         {
             // Get top 5 leaderboard usernames and wins in descending order
-            var leaderboardData = await _leaderboardAccessor.GrabLeaderboardDataAsync(_connectionString);
+            var leaderboardData = await _cache.GetOrCreateAsync(CacheKey, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = CacheTime;
+                return _leaderboardAccessor.GrabLeaderboardDataAsync(_connectionString);
+            });
 
             return Ok(leaderboardData);
         }
