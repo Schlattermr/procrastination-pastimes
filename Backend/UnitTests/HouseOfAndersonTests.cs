@@ -24,7 +24,7 @@ public class HouseOfAndersonTests
         Assert.Equal(190, deck.Count);
         Assert.Equal(38, deck.Count(card => card.IsWild));
         Assert.Equal(8, deck.Count(card => card.Face == Ten));
-        Assert.All(new[] { TimeOut, UTurn, CleanSweep, DrawThree }, face => Assert.Equal(12, deck.Count(card => card.Face == face)));
+        Assert.All(new[] { Detour, UTurn, CleanSweep, DrawThree }, face => Assert.Equal(12, deck.Count(card => card.Face == face)));
         Assert.All(new[] { Encore, DrawFive, BoomerangFive, ColorHunt, WildSweep }, face => Assert.Equal(8, deck.Count(card => card.Face == face)));
         Assert.All(new[] { WildDrawSeven, BoomerangNine, WildDrawEleven }, face => Assert.Equal(4, deck.Count(card => card.Face == face)));
         Assert.Equal(2, deck.Count(card => card.Face == PackedHouse));
@@ -65,8 +65,8 @@ public class HouseOfAndersonTests
         Assert.True(game.Play(0, new(C(DrawFive, Pink), 2)));
         Assert.Equal(10, game.Pending);
 
-        game = Everyone(4, C(TimeOut, Pink), C(TimeOut, Pink));
-        Assert.True(game.Play(0, new(C(TimeOut, Pink), 2)));
+        game = Everyone(4, C(Detour, Pink), C(Detour, Pink));
+        Assert.True(game.Play(0, new(C(Detour, Pink), 2)));
         Assert.Equal(3, game.CurrentSeat);
     }
 
@@ -201,7 +201,7 @@ public class HouseOfAndersonTests
     [Fact]
     public void CleanSweepTakesTheColorAlong()
     {
-        var game = Everyone(3, C(CleanSweep, Pink), C(Two, Pink), C(TimeOut, Pink));
+        var game = Everyone(3, C(CleanSweep, Pink), C(Two, Pink), C(Detour, Pink));
         game.Play(0, new(C(CleanSweep, Pink)));
         Assert.Equal(Junk(4), game.Hand(0));
         Assert.Equal(C(CleanSweep, Pink), game.Top);
@@ -276,7 +276,7 @@ public class HouseOfAndersonTests
     [Fact]
     public void WhatIsLeftCountsAgainstYou()
     {
-        var game = Start([[.. Enumerable.Repeat(C(Two, Pink), 6), C(Two, Pink)], [C(WildDrawEleven), C(TimeOut, Purple), C(Nine, Orange)]]);
+        var game = Start([[.. Enumerable.Repeat(C(Two, Pink), 6), C(Two, Pink)], [C(WildDrawEleven), C(Detour, Purple), C(Nine, Orange)]]);
         while (!game.IsRoundOver)
         {
             if (game.CurrentSeat == 0) game.Play(0, new(C(Two, Pink), game.Hand(0).Count > 1 ? 2 : 1));

@@ -300,7 +300,7 @@ const RULES = {
       <HouseRule cards={[['Zero', 'Teal']]} name="Zero">Everyone passes their hand on in the direction of play, including those who are out.</HouseRule>
       <HouseRule cards={[['Seven', 'Orange']]} name="Seven">Swap hands with someone.</HouseRule>
       <HouseRule cards={[['Ten', 'Pink']]} name="Ten">Play again.</HouseRule>
-      <HouseRule cards={[['TimeOut', 'Purple']]} name="Time-out">The next player loses their turn. With two players, you play again.</HouseRule>
+      <HouseRule cards={[['Detour', 'Purple']]} name="Detour">The next player loses their turn. With two players, you play again.</HouseRule>
       <HouseRule cards={[['Encore', 'Teal']]} name="Encore">Play again.</HouseRule>
       <HouseRule cards={[['UTurn', 'Orange']]} name="U-turn">Turns the direction around. With two players, you play again.</HouseRule>
       <HouseRule cards={[['CleanSweep', 'Pink']]} name="Clean sweep">Throw away all your cards of its color.</HouseRule>
@@ -316,7 +316,7 @@ const RULES = {
         <tbody>
           {[
             [[['Zero', 'Teal'], ['Seven', 'Orange'], ['Ten', 'Pink']], 'Numbers', 'What they show: 0 to 10'],
-            [[['TimeOut', 'Purple'], ['Encore', 'Teal'], ['UTurn', 'Orange'], ['CleanSweep', 'Pink'], ['DrawThree', 'Purple'], ['DrawFive', 'Teal']], 'Other cards with a color', '15'],
+            [[['Detour', 'Purple'], ['Encore', 'Teal'], ['UTurn', 'Orange'], ['CleanSweep', 'Pink'], ['DrawThree', 'Purple'], ['DrawFive', 'Teal']], 'Other cards with a color', '15'],
             [[['BoomerangFive'], ['WildDrawSeven'], ['BoomerangNine'], ['WildDrawEleven'], ['ColorHunt'], ['WildSweep']], 'Wild cards', '25'],
             [[['PackedHouse']], 'Packed house', '50'],
           ].map(([cards, name, points]) => (

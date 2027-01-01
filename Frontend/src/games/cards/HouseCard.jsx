@@ -4,7 +4,7 @@ import PixelArt from '../../components/PixelArt';
 export const COLORS = { Teal: 'clubs', Orange: 'diamonds', Pink: 'hearts', Purple: 'spades' };
 const NUMBERS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const FACES = {
-  TimeOut: { name: 'time-out', sprite: 'hourglass' },
+  Detour: { name: 'detour', sprite: 'detour' },
   Encore: { name: 'encore', sprite: 'again' },
   UTurn: { name: 'U-turn', sprite: 'uturn' },
   CleanSweep: { name: 'clean sweep', sprite: 'broom' },

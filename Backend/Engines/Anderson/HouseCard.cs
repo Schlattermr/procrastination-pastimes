@@ -6,7 +6,7 @@ public enum HouseColor { Teal, Orange, Pink, Purple }
 public enum HouseFace
 {
     Zero, One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten,
-    TimeOut, Encore, UTurn, CleanSweep, DrawThree, DrawFive,
+    Detour, Encore, UTurn, CleanSweep, DrawThree, DrawFive,
     BoomerangFive, WildDrawSeven, BoomerangNine, WildDrawEleven, ColorHunt, WildSweep, PackedHouse
 }
 
@@ -38,7 +38,7 @@ public readonly record struct HouseCard(HouseFace Face, HouseColor? Color)
         {
             for (var face = HouseFace.Zero; face <= HouseFace.DrawFive; face++)
             {
-                var copies = face is HouseFace.TimeOut or HouseFace.UTurn or HouseFace.CleanSweep or HouseFace.DrawThree ? 3 : 2;
+                var copies = face is HouseFace.Detour or HouseFace.UTurn or HouseFace.CleanSweep or HouseFace.DrawThree ? 3 : 2;
                 deck.AddRange(Enumerable.Repeat(new HouseCard(face, color), copies));
             }
         }
