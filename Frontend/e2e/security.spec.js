@@ -82,6 +82,15 @@ test('the browser is not told where the mines are', async ({ request }) => {
   expect(cells).not.toContain('mine');
 });
 
+test('poker hides the other hands, and nobody can play without a seat', async ({ request }) => {
+  const room = await (await request.post('/api/poker/solo', { data: { computers: 2 } })).json();
+  expect(room.game.seats.map(({ cards }) => cards?.length ?? null)).toEqual([2, null, null]);
+  expect((await request.get(`/api/poker/${room.code}/${room.seatId}`)).status()).toBe(200);
+  expect((await request.get(`/api/poker/${room.code}/${randomUUID()}`)).status()).toBe(404);
+  // A game against the computer can't be joined either
+  expect((await request.post(`/api/poker/join/${room.code}`, { data: { name: 'Eve' } })).status()).toBe(404);
+});
+
 // Keep this last: nobody can log in from this address for a minute afterwards
 test('guessing passwords is slowed down, also with a made-up address', async ({ request }) => {
   const statuses = [];

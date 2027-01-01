@@ -40,7 +40,7 @@ Stop a running API before building the solution; it locks its own output files.
 - `Database/schema.sql`: schema and seed data; not safe to run twice. `Database/updates.sql`: later changes, run after it; every statement must be safe to run again. Neither names a database; pass it with `sqlcmd -d`
 - `README.md`: what the project is and how to run it, with pictures in `docs/screenshots`. Keep its table of games in step with `games/catalog.js`
 - `.github/workflows/checks.yml`: tests, builds, browser tests against a real database, and searches for vulnerable packages, leaked secrets and unsafe workflows, on every push and weekly. It runs on Linux, so paths are case-sensitive there. `codeql.yml` is GitHub's code analysis. Pin actions to a commit, and tools and images to a hash. `.github/dependabot.yml` updates packages and actions; the tools and images have to be updated by hand
-- `Frontend/e2e`: browser tests of the security promises below (headers, cookies, login limits, hidden information). Extend them when those change
+- `Frontend/e2e`: browser tests. `games.spec.js` plays the games (every room game on a phone, two friends, a saved win), and `security.spec.js` checks the promises below (headers, cookies, login limits, hidden information); extend it when those change. Together they may start at most 30 games a minute, the limit of the API
 
 ## Rules
 

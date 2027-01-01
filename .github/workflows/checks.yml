@@ -66,7 +66,7 @@ jobs:
       - run: npm test -- --run
       - run: npm run build
 
-  # The whole app in a real browser, with a real database: logins, security headers and every game page
+  # The whole app in a real browser, with a real database: playing the games, logins, security headers and every page
   app:
     name: App in a browser
     runs-on: ubuntu-latest
