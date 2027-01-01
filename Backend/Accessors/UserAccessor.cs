@@ -64,4 +64,15 @@ public class UserAccessor
             return null;
         }
     }
+
+    /*
+     *  Deletes a user and everything that is kept about them, or nothing at all if that fails halfway
+     */
+    public Task DeleteAsync(int userId, string connectionString)
+    {
+        var query = @"DELETE FROM GameResults WHERE UserId = @UserId;
+                    DELETE FROM Leaderboards WHERE UserId = @UserId;
+                    DELETE FROM Users WHERE UserId = @UserId;";
+        return DatabaseUtilities.ExecuteNonQueryAsync(query, new() { { "@UserId", userId } }, connectionString);
+    }
 }

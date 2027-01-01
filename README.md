@@ -134,15 +134,7 @@ Then open http://localhost:3000.
 
 ### Before you put it online
 
-- Fill in your name, contact address and law in `Frontend/src/legal.js`. Until then, the privacy policy, terms and refund policy are marked as drafts.
-- The privacy policy promises to delete an account when its owner asks. Make sure it's theirs, then run this on the database:
-
-  ```sql
-  DECLARE @id INT = (SELECT UserId FROM Users WHERE Username = 'the username');
-  DELETE FROM GameResults WHERE UserId = @id;
-  DELETE FROM Leaderboards WHERE UserId = @id;
-  DELETE FROM Users WHERE UserId = @id;
-  ```
+Fill in your name, contact address and law in `Frontend/src/legal.js`. Until then, the privacy policy, terms and refund policy are marked as drafts.
 
 ### Play with other devices
 

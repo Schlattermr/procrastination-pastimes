@@ -11,3 +11,6 @@ public class LoginDto
     [Required, StringLength(256)]
     public string Password { get; set; } = string.Empty;
 }
+
+/// <summary>Asked for again before something that can't be undone</summary>
+public record PasswordDto([Required, StringLength(256)] string Password);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { api } from '../api';
+import { api, errorMessage } from '../api';
 import { useUser } from '../UserContext';
 import Close from '../components/Close';
 
@@ -72,11 +72,73 @@ export const DailyScores = () => {
   );
 };
 
+// Asks for the password first, since this can't be undone
+const DeleteAccount = ({ onDeleted }) => {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      const response = await api('auth/delete', { method: 'POST', body: { password } });
+      if (response.ok) {
+        onDeleted();
+        return;
+      }
+      setMessage(errorMessage(response));
+    } catch {
+      setMessage("Can't reach the server. Please try again.");
+    }
+    setBusy(false);
+  };
+  const cancel = () => {
+    setOpen(false);
+    setPassword('');
+    setMessage('');
+  };
+
+  if (!open) return <div><button type="button" className="button quiet" onClick={() => setOpen(true)}>Delete my account</button></div>;
+  return (
+    <form className="delete-account" aria-labelledby="delete-title" onSubmit={submit}>
+      <h2 id="delete-title">Delete your account?</h2>
+      <p>Your username, wins, streaks and achievements will be gone for good, and you&apos;ll be logged out on all your devices. This can&apos;t be undone.</p>
+      <label>
+        Your password
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required autoFocus />
+      </label>
+      <p role="alert" className="error">{message}</p>
+      <div className="delete-buttons">
+        <button className="button" disabled={busy}>Delete for good</button>
+        <button type="button" className="button quiet" onClick={cancel}>Keep my account</button>
+      </div>
+    </form>
+  );
+};
+
 // The player's own page
 const RecordPage = () => {
-  const { username } = useUser();
+  const { username, setUsername } = useUser();
   const { state } = useLocation(); // Where to go back to
   const stats = useStats();
+  const [deleted, setDeleted] = useState(false);
+  const onDeleted = () => {
+    setDeleted(true);
+    setUsername(null);
+  };
+
+  if (deleted && !username) {
+    return (
+      <div className="auth record">
+        <Close />
+        <h1>Goodbye!</h1>
+        <p role="status">Your account is deleted, with everything in it. You can still play as a guest.</p>
+      </div>
+    );
+  }
 
   if (!username) {
     return (
@@ -93,6 +155,7 @@ const RecordPage = () => {
         <Close />
         <h1>Your record</h1>
         <p role="status">{stats === null ? 'Loading…' : "Your record isn't available right now."}</p>
+        {stats === undefined && <DeleteAccount onDeleted={onDeleted} />}
       </div>
     );
   }
@@ -132,6 +195,7 @@ const RecordPage = () => {
           ))}
         </ul>
       </section>
+      <DeleteAccount onDeleted={onDeleted} />
     </div>
   );
 };

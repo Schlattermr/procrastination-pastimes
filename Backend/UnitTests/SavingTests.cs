@@ -154,7 +154,7 @@ public class SavingTests
     public void LoginsSurviveARestartWithoutSavingTheirIds()
     {
         var before = new LoginSessions(TimeProvider.System);
-        var id = before.Create();
+        var id = before.Create(1);
         var saved = Assert.Single(before.TakeUsed());
         Assert.NotEqual(id, saved.Id);
 

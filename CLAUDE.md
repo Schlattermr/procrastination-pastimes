@@ -50,6 +50,7 @@ Stop a running API before building the solution; it locks its own output files.
 - Take the user's identity from the session cookie (`User.Identity`), never from the request body. Seats in room games are separate: each browser window holds a secret seat id, so one browser can fill several seats. Never send a seat id to other players.
 - Game rules run on the server, which also records wins (`ResultRecorder`). The browser only sends moves, and never receives hidden cards.
 - A login only works while its id is in `LoginSessions` (in memory; only hashes of the ids are saved). Registering rejects the passwords in `common-passwords.txt`; the register page lists the rules of `RegisterDto`, so change them together.
+- Players can delete their account (`AuthController.Delete`). A new table with a `UserId` has to be added to `UserAccessor.DeleteAsync`, or deleting fails or leaves things behind.
 - Vite sends the pages' security headers (`vite.config.js`). `npm run lan` has a strict content security policy: anything loaded from another site has to be added there.
 - Don't return exception messages to clients; log them with `ILogger`.
 - Files containing JSX must end in `.jsx`, or the Vite build fails.

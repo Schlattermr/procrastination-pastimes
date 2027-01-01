@@ -69,6 +69,40 @@ test('a loss counts as finished, but not as won', async ({ page, account }) => {
   await expect(page.getByRole('row', { name: 'Minesweeper 0 1' })).toBeVisible();
 });
 
+test('deleting an account takes the right password, and leaves nothing behind', async ({ page, account, api, newPlayer }) => {
+  await winMemoryMatch(page.request);
+  const laptop = await newPlayer();
+  expect((await laptop.request.post('/api/auth/login', { data: account })).status()).toBe(200);
+
+  await page.goto('/record');
+  await expect(page.getByRole('row', { name: 'Memory Match 1 1' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await page.getByLabel('Your password').fill(account.username);
+  await page.getByRole('button', { name: 'Delete for good' }).click();
+  await expect(page.getByRole('alert')).toHaveText("That's not your password.");
+  expect((await laptop.request.get('/api/stats')).status()).toBe(200);
+
+  await page.getByLabel('Your password').fill(account.password);
+  await page.getByRole('button', { name: 'Delete for good' }).click();
+  await expect(page.getByRole('heading', { name: 'Goodbye!' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
+  expect((await laptop.request.get('/api/stats')).status()).toBe(401); // Logged out there too
+  expect((await api.post('/api/auth/login', { data: account })).status()).toBe(401);
+
+  // The name is free again, without the old wins
+  expect((await api.post('/api/auth/register', { data: account })).status()).toBe(200);
+  expect((await api.post('/api/auth/login', { data: account })).status()).toBe(200);
+  const { games } = await (await api.get('/api/stats')).json();
+  expect(games.filter(({ wins, finished }) => wins || finished)).toEqual([]);
+});
+
+test('nobody can delete an account without being logged in', async ({ api, account }) => {
+  expect((await api.post('/api/auth/delete', { data: { password: account.password } })).status()).toBe(401);
+  expect((await api.post('/api/auth/login', { data: account })).status()).toBe(200);
+  expect((await api.post('/api/auth/delete', { data: {} })).status()).toBe(400);
+  expect((await api.get('/api/stats')).status()).toBe(200);
+});
+
 test('guests are asked to log in, and come back to where they were', async ({ page }) => {
   await page.goto('/record');
   await expect(page.getByRole('heading', { name: 'Your record' })).toBeVisible();

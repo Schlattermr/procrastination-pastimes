@@ -14,8 +14,8 @@ const Privacy = () => (
       <li><strong>Your account, if you make one:</strong> your username, and your password in a scrambled form (a bcrypt hash) that we can&apos;t turn back. We don&apos;t ask for your real name or email address.</li>
       <li><strong>Your results, if you&apos;re logged in:</strong> which games you finished and when, whether you won, and your number of moves in Solitaire.</li>
       <li><strong>Games in progress:</strong> the cards, boards and moves, and the name you type in to play with others. They are removed some time after nobody has played them for 7 days, or 6 hours for games with several players.</li>
-      <li><strong>Your login:</strong> a scrambled code that stops working when you log out, or after 8 hours without activity.</li>
-      <li><strong>Your IP address:</strong> held briefly in the server&apos;s memory to limit how many games and logins one address can start. If a login fails, the address is also written to the server&apos;s log, so we can spot people guessing passwords.</li>
+      <li><strong>Your login:</strong> a scrambled code and which account it belongs to. It stops working when you log out, or after 8 hours without activity.</li>
+      <li><strong>Your IP address:</strong> held briefly in the server&apos;s memory to limit how many games and logins one address can start. If someone enters a wrong password, the address is also written to the server&apos;s log, so we can spot people guessing passwords.</li>
     </ul>
 
     <h2>What others can see</h2>
@@ -32,10 +32,11 @@ const Privacy = () => (
     <p>Nothing is for sale at the moment. If that changes, a payment company will handle your card details, and we&apos;ll update this page first.</p>
 
     <h2>How long we keep it</h2>
-    <p>We keep your account and results until you ask us to delete them, and log entries only for as long as we need them to deal with abuse.</p>
+    <p>We keep your account and results until you delete your account, and log entries only for as long as we need them to deal with abuse.</p>
 
     <h2>Your choices</h2>
-    <p>You can see your results on <Link to="/record">your record</Link>. Write to <Contact /> to get a copy of your information, correct it, have it deleted, or object to how we use it. We don&apos;t have your email address, so we&apos;ll first ask you to show that the account is yours. We answer within a month, and it&apos;s free.</p>
+    <p>You can see your results on <Link to="/record">your record</Link>, and delete your account at the bottom of that page. That removes your username, password and results right away. Games in progress aren&apos;t linked to your account, and go away by themselves.</p>
+    <p>Write to <Contact /> to get a copy of your information, correct it, or object to how we use it. We don&apos;t have your email address, so we&apos;ll first ask you to show that the account is yours. We answer within a month, and it&apos;s free.</p>
     <p>Depending on where you live, such as in the EU, the UK or California, the law may give you these and other rights. You can also complain to your data protection authority.</p>
 
     <h2>Children</h2>
@@ -74,7 +75,7 @@ const Terms = () => (
     <p>As far as the law allows, we aren&apos;t responsible for indirect losses, and our total responsibility to you is limited to what you paid us in the 12 months before. Nothing here limits responsibility that the law doesn&apos;t let us limit, or takes away your rights as a consumer.</p>
 
     <h2>Ending it</h2>
-    <p>You can stop at any time, and ask us to delete your account. We may block or delete accounts that break these rules. Unless it&apos;s urgent or serious, we&apos;ll warn you first if we can.</p>
+    <p>You can stop at any time, and delete your account at the bottom of <Link to="/record">your record</Link>. We may block or delete accounts that break these rules. Unless it&apos;s urgent or serious, we&apos;ll warn you first if we can.</p>
 
     <h2>The law and changes</h2>
     <p>The law of {LAW || '[state or country]'} applies. If you&apos;re a consumer, you also keep the protection of the law where you live, and can go to court there.</p>

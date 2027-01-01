@@ -14,7 +14,7 @@ public class LoginTests
     public void SessionStopsWorkingAfterLogout()
     {
         var sessions = new LoginSessions(new Clock());
-        var (first, second) = (sessions.Create(), sessions.Create());
+        var (first, second) = (sessions.Create(1), sessions.Create(1));
         Assert.True(sessions.Use(first));
 
         sessions.End(first);
@@ -28,7 +28,7 @@ public class LoginTests
     {
         var clock = new Clock();
         var sessions = new LoginSessions(clock);
-        var id = sessions.Create();
+        var id = sessions.Create(1);
 
         clock.Now += TimeSpan.FromHours(7);
         Assert.True(sessions.Use(id));
@@ -36,6 +36,22 @@ public class LoginTests
         Assert.True(sessions.Use(id));
         clock.Now += TimeSpan.FromHours(9);
         Assert.False(sessions.Use(id));
+    }
+
+    [Fact]
+    public void AUserCanBeLoggedOutEverywhereEvenAfterARestart()
+    {
+        var before = new LoginSessions(TimeProvider.System);
+        var (phone, laptop, other) = (before.Create(1), before.Create(1), before.Create(2));
+        var after = new LoginSessions(TimeProvider.System);
+        foreach (var (id, data) in before.TakeUsed()) Assert.True(after.Restore(id, data, DateTime.UtcNow));
+        Assert.True(after.Use(phone));
+
+        after.EndAll(1);
+
+        Assert.False(after.Use(phone));
+        Assert.False(after.Use(laptop));
+        Assert.True(after.Use(other));
     }
 
     [Theory]

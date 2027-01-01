@@ -14,7 +14,7 @@ export const FLAT = { cookies: [], origins: [{ origin: SITE, localStorage: [{ na
 // waits until there is room for what it may need. The times are in a file, since a failed test starts a new process.
 const LIMITS = {
   games: { perMinute: 30, perTest: 10, url: /\/api\/(\w+\/(solo|host|join\/\w+)|solitaire(\/daily)?|minesweeper\/[a-z]+|blackjack|videopoker|twentyfortyeight)$/ },
-  logins: { perMinute: 20, perTest: 6, url: /\/api\/auth\/(login|register)$/ },
+  logins: { perMinute: 20, perTest: 6, url: /\/api\/auth\/(login|register|delete)$/ },
 };
 const FILE = fileURLToPath(new URL('../node_modules/.e2e-requests.json', import.meta.url));
 const recent = () => {
