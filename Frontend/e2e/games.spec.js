@@ -35,14 +35,16 @@ for (const game of GAMES) {
       if (response.request().method() === 'POST' && response.ok()) moves++;
     });
 
-    for (let step = 0; step < 60 && moves < 12; step++) {
-      const over = await page.evaluate((random) => {
+    for (let step = 0; moves < 12 && step < (moves ? 60 : 400); step++) {
+      const over = await page.evaluate(([random, labelled]) => {
         if (document.querySelector('.panel.result')) return true;
         const buttons = [...document.querySelectorAll('.machine .deck :is(button, [role=button]), .machine .screen :is(button, [role=button])')]
           .filter((button) => !button.disabled && button.getAttribute('aria-disabled') !== 'true');
-        buttons[Math.floor(random * buttons.length)]?.click();
+        // Half the time one with a text, such as Ready or Draw, which would get lost among all the squares of a board
+        const choices = labelled && buttons.some((button) => button.matches('.button')) ? buttons.filter((button) => button.matches('.button')) : buttons;
+        choices[Math.floor(random * choices.length)]?.click();
         return false;
-      }, Math.random());
+      }, [Math.random(), step % 2 === 0]);
       if (over) break;
       await page.waitForTimeout(150);
     }
