@@ -1,6 +1,6 @@
 // The machines of the arcade, from left to right. "topper" is the pixel art on a machine's roof. "slug" picks a machine's
 // colors in app.css. "seats" is the fewest and most players of a game that people can play together. "cards" are the pictures on
-// its screen: playing cards, dominoes, or tiles with pixel art or text.
+// its screen: playing cards, dominoes, or tiles with pixel art or text. "friendsOnly" games have no computer players and no wins.
 const CARD_GAMES = [
   {
     name: 'House of Anderson', short: 'Anderson', slug: 'anderson', path: '/anderson', topper: 'house', seats: [2, 6],
@@ -80,6 +80,19 @@ const BOARD_GAMES = [
   },
 ];
 
+const PARTY_GAMES = [
+  {
+    name: 'Pointless Court', short: 'Court', slug: 'pointlesscourt', path: '/pointlesscourt', topper: 'gavel', seats: [3, 8], friendsOnly: true,
+    blurb: 'Argue out loud about things that don’t matter, with a secret word to slip in. The rest of the room is the jury. For 3 to 8 friends.',
+    cards: [{ sprite: 'gavel', color: '#8a4b1f' }, { sprite: 'question', color: '#2468d6' }, { sprite: 'hearts', color: '#d92b2b' }],
+  },
+  {
+    name: 'Kick the Jukebox', short: 'Jukebox', slug: 'kickthejukebox', path: '/kickthejukebox', topper: 'jukebox', seats: [2, 8], friendsOnly: true,
+    blurb: 'Keep a falling-apart arcade running together. One sees what’s wrong, one has the manual, one has the machine, so start shouting. For 2 to 8 friends.',
+    cards: [{ sprite: 'jukebox', color: '#8440c4' }, { sprite: 'boot', color: '#8a4b1f' }, { sprite: 'blast', color: '#d92b2b' }],
+  },
+];
+
 const DOMINO_GAMES = [
   {
     name: 'Dominoes', slug: 'dominoes', path: '/dominoes', topper: 'domino', seats: [2, 4],
@@ -109,6 +122,7 @@ export const ROOMS = [
   { name: 'Casino', games: CASINO_GAMES },
   { name: 'Game Room', games: BOARD_GAMES },
   { name: 'Domino Room', games: DOMINO_GAMES },
+  { name: 'Party Room', games: PARTY_GAMES },
 ];
 export const GAMES = ROOMS.flatMap(({ games }) => games);
 

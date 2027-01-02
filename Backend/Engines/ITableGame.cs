@@ -9,6 +9,9 @@ public interface ITableGame<TSelf> where TSelf : ITableGame<TSelf>
     /// <summary>Four players in two teams, with partners across from each other. A team wins together.</summary>
     static virtual bool HasTeams => false;
 
+    /// <summary>Whether the computer can fill empty seats. If not, only people can play.</summary>
+    static virtual bool AllowsComputers => true;
+
     static abstract TSelf Create(int players, int firstSeat);
 
     /// <summary>Whose turn it is, or null if the game isn't waiting for a particular player</summary>

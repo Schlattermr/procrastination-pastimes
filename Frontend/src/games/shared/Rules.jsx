@@ -19,6 +19,48 @@ const HouseRule = ({ cards, name, children }) => (
 
 // What each game's rules card says. "facts" holds what only a game in progress knows.
 const RULES = {
+  pointlesscourt: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Win the most votes by arguing well about questions nobody needed an answer to.</p>
+      <h3>A case</h3>
+      <ul>
+        <li>Two players each get a side to defend, whether they agree with it or not, and a secret word that only they can see.</li>
+        <li>Both have 30 seconds to argue out loud, one after the other. They should slip in their secret word without anyone noticing.</li>
+        <li>Everyone else is the jury. After both pleas the secret words are shown, and each juror votes for the better plea and ticks the words they heard.</li>
+      </ul>
+      <h3>Points</h3>
+      <ul>
+        <li>Every vote is worth 1 point.</li>
+        <li>If more than half of the jury heard your secret word, you get 1 extra point.</li>
+      </ul>
+      <p>Everyone argues equally often: twice first and twice second with 3 or 4 players, and once each with more. The most points win.</p>
+      <h3>Players</h3>
+      <p>You need 3 to 8 people in the same room, each with their own phone or computer. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
+    </>
+  ),
+  kickthejukebox: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Get the arcade through 4 shifts together, before the power runs out. You all win or all lose.</p>
+      <h3>Repairing a machine</h3>
+      <ul>
+        <li>When a machine breaks, one player sees which machine it is and what&apos;s wrong with it. Shout it out!</li>
+        <li>Somebody has the page of the manual that says what helps against that: a kick, pulling the plug, oil or a hug.</li>
+        <li>Somebody has the buttons of that machine, and presses the right one. With 3 or more players, that usually takes three of you.</li>
+      </ul>
+      <h3>Power</h3>
+      <ul>
+        <li>A wrong button costs 5% power.</li>
+        <li>A machine that isn&apos;t repaired in time costs more: 22% with 2 players, and down to 11% with 8.</li>
+        <li>Every repair gives back 2%, and every finished shift 30%.</li>
+      </ul>
+      <h3>Shifts</h3>
+      <p>After every shift you get other machines, the manual changes, and there&apos;s less time: 40 seconds for a repair in the first shift, and 24 in the last.</p>
+      <h3>Players</h3>
+      <p>You need 2 to 8 people in the same room, each with their own phone or computer. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
+    </>
+  ),
   solitaire: () => (
     <>
       <h3>Goal</h3>

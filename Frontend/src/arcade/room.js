@@ -21,7 +21,7 @@ const spotAt = (x) => {
 const HALF_VISIBLE = 3.15; // Half of what the first view shows of the row, in meters. Pointing left or right shows the rest.
 const CROSSING = 0.38; // Seconds to walk out of a room, and again into the next one
 const EXPOSURE = 1.15;
-const WALLS = ['#1b2f66', '#5c1f1c', '#1c4a52', '#4a2348']; // One color for each room
+const WALLS = ['#1b2f66', '#5c1f1c', '#1c4a52', '#4a2348', '#5a4312']; // One color for each room
 const WALL_Z = -1.5;
 const FOV = 38;
 const FLIGHT = 0.8; // Seconds

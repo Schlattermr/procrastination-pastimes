@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-A 3D arcade in the browser, with 18 games in four rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
+A 3D arcade in the browser, with 20 games in five rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
 
 ![The Card Room: a row of glowing machines under a neon sign, and a poster for House of Anderson](docs/screenshots/arcade.jpg)
 
@@ -69,7 +69,20 @@ For play chips only.
 | ![The Domino Room](docs/screenshots/domino-room.jpg) | ![A game of Mexican Train](docs/screenshots/mexican-train.jpg) |
 | ![A game of All Fives](docs/screenshots/all-fives.jpg) | ![A hand of 42](docs/screenshots/fortytwo.jpg) |
 
-The computer fills empty seats, and every machine has a rules card.
+### Party Room
+
+| Game | Players | Goal |
+|---|---|---|
+| **Pointless Court** | 3–8 | Argue out loud about things that don’t matter, slip in a secret word, and win over the jury |
+| **Kick the Jukebox** | 2–8 | Keep a falling-apart arcade running together, by shouting at each other |
+
+For when people come over: everyone sits in the same room, each with their own phone or computer. Only people can play these, not the computer.
+
+| | |
+|---|---|
+| ![Arguing a case in Pointless Court](docs/screenshots/pointless-court.jpg) | ![A broken machine in Kick the Jukebox](docs/screenshots/kick-the-jukebox.jpg) |
+
+In the other rooms the computer fills empty seats, and every machine has a rules card.
 
 ## What else it does
 
@@ -150,7 +163,7 @@ The sounds and music are made by code, so there are no audio files.
 | Pages | `npm test -- --run` | `Frontend` |
 | The whole app in Chrome | `npm run e2e` | `Frontend` |
 
-The browser tests use a database of their own, and need ports 3000 and 5013 to be free. A robot plays all 18 games, friends play together in separate windows, and every move of every game gets nonsense thrown at it. They also crash the server to see if the games survive, and look for accessibility problems on every page.
+The browser tests use a database of their own, and need ports 3000 and 5013 to be free. A robot plays the 18 games with computer players, friends play the others together in separate windows, and every move of every game gets nonsense thrown at it. They also crash the server to see if the games survive, and look for accessibility problems on every page.
 
 GitHub runs all of this on every push and every week. It also looks for:
 

@@ -58,6 +58,9 @@
 .mexicantrain { --paint: #117f54; --trim: #084a2f; --on-paint: #fff6dc; --glass: #0a2a1f; }
 .fortytwo { --paint: #c4442c; --trim: #651c0e; --on-paint: #fff6dc; --glass: #1c2440; }
 
+.pointlesscourt { --paint: #8c4f2b; --trim: #43220f; --on-paint: #fff6dc; --glass: #1f2a3d; }
+.kickthejukebox { --paint: #c9357f; --trim: #5f1138; --on-paint: #fff6dc; --glass: #22173d; }
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html[data-text='large'] { font-size: 112.5%; }
@@ -313,6 +316,40 @@ label small { font-size: 0.9375rem; font-weight: 500; color: var(--text-soft); }
 .password-rules .met::before { left: 6px; top: 0.1em; width: 7px; height: 13px; border: solid; border-width: 0 3px 3px 0; border-radius: 0; transform: rotate(45deg); }
 .password-rules .later::before { top: 0.6em; height: 0; border-width: 0 0 2px; border-radius: 0; }
 .password-rules p { color: var(--text-soft); }
+
+/* The party games */
+.hurry { color: #ffb3a6; }
+.court-question { margin: 10px 0; text-wrap: balance; }
+.court { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; list-style: none; margin: 18px 0; padding: 0; }
+.court-side { padding: 14px 16px; border-radius: 10px; background: var(--paper); color: var(--ink); overflow-wrap: anywhere; }
+.court-side p { margin: 0; }
+.court-side p + p { margin-top: 8px; }
+.court-side.speaking { box-shadow: 0 0 0 5px var(--bulb); }
+.court-name { font-weight: 700; }
+.court-claim { font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
+.court-votes { font-weight: 700; }
+.ballot { display: grid; justify-items: center; gap: 14px; }
+.ballot .button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--bulb); }
+.court-heard { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; }
+.court-heard input { flex: none; width: 24px; height: 24px; min-height: 0; margin: 0; }
+.power { height: 14px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: rgb(255 255 255 / 18%); }
+.power i { display: block; height: 100%; border-radius: inherit; background: #59d98e; transition: width 300ms; }
+.power.low i { background: #ff7a66; }
+.breakdown { position: relative; display: grid; align-content: center; min-height: 104px; margin-top: 14px; padding: 12px 16px 18px; border-radius: 10px; overflow: hidden; border: 2px dashed rgb(255 255 255 / 30%); text-align: center; }
+.breakdown p { margin: 0; }
+.breakdown.broken { border: 0; background: var(--paper); color: var(--ink); font-size: 1.375rem; line-height: 1.25; }
+.breakdown.broken .muted { margin-top: 4px; color: inherit; font-size: 1rem; }
+.breakdown i { position: absolute; left: 0; bottom: 0; height: 8px; background: #15803d; transition: width 500ms linear; }
+.breakdown i.late { background: #d92b2b; }
+.break { margin-top: 18px; text-align: center; }
+.manual h2 { margin: 12px 0 6px; font-size: 1.125rem; }
+.manual ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 24px; list-style: none; margin: 0; padding: 0; }
+.manual li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid rgb(255 255 255 / 20%); }
+.manual strong { color: var(--bulb); }
+.repairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px 24px; list-style: none; margin: 0; padding: 0; }
+.repairs p { margin: 0 0 6px; font-weight: 700; }
+.repairs li > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.repairs .button { min-width: 0; padding: 8px 2px; font-size: 1rem; touch-action: manipulation; }
 
 /* The settings screen */
 .settings { width: min(560px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 14px; overflow: hidden; color: var(--text); background: linear-gradient(#343a49, var(--metal) 120px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 30px 50px rgb(0 0 0 / 60%); }

@@ -72,7 +72,7 @@ public class GameRoom<TGame>(string code, bool isSolo) where TGame : class, ITab
         }
 
         var people = seats.Where(s => !s.IsAutomatic).ToList();
-        if (computers < 0 || people.Count + computers < TGame.MinSeats || people.Count + computers > TGame.MaxSeats)
+        if (computers < 0 || (computers > 0 && !TGame.AllowsComputers) || people.Count + computers < TGame.MinSeats || people.Count + computers > TGame.MaxSeats)
         {
             return false;
         }

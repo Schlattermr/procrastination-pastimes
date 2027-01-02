@@ -39,6 +39,14 @@ public record DominoPlayDto(int HandIndex, [property: JsonConverter(typeof(JsonS
 
 public record TrainPlayDto(int HandIndex, int Train);
 
+/// <param name="Stage">The stage that the player wants to end</param>
+public record CourtGoDto([property: JsonConverter(typeof(JsonStringEnumConverter<CourtStage>))] CourtStage Stage);
+
+/// <param name="FirstSaidIt">Whether the first speaker used their secret word</param>
+public record CourtVoteDto(int Side, bool FirstSaidIt, bool SecondSaidIt);
+
+public record RepairDto(int Machine, int Fix);
+
 public record NextRoundDto(int AfterRound);
 
 public record FortyTwoBidDto(int Amount);

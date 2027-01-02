@@ -112,7 +112,7 @@ test('the 3D arcade shows every machine with its best players, and flies to the 
     fireEvent.click(screen.getByRole('button', { name }));
     for (const game of games) expect(screen.getByRole('link', { name: `Play ${game.name}` })).toBeInTheDocument();
   }
-  expect(room.enter).toHaveBeenLastCalledWith(3, 1);
+  expect(room.enter).toHaveBeenLastCalledWith(4, 1);
   fireEvent.click(screen.getByRole('button', { name: 'Card Room' }));
   await waitFor(() => expect(room.show).toHaveBeenCalledWith({ kind: 'home' }, true));
   room.pick.mockReturnValue('/solitaire');

@@ -19,7 +19,9 @@ const ROOMS = {
   hearts: { pass: ['handIndexes'], play: ['handIndex'] },
   houseofanderson: { play: ['face', 'color', 'count', 'chosen', 'discard', 'target'], draw: [], ...NEXT },
   memory: { flip: ['index'] },
+  kickthejukebox: { repair: ['machine', 'fix'], ...NEXT },
   mexicantrain: { play: ['handIndex', 'train'], draw: [], ...NEXT },
+  pointlesscourt: { go: ['stage'], vote: ['side', 'firstSaidIt', 'secondSaidIt'], ...NEXT },
   poker: { act: ['action', 'raiseTo'], next: ['afterHand'] },
   standoff: { play: ['handIndex'] },
   videopokertable: { deal: ['bet'], draw: ['held'] },
@@ -53,7 +55,9 @@ for (const [name, moves] of Object.entries(ROOMS)) {
     const room = await (await api.post(`/api/${name}/host`, { data: { name: 'Ana' } })).json();
     const seat = `${name}/${room.code}/${room.seatId}`;
     expect(await sendJunk(api, seat, moves), 'before the start').toEqual([]);
-    const computers = ['hearts', 'fortytwo'].includes(name) ? 3 : 1;
+    const friends = ['pointlesscourt', 'kickthejukebox'].includes(name) ? ['Ben', 'Cas'] : []; // The computer can't play these
+    for (const friend of friends) await api.post(`/api/${name}/join/${room.code}`, { data: { name: friend } });
+    const computers = friends.length ? 0 : ['hearts', 'fortytwo'].includes(name) ? 3 : 1;
     expect((await api.post(`/api/${seat}/start`, { data: { computers } })).status()).toBe(200);
     expect(await sendJunk(api, seat, moves), 'during the game').toEqual([]);
     expect((await api.get(`/api/${seat}`)).status()).toBe(200);
