@@ -31,7 +31,7 @@ public class KickTheJukeboxGame : ITableGame<KickTheJukeboxGame>
     private static readonly string[] AllMachines =
     [
         "Jukebox", "Popcorn maker", "Prize claw", "Pinball", "Photo booth", "Air hockey", "Change machine", "Neon sign",
-        "Disco ball", "Fog machine", "Ticket printer", "Karaoke box", "Soda fountain", "Bumper cars", "Dance floor", "Bowling lane",
+        "Disco ball", "Fog machine", "Ticket printer", "Karaoke box", "Soda fountain", "Bumper car", "Dance floor", "Bowling lane",
         "Gumball machine", "Laser maze", "Skee ramp", "Robot waiter", "Fortune teller", "Slush mixer", "Basketball hoop", "Mirror hall",
     ];
     private static readonly string[] AllSymptoms =
