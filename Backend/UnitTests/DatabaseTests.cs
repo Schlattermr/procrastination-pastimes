@@ -45,6 +45,24 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(wins.Count, wins.Keys.Distinct().Count());
     }
 
+    [Theory]
+    [InlineData("Four in a Row", "Connect 4")]
+    [InlineData("Hidden Fleet", "Battleship")]
+    [InlineData("House of Anderson", "Anderson UNO")]
+    public async Task RenamedGamesKeepTheirWins(string before, string now)
+    {
+        await database.CreateAsync();
+        var sam = await AddUserAsync("Sam");
+        await leaderboard.RecordWinAsync(sam, now);
+        await database.ExecuteAsync("UPDATE Games SET GameName = @Before WHERE GameName = @Now", new() { ["@Before"] = before, ["@Now"] = now });
+
+        await database.CreateAsync();
+
+        var wins = await results.GetWinsAsync(sam);
+        Assert.Equal(1, wins[now]);
+        Assert.DoesNotContain(before, wins.Keys);
+    }
+
     [Fact]
     public async Task UsernamesIgnoreUpperAndLowerCase()
     {

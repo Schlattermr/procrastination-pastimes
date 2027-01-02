@@ -8,20 +8,20 @@ const NEXT = { next: ['afterRound'] };
 const TILES = { play: ['handIndex', 'end'], draw: [], ...NEXT };
 const CHIPS = { hit: [], stand: [], double: [], split: [] };
 const ROOMS = {
-  hiddenfleet: { place: ['ships'], fire: ['cell'] },
+  battleship: { place: ['ships'], fire: ['cell'] },
   blackjacktable: { bet: ['bet'], ...CHIPS },
   checkers: { move: ['from', 'to'] },
-  fourinarow: { drop: ['column'] },
+  connectfour: { drop: ['column'] },
   crazyeights: { play: ['handIndex', 'suit'], draw: [], keep: [] },
   dominoes: TILES,
   allfives: TILES,
   fortytwo: { bid: ['amount'], trump: ['trump'], play: ['handIndex'], ...NEXT },
   hearts: { pass: ['handIndexes'], play: ['handIndex'] },
-  houseofanderson: { play: ['face', 'color', 'count', 'chosen', 'discard', 'target'], draw: [], ...NEXT },
+  andersonuno: { play: ['face', 'color', 'count', 'chosen', 'discard', 'target'], draw: [], ...NEXT },
   memory: { flip: ['index'] },
-  kickthejukebox: { repair: ['machine', 'fix'], ...NEXT },
+  controlroom: { repair: ['machine', 'fix'], ...NEXT },
   mexicantrain: { play: ['handIndex', 'train'], draw: [], ...NEXT },
-  pointlesscourt: { go: ['stage'], vote: ['side', 'firstSaidIt', 'secondSaidIt'], ...NEXT },
+  jury: { go: ['stage'], vote: ['side', 'firstSaidIt', 'secondSaidIt'], ...NEXT },
   poker: { act: ['action', 'raiseTo'], next: ['afterHand'] },
   standoff: { play: ['handIndex'] },
   videopokertable: { deal: ['bet'], draw: ['held'] },
@@ -55,7 +55,7 @@ for (const [name, moves] of Object.entries(ROOMS)) {
     const room = await (await api.post(`/api/${name}/host`, { data: { name: 'Ana' } })).json();
     const seat = `${name}/${room.code}/${room.seatId}`;
     expect(await sendJunk(api, seat, moves), 'before the start').toEqual([]);
-    const friends = ['pointlesscourt', 'kickthejukebox'].includes(name) ? ['Ben', 'Cas'] : []; // The computer can't play these
+    const friends = ['jury', 'controlroom'].includes(name) ? ['Ben', 'Cas'] : []; // The computer can't play these
     for (const friend of friends) await api.post(`/api/${name}/join/${room.code}`, { data: { name: friend } });
     const computers = friends.length ? 0 : ['hearts', 'fortytwo'].includes(name) ? 3 : 1;
     expect((await api.post(`/api/${seat}/start`, { data: { computers } })).status()).toBe(200);

@@ -5,7 +5,7 @@ import RoomGame, { outcomeOf, RoomResult } from '../shared/RoomGame';
 const COLUMNS = [0, 1, 2, 3, 4, 5, 6];
 const ROWS = [0, 1, 2, 3, 4, 5];
 
-const FourInARowTable = ({ room, act, leave, error }) => {
+const ConnectFourTable = ({ room, act, leave, error }) => {
   const { game, players, you, over } = room;
   const [sending, setSending] = useState(false);
   const nameOf = (seat) => (seat === you ? 'You' : players[seat]?.name); // Nobody is next when a round is over
@@ -24,7 +24,7 @@ const FourInARowTable = ({ room, act, leave, error }) => {
   };
 
   return (
-    <Cabinet game="fourinarow" title="Four in a Row" outcome={over ? outcome : null} options={<button className="button quiet" onClick={leave}>Leave</button>}>
+    <Cabinet game="connectfour" title="Connect 4" outcome={over ? outcome : null} options={<button className="button quiet" onClick={leave}>Leave</button>}>
       <ul className="hud tally" aria-label="Players">
         {players.map((player, seat) => <li key={seat} className={game.turn === seat ? 'turn' : ''}><i className={`disc seat-${seat}`} />{nameOf(seat)}{player.away && ' (away)'}</li>)}
       </ul>
@@ -49,5 +49,5 @@ const FourInARowTable = ({ room, act, leave, error }) => {
   );
 };
 
-const FourInARowGame = () => <RoomGame name="fourinarow" title="Four in a Row" Table={FourInARowTable} />;
-export default FourInARowGame;
+const ConnectFourGame = () => <RoomGame name="connectfour" title="Connect 4" Table={ConnectFourTable} />;
+export default ConnectFourGame;

@@ -4,8 +4,8 @@ import { expect, test } from './test';
 
 test('the homepage leads to a game, and its rules open and close', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Play Four in a Row' }).click();
-  await expect(page).toHaveURL(/fourinarow/);
+  await page.getByRole('link', { name: 'Play Connect 4' }).click();
+  await expect(page).toHaveURL(/connectfour/);
   await page.getByRole('button', { name: /rules/i }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');

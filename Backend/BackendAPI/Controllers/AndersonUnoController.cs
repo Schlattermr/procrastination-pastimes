@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BackendAPI.Controllers;
 
 // Cards are named instead of numbered: someone may jump in or pass the hands around while a move is on its way
-public class HouseOfAndersonController(RoomManager<HouseOfAndersonGame> rooms, ResultRecorder results)
-    : RoomController<HouseOfAndersonGame>(rooms, results, "House of Anderson")
+public class AndersonUnoController(RoomManager<AndersonUnoGame> rooms, ResultRecorder results)
+    : RoomController<AndersonUnoGame>(rooms, results, "Anderson UNO")
 {
     [HttpPost("{code}/{seatId:guid}/play")]
     public Task<IActionResult> Play(string code, Guid seatId, HousePlayDto play) =>
@@ -24,11 +24,11 @@ public class HouseOfAndersonController(RoomManager<HouseOfAndersonGame> rooms, R
     public Task<IActionResult> Next(string code, Guid seatId, NextRoundDto next) =>
         PlayAsync(code, seatId, (game, _) => game.RoundNumber != next.AfterRound || game.NextRound(), "This round isn't finished.");
 
-    protected override object GameView(HouseOfAndersonGame game, int you) => new
+    protected override object GameView(AndersonUnoGame game, int you) => new
     {
         live = true, // Things happen by themselves, even when playing alone
         round = game.RoundNumber,
-        limit = HouseOfAndersonGame.LosingScore,
+        limit = AndersonUnoGame.LosingScore,
         hand = game.Hand(you).GroupBy(card => card).OrderBy(cards => cards.Key.Color ?? (HouseColor)9).ThenBy(cards => cards.Key.Face).Select(cards => new
         {
             card = HouseCardDto.From(cards.Key),

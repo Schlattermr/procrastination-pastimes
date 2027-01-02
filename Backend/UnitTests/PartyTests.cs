@@ -8,9 +8,9 @@ public class PartyTests
     private static readonly Func<int, bool> Nobody = _ => false;
     private static T Copy<T>(T game) where T : class => Snapshot.Load<T>(Snapshot.Save(game))!;
 
-    // --- Pointless Court ---
+    // --- The Jury ---
 
-    private static void Plead(PointlessCourtGame game)
+    private static void Plead(JuryGame game)
     {
         while (game.Speaker is { } speaker) Assert.True(game.Go(speaker, game.Stage));
     }
@@ -22,7 +22,7 @@ public class PartyTests
     [InlineData(8, 8)]
     public void EveryoneArguesEquallyOften(int players, int cases)
     {
-        var game = PointlessCourtGame.Create(players, 0);
+        var game = JuryGame.Create(players, 0);
         Assert.Equal(cases, game.CaseCount);
         var first = new int[players];
         var second = new int[players];
@@ -40,13 +40,13 @@ public class PartyTests
         Assert.Single(first.Distinct());
         Assert.Single(second.Distinct());
         Assert.Equal(players, game.Winners.Count); // The first side always won, so it's a draw
-        Assert.All(game.Scores, score => Assert.Equal(cases / players * (players - 2 + PointlessCourtGame.WordBonus), score));
+        Assert.All(game.Scores, score => Assert.Equal(cases / players * (players - 2 + JuryGame.WordBonus), score));
     }
 
     [Fact]
     public void OnlyTheSpeakerHasTheFloorAndOnlyTheJuryVotes()
     {
-        var game = PointlessCourtGame.Create(4, 0);
+        var game = JuryGame.Create(4, 0);
         Assert.False(game.Go(1, CourtStage.Ready));
         Assert.False(game.Vote(2, 0, false, false));
         Assert.False(game.NextCase());
@@ -68,7 +68,7 @@ public class PartyTests
     [Fact]
     public void TheCourtGoesOnWithoutWhoeverIsLateOrGone()
     {
-        var game = PointlessCourtGame.Create(4, 0);
+        var game = JuryGame.Create(4, 0);
         game.Tick(seat => seat == 0);
         Assert.Equal(CourtStage.Swap, game.Stage);
         game.Go(1, CourtStage.Swap);
@@ -87,7 +87,7 @@ public class PartyTests
     [Fact]
     public void ACaseGoesOnAfterARestart()
     {
-        var game = PointlessCourtGame.Create(3, 0);
+        var game = JuryGame.Create(3, 0);
         game.Go(0, CourtStage.Ready);
         game.PassTime(TimeSpan.FromSeconds(29));
         var copy = Copy(game);
@@ -100,25 +100,25 @@ public class PartyTests
         Assert.Equal(saved, Snapshot.Save(copy));
     }
 
-    // --- Kick the Jukebox ---
+    // --- Control Room ---
 
-    private static void Skip(KickTheJukeboxGame game, double seconds, Func<int, bool>? isAutomatic = null)
+    private static void Skip(ControlRoomGame game, double seconds, Func<int, bool>? isAutomatic = null)
     {
         game.PassTime(TimeSpan.FromSeconds(seconds));
         game.Tick(isAutomatic ?? Nobody);
     }
 
-    private static KickTheJukeboxGame Started(int players)
+    private static ControlRoomGame Started(int players)
     {
-        var game = KickTheJukeboxGame.Create(players, 0);
+        var game = ControlRoomGame.Create(players, 0);
         Assert.True(game.StartShift());
         Skip(game, 9);
         return game;
     }
 
-    private static int OwnerOf(KickTheJukeboxGame game, int machine) => Enumerable.Range(0, game.Players).Single(seat => game.MachinesOf(seat).Contains(machine));
-    private static int ReaderOf(KickTheJukeboxGame game, int symptom) => Enumerable.Range(0, game.Players).Single(seat => game.SymptomsOf(seat).Contains(symptom));
-    private static bool Solve(KickTheJukeboxGame game, int seat)
+    private static int OwnerOf(ControlRoomGame game, int machine) => Enumerable.Range(0, game.Players).Single(seat => game.MachinesOf(seat).Contains(machine));
+    private static int ReaderOf(ControlRoomGame game, int symptom) => Enumerable.Range(0, game.Players).Single(seat => game.SymptomsOf(seat).Contains(symptom));
+    private static bool Solve(ControlRoomGame game, int seat)
     {
         var breakdown = game.BreakdownOf(seat)!;
         return game.Repair(OwnerOf(game, breakdown.Machine), breakdown.Machine, game.CureFor(breakdown.Symptom));
@@ -130,7 +130,7 @@ public class PartyTests
     [InlineData(8)]
     public void AGoodTeamGetsThroughAllShifts(int players)
     {
-        var game = KickTheJukeboxGame.Create(players, 0);
+        var game = ControlRoomGame.Create(players, 0);
         for (var step = 0; !game.IsOver; step++)
         {
             Assert.InRange(step, 0, 500);
@@ -142,7 +142,7 @@ public class PartyTests
                 if (game.BreakdownOf(seat) != null) Assert.True(Solve(game, seat));
             }
         }
-        Assert.Equal(KickTheJukeboxGame.Shifts, game.Shift);
+        Assert.Equal(ControlRoomGame.Shifts, game.Shift);
         Assert.Equal(players, game.Winners.Count);
     }
 
@@ -225,7 +225,7 @@ public class PartyTests
     [Fact]
     public void TheComputerCannotTakeASeat()
     {
-        var room = new GameRoom<PointlessCourtGame>("ABCD", false);
+        var room = new GameRoom<JuryGame>("ABCD", false);
         var host = room.Join("Ann")!;
         room.Join("Ben");
         Assert.False(room.Start(host, 1));

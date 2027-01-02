@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BackendAPI.Controllers;
 
 // Only for people: there is nothing to play alone, and no results are recorded
-public class PointlessCourtController(RoomManager<PointlessCourtGame> rooms, ResultRecorder results)
-    : RoomController<PointlessCourtGame>(rooms, results, null)
+public class JuryController(RoomManager<JuryGame> rooms, ResultRecorder results)
+    : RoomController<JuryGame>(rooms, results, null)
 {
     [HttpPost("{code}/{seatId:guid}/go")]
     public Task<IActionResult> Go(string code, Guid seatId, CourtGoDto go) =>
@@ -22,7 +22,7 @@ public class PointlessCourtController(RoomManager<PointlessCourtGame> rooms, Res
     public Task<IActionResult> Next(string code, Guid seatId, NextRoundDto next) =>
         PlayAsync(code, seatId, (game, _) => game.CaseNumber != next.AfterRound || game.NextCase(), "This case isn't closed.");
 
-    protected override object GameView(PointlessCourtGame game, int you)
+    protected override object GameView(JuryGame game, int you)
     {
         var isResult = game.Stage == CourtStage.Result;
         return new

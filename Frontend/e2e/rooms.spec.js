@@ -14,15 +14,15 @@ const accept = async (page, invite, name) => {
 };
 const drop = (page, column) => page.getByRole('button', { name: `Column ${column},` }).click();
 
-test('two friends play Four in a Row from an invite to the end, and again', async ({ page: ana, newPlayer }) => {
+test('two friends play Connect 4 from an invite to the end, and again', async ({ page: ana, newPlayer }) => {
   const ben = await newPlayer();
-  const { invite } = await host(ana, '/fourinarow', 'Ana');
+  const { invite } = await host(ana, '/connectfour', 'Ana');
 
   const seenByBen = [];
-  ben.on('response', async (response) => response.url().includes('/api/fourinarow/') && seenByBen.push(await response.text().catch(() => '')));
+  ben.on('response', async (response) => response.url().includes('/api/connectfour/') && seenByBen.push(await response.text().catch(() => '')));
   await accept(ben, invite, 'Ben');
   await expect(ana.getByText('Ben')).toBeVisible();
-  const seatId = await ana.evaluate(() => sessionStorage.getItem('fourinarow-seat').split('/')[1]);
+  const seatId = await ana.evaluate(() => sessionStorage.getItem('connectfour-seat').split('/')[1]);
   await ana.getByRole('button', { name: 'Start game' }).click();
 
   // Ana fills the first column, and Ben never gets four in a row. Anyone can have the first turn.
@@ -83,7 +83,7 @@ test('a player who reloads keeps their seat, and one who leaves is replaced', as
 });
 
 test('two windows of one browser have their own seats', async ({ page: ana, context }) => {
-  const { invite } = await host(ana, '/hiddenfleet', 'Ana');
+  const { invite } = await host(ana, '/battleship', 'Ana');
   const ben = await context.newPage();
   await accept(ben, invite, 'Ben');
   await expect(ben.getByText('Ben (you)')).toBeVisible();
@@ -111,12 +111,12 @@ const fits = async (pages) => {
   for (const page of pages) expect(await page.evaluate(() => document.documentElement.clientWidth - document.documentElement.scrollWidth)).toBeGreaterThanOrEqual(0);
 };
 
-test('three friends argue in Pointless Court, and the secret words stay secret', async ({ page: ana, newPlayer }) => {
+test('three friends argue in The Jury, and the secret words stay secret', async ({ page: ana, newPlayer }) => {
   test.slow();
   const [ben, cas] = [await newPlayer(), await newPlayer()];
   const everyone = [ana, ben, cas];
   for (const page of everyone) await page.setViewportSize({ width: 375, height: 667 });
-  const { invite } = await host(ana, '/pointlesscourt', 'Ana');
+  const { invite } = await host(ana, '/jury', 'Ana');
   await accept(ben, invite, 'Ben');
   await expect(ana.getByText('One more player has to join.')).toBeVisible();
   await expect(ana.getByRole('button', { name: 'Start game' })).toBeDisabled();
@@ -131,7 +131,7 @@ test('three friends argue in Pointless Court, and the secret words stay secret',
     await expect(first.getByText('Your secret word')).toBeVisible();
     await expect(juror.getByText(/secret word/i)).toHaveCount(0);
     if (number === 1) {
-      const views = await juror.evaluate(async () => (await fetch(`/api/pointlesscourt/${sessionStorage.getItem('pointlesscourt-seat')}`)).json());
+      const views = await juror.evaluate(async () => (await fetch(`/api/jury/${sessionStorage.getItem('jury-seat')}`)).json());
       expect(views.game.sides.map(({ word }) => word)).toEqual([null, null]);
       await fits(everyone);
     }
@@ -155,11 +155,11 @@ test('three friends argue in Pointless Court, and the secret words stay secret',
   await expect(cas.getByText('Case 1 of 6')).toBeVisible();
 });
 
-test('three friends finish a shift of Kick the Jukebox, and then lose the power', async ({ page: ana, newPlayer }) => {
+test('three friends finish a shift of Control Room, and then lose the power', async ({ page: ana, newPlayer }) => {
   test.slow();
   const everyone = [ana, await newPlayer(), await newPlayer()];
   for (const page of everyone) await page.setViewportSize({ width: 375, height: 667 });
-  const { invite } = await host(ana, '/kickthejukebox', 'Ana');
+  const { invite } = await host(ana, '/controlroom', 'Ana');
   await accept(everyone[1], invite, 'Ben');
   await accept(everyone[2], invite, 'Cas');
   await expect(ana.getByRole('heading', { name: 'Players (3 of 8)' })).toBeVisible();

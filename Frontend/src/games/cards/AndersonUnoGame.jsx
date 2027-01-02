@@ -12,7 +12,7 @@ const Colors = ({ onPick }) => Object.entries(COLORS).map(([color, sign]) => (
   <button key={color} type="button" className={`button house-color ${color.toLowerCase()}`} onClick={() => onPick(color)}><PixelArt name={sign} /> {color}</button>
 ));
 
-const HouseOfAndersonTable = ({ room, act, leave, error }) => {
+const AndersonUnoTable = ({ room, act, leave, error }) => {
   const { game, players, you, over } = room;
   const [picked, setPicked] = useState(null); // The card that still needs an answer, and the answers so far
   const [sending, setSending] = useState(false);
@@ -36,7 +36,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   const questionOf = ({ card, count, color, discard, target }, owned) => {
     if (owned > 1 && !count) return 'count';
     if (me.cards === (count ?? 1)) return null; // The last card doesn't do anything any more
-    if (card.face === 'WildSweep' && !discard) return 'discard';
+    if (card.face === 'WildDiscardAll' && !discard) return 'discard';
     if (!card.color && !color) return 'color';
     if (card.face === 'Seven' && target === undefined) return 'target';
     return null;
@@ -61,7 +61,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   else if (game.hand.some(({ jumps }) => jumps)) status = 'You have the same card. Jump in!';
   if (question) {
     status = {
-      count: picked.card.face.startsWith('Boomerang') ? 'Careful: two of these come back to you, unless you add another draw card.' : 'You have more than one of these.', discard: 'Which color do you throw away?', color: picked.card.face === 'ColorHunt' ? 'Which color does the next player have to find?' : 'Which color comes next?', target: 'Who do you swap hands with?',
+      count: picked.card.face.startsWith('WildReverse') ? 'Careful: two of these come back to you, unless you add another draw card.' : 'You have more than one of these.', discard: 'Which color do you throw away?', color: picked.card.face === 'WildRoulette' ? 'Which color does the next player have to find?' : 'Which color comes next?', target: 'Who do you swap hands with?',
     }[question];
   }
   const lastOnes = game.roundOver ? [] : [...players.keys()].filter((seat) => game.seats[seat].cards === 1);
@@ -74,7 +74,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   const youLost = game.losers.includes(you);
   const lost = game.losers.map(nameOf).join(' and ');
   const news = ({ seat, kind, card, count, other, color }) => {
-    const cards = card && `${count > 1 ? 'two ' : seat === you ? 'the ' : card.color === 'Orange' ? 'an ' : 'a '}${houseName(card)}${count > 1 ? ' cards' : ''}`;
+    const cards = card && `${count > 1 ? 'two ' : seat === you ? 'the ' : 'a '}${houseName(card)}${count > 1 ? ' cards' : ''}`;
     const extra = `${other === null ? '' : ` and swapped with ${other === you ? 'you' : nameOf(other)}`}${color ? `, ${color.toLowerCase()} is next` : ''}`;
     return {
       Played: `played ${cards}${extra}`, JumpedIn: `jumped in with ${cards}${extra}`, Drew: `drew ${cardsOf(count)}`,
@@ -86,7 +86,7 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   return (
     <Cabinet
       game="anderson"
-      title="House of Anderson"
+      title="Anderson UNO"
       outcome={over ? (youLost ? 'lose' : outcome === 'win' ? 'win' : null) : null}
       options={<button className="button quiet" onClick={leave}>Leave</button>}
       controls={!game.roundOver && (
@@ -149,5 +149,5 @@ const HouseOfAndersonTable = ({ room, act, leave, error }) => {
   );
 };
 
-const HouseOfAndersonGame = () => <RoomGame name="anderson" api="houseofanderson" title="House of Anderson" Table={HouseOfAndersonTable} />;
-export default HouseOfAndersonGame;
+const AndersonUnoGame = () => <RoomGame name="anderson" api="andersonuno" title="Anderson UNO" Table={AndersonUnoTable} />;
+export default AndersonUnoGame;

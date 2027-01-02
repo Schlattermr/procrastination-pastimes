@@ -22,8 +22,8 @@ if ((await target.QueryAsync("SELECT 1 FROM Users LIMIT 1")).Count > 0)
 await using var connection = new SqlConnection(source);
 await connection.OpenAsync();
 
-// Two games had other names before
-const string Name = "CASE g.GameName WHEN 'Connect Four' THEN 'Four in a Row' WHEN 'Battleship' THEN 'Hidden Fleet' ELSE g.GameName END";
+// Some games had other names before
+const string Name = "CASE g.GameName WHEN 'Connect Four' THEN 'Connect 4' WHEN 'Four in a Row' THEN 'Connect 4' WHEN 'Hidden Fleet' THEN 'Battleship' WHEN 'House of Anderson' THEN 'Anderson UNO' ELSE g.GameName END";
 var users = await ReadAsync("SELECT UserId AS [@UserId], Username AS [@Username], PasswordHash AS [@PasswordHash] FROM Users");
 var wins = await ReadAsync($@"SELECT l.UserId AS [@UserId], {Name} AS [@GameName], SUM(l.Wins) AS [@Wins]
     FROM Leaderboards l INNER JOIN Games g ON g.GameId = l.GameId WHERE l.Wins > 0 AND l.UserId IS NOT NULL GROUP BY l.UserId, {Name}");

@@ -6,18 +6,18 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BackendAPI.Controllers;
 
-public class HiddenFleetController(RoomManager<HiddenFleetGame> rooms, ResultRecorder results)
-    : RoomController<HiddenFleetGame>(rooms, results, "Hidden Fleet")
+public class BattleshipController(RoomManager<BattleshipGame> rooms, ResultRecorder results)
+    : RoomController<BattleshipGame>(rooms, results, "Battleship")
 {
     [HttpPost("{code}/{seatId:guid}/place")]
-    public Task<IActionResult> Place(string code, Guid seatId, HiddenFleetPlaceDto place) => PlayAsync(code, seatId,
+    public Task<IActionResult> Place(string code, Guid seatId, BattleshipPlaceDto place) => PlayAsync(code, seatId,
         (game, seat) => !place.Ships.Contains(null!) && game.Place(seat, place.Ships.Select(ship => new Ship(ship.Size, ship.Cell, ship.Across)).ToList()), "The ships don't fit like that.");
 
     [HttpPost("{code}/{seatId:guid}/fire")]
     public Task<IActionResult> Fire(string code, Guid seatId, CellDto target) =>
         PlayAsync(code, seatId, (game, seat) => game.Fire(seat, target.Cell), "You can't fire there.");
 
-    protected override object GameView(HiddenFleetGame game, int you)
+    protected override object GameView(BattleshipGame game, int you)
     {
         var other = 1 - you;
         return new

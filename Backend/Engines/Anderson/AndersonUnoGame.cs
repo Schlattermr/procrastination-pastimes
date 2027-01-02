@@ -8,10 +8,10 @@ namespace Engines;
 /// All of those cards count against them, too.
 /// People act out of turn, so the game runs on a clock: <see cref="Tick"/> lets the computer jump in and take its time.
 /// </summary>
-public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
+public class AndersonUnoGame : ITableGame<AndersonUnoGame>
 {
     public const int HandSize = 7;
-    public const int OutAt = 26;
+    public const int OutAt = 25;
     public const int LosingScore = 1000;
     private const int EventsKept = 8;
 
@@ -32,10 +32,10 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
     private DateTime jumpAt = DateTime.UnixEpoch;
     [NonSerialized] private DateTime lastTick; // Changes with every poll, so saving it would save every game all the time
 
-    public static HouseOfAndersonGame Create(int players, int firstSeat) => new(players, firstSeat);
+    public static AndersonUnoGame Create(int players, int firstSeat) => new(players, firstSeat);
 
     /// <param name="deck">For tests: the seats get seven cards each in turn, then comes the first card of the pile</param>
-    public HouseOfAndersonGame(int players, int firstSeat, List<HouseCard>? deck = null)
+    public AndersonUnoGame(int players, int firstSeat, List<HouseCard>? deck = null)
     {
         hands = [.. Enumerable.Range(0, players).Select(_ => new List<HouseCard>())];
         totals = new int[players];
@@ -100,7 +100,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         if (hand.Count > count) // The last card doesn't do anything any more
         {
             if (card.IsWild && !IsColor(chosen)) return false;
-            if (card.Face == HouseFace.WildSweep && !IsColor(discard)) return false;
+            if (card.Face == HouseFace.WildDiscardAll && !IsColor(discard)) return false;
             if (card.Face == HouseFace.Seven && (target is not { } other || other == seat || !Playing.Contains(other))) return false;
         }
 
@@ -138,14 +138,14 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         }
 
         // After two draw cards that reverse, what is pending is back at whoever played them
-        var again = card.Face is HouseFace.Ten or HouseFace.Encore
+        var again = card.Face is HouseFace.Ten or HouseFace.SkipEveryone
             || (card.Reverses && count == 2)
-            || (two && card.Face == HouseFace.Detour);
+            || (two && card.Face == HouseFace.Skip);
         if (again) return;
 
         switch (card.Face)
         {
-            case HouseFace.Detour:
+            case HouseFace.Skip:
                 NextTurn(1 + count);
                 return;
             case HouseFace.Zero:
@@ -154,12 +154,12 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
             case HouseFace.Seven:
                 (hands[turn], hands[target!.Value]) = (hands[target.Value], hands[turn]);
                 break;
-            case HouseFace.CleanSweep or HouseFace.WildSweep:
+            case HouseFace.DiscardAll or HouseFace.WildDiscardAll:
                 var color = card.Color ?? discard;
                 pile.InsertRange(pile.Count - count, hands[turn].Where(c => c.Color == color));
                 hands[turn].RemoveAll(c => c.Color == color);
                 break;
-            case HouseFace.ColorHunt:
+            case HouseFace.WildRoulette:
                 // The next player draws until they have found the color, and loses their turn
                 NextTurn();
                 var had = hands[turn].Count;
@@ -170,7 +170,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
                 Drew(turn, had);
                 if (IsRoundOver) return;
                 break;
-            case HouseFace.PackedHouse:
+            case HouseFace.WildSuddenDeath:
                 // In the order of play, and whoever played it last
                 foreach (var seat in Enumerable.Range(1, hands.Length).Select(step => Wrap(turn + direction * step)).Where(seat => !IsOut(seat)))
                 {
@@ -337,7 +337,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         {
             isJumpDecided = true;
             var able = Playing.Where(seat => seat != turn && isAutomatic(seat) && CanJumpIn(Top) && hands[seat].Contains(Top)).ToArray();
-            if (able.Length > 0 && Top.Face != HouseFace.PackedHouse && Random.Shared.Next(100) < 65)
+            if (able.Length > 0 && Top.Face != HouseFace.WildSuddenDeath && Random.Shared.Next(100) < 65)
             {
                 jumper = able[Random.Shared.Next(able.Length)];
                 jumpAt = now.AddMilliseconds(Random.Shared.Next(700, 1400));
@@ -368,7 +368,7 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
     private HousePlay PlanFor(int seat, HouseCard card)
     {
         var rest = Rest(seat, card);
-        HouseColor? discard = card.Face == HouseFace.WildSweep ? BestColor(rest) : null;
+        HouseColor? discard = card.Face == HouseFace.WildDiscardAll ? BestColor(rest) : null;
         var next = card.IsWild ? BestColor(rest.Where(c => c.Color != discard)) : (HouseColor?)null;
         var target = Playing.Where(other => other != seat).MinBy(other => hands[other].Count);
         var count = Math.Min(hands[seat].Count(c => c == card), 2);
@@ -394,9 +394,9 @@ public class HouseOfAndersonGame : ITableGame<HouseOfAndersonGame>
         {
             HouseFace.Zero => (rest.Count - hands[Wrap(seat - direction * play.Count)].Count) * 6,
             HouseFace.Seven => (rest.Count - fewest) * 6,
-            HouseFace.CleanSweep => rest.Count(c => c.Color == card.Color) * 12,
-            HouseFace.WildSweep => rest.Count(c => c.Color == play.Discard) * 12,
-            HouseFace.PackedHouse => rest.Count > 15 ? 40 : isUrgent ? 20 : -300,
+            HouseFace.DiscardAll => rest.Count(c => c.Color == card.Color) * 12,
+            HouseFace.WildDiscardAll => rest.Count(c => c.Color == play.Discard) * 12,
+            HouseFace.WildSuddenDeath => rest.Count > 15 ? 40 : isUrgent ? 20 : -300,
             _ => card.Draws > 0 && isUrgent ? 40 : 0
         };
     }

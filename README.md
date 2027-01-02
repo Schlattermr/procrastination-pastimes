@@ -2,7 +2,7 @@
 
 A 3D arcade in the browser, with 20 games in five rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
 
-![The Card Room: a row of glowing machines under a neon sign, and a poster for House of Anderson](docs/screenshots/arcade.jpg)
+![The Card Room: a row of glowing machines under a neon sign, and a poster for Anderson UNO](docs/screenshots/arcade.jpg)
 
 ## The games
 
@@ -10,16 +10,16 @@ A 3D arcade in the browser, with 20 games in five rooms. Walk along the machines
 
 | Game | Players | Goal |
 |---|---|---|
-| **House of Anderson** | 1–6 | A family’s house rules: pile up draw cards, jump in, swap hands, and don’t reach 1,000 points first |
+| **Anderson UNO** | 1–6 | A family’s house rules: pile up draw cards, jump in, swap hands, and don’t reach 1,000 points first |
 | **Solitaire** | 1 | Klondike, one card at a time, with undo and a daily deal that is the same for everyone |
 | **Crazy Eights** | 1–6 | Match the suit or number, and be the first to run out of cards |
 | **Standoff** | 1–6 | War, but you choose which card to play |
 | **Memory Match** | 1–6 | Find the pairs |
 | **Hearts** | 1–4 | Take as few points as you can |
 
-**House of Anderson** is the house specialty. Its deck has 190 cards, from plain numbers to a wild +11. You can play two identical cards at once, or jump in out of turn with the same card as the last one. With 26 cards you’re out, unless a zero brings you a smaller hand.
+**Anderson UNO** is the house specialty. Its deck has 190 cards, from plain numbers to a wild +10. You can play two identical cards at once, or jump in out of turn with the same card as the last one. With 25 cards you’re out, unless a zero brings you a smaller hand.
 
-![House of Anderson against four computer players](docs/screenshots/anderson.jpg)
+![Anderson UNO against four computer players](docs/screenshots/anderson.jpg)
 
 | | |
 |---|---|
@@ -43,16 +43,16 @@ For play chips only.
 
 | Game | Players | Goal |
 |---|---|---|
-| **Four in a Row** | 1–2 | Drop your discs and line up four |
+| **Connect 4** | 1–2 | Drop your discs and line up four |
 | **Checkers** | 1–2 | Take every piece, or leave the other player without a move |
-| **Hidden Fleet** | 1–2 | Find and sink the other fleet first |
+| **Battleship** | 1–2 | Find and sink the other fleet first |
 | **Minesweeper** | 1 | Open every cell without a mine, on three levels |
 | **2048** | 1 | Slide and join tiles until you make 2048 |
 
 | | |
 |---|---|
-| ![The Game Room](docs/screenshots/game-room.jpg) | ![A game of Four in a Row](docs/screenshots/four-in-a-row.jpg) |
-| ![A game of Checkers](docs/screenshots/checkers.jpg) | ![A game of Hidden Fleet](docs/screenshots/hidden-fleet.jpg) |
+| ![The Game Room](docs/screenshots/game-room.jpg) | ![A game of Connect 4](docs/screenshots/connect-4.jpg) |
+| ![A game of Checkers](docs/screenshots/checkers.jpg) | ![A game of Battleship](docs/screenshots/battleship.jpg) |
 | ![A game of Minesweeper](docs/screenshots/minesweeper.jpg) | ![A game of 2048](docs/screenshots/2048.jpg) |
 
 ### Domino Room
@@ -73,14 +73,14 @@ For play chips only.
 
 | Game | Players | Goal |
 |---|---|---|
-| **Pointless Court** | 3–8 | Argue out loud about things that don’t matter, slip in a secret word, and win over the jury |
-| **Kick the Jukebox** | 2–8 | Keep a falling-apart arcade running together, by shouting at each other |
+| **The Jury** | 3–8 | Argue out loud about things that don’t matter, slip in a secret word, and win over the jury |
+| **Control Room** | 2–8 | Keep a falling-apart arcade running together, by shouting at each other |
 
 For when people come over: everyone sits in the same room, each with their own phone or computer. Only people can play these, not the computer.
 
 | | |
 |---|---|
-| ![Arguing a case in Pointless Court](docs/screenshots/pointless-court.jpg) | ![A broken machine in Kick the Jukebox](docs/screenshots/kick-the-jukebox.jpg) |
+| ![Arguing a case in The Jury](docs/screenshots/the-jury.jpg) | ![A broken machine in Control Room](docs/screenshots/control-room.jpg) |
 
 In the other rooms the computer fills empty seats, and every machine has a rules card.
 
@@ -95,7 +95,7 @@ In the other rooms the computer fills empty seats, and every machine has a rules
 
 <p>
   <img src="docs/screenshots/phone-arcade.jpg" alt="The arcade on a phone" width="260">
-  <img src="docs/screenshots/phone-anderson.jpg" alt="House of Anderson on a phone" width="260">
+  <img src="docs/screenshots/phone-anderson.jpg" alt="Anderson UNO on a phone" width="260">
   <img src="docs/screenshots/phone-blackjack.jpg" alt="Blackjack on a phone" width="260">
 </p>
 

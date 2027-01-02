@@ -31,19 +31,19 @@ AddPersistent(new RoomManager<StandoffGame>());
 AddPersistent(new RoomManager<PokerGame>());
 AddPersistent(new RoomManager<CrazyEightsGame>());
 AddPersistent(new RoomManager<HeartsGame>());
-AddPersistent(new RoomManager<HouseOfAndersonGame>());
+AddPersistent(new RoomManager<AndersonUnoGame>());
 AddPersistent(new RoomManager<MemoryGame>());
 AddPersistent(new RoomManager<BlackjackTable>());
 AddPersistent(new RoomManager<VideoPokerTable>());
-AddPersistent(new RoomManager<FourInARowGame>());
+AddPersistent(new RoomManager<ConnectFourGame>());
 AddPersistent(new RoomManager<CheckersGame>());
-AddPersistent(new RoomManager<HiddenFleetGame>());
+AddPersistent(new RoomManager<BattleshipGame>());
 AddPersistent(new RoomManager<DominoesGame>());
 AddPersistent(new RoomManager<AllFivesGame>());
 AddPersistent(new RoomManager<MexicanTrainGame>());
 AddPersistent(new RoomManager<FortyTwoGame>());
-AddPersistent(new RoomManager<PointlessCourtGame>());
-AddPersistent(new RoomManager<KickTheJukeboxGame>());
+AddPersistent(new RoomManager<JuryGame>());
+AddPersistent(new RoomManager<ControlRoomGame>());
 builder.Services.AddHostedService<GameSaver>();
 
 void AddPersistent<T>(T store) where T : class, IPersistent

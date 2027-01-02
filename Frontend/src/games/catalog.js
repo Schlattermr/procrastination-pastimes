@@ -3,9 +3,9 @@
 // its screen: playing cards, dominoes, or tiles with pixel art or text. "friendsOnly" games have no computer players and no wins.
 const CARD_GAMES = [
   {
-    name: 'House of Anderson', short: 'Anderson', slug: 'anderson', path: '/anderson', topper: 'house', seats: [2, 6],
+    name: 'Anderson UNO', short: 'Anderson', slug: 'anderson', path: '/anderson', topper: 'house', seats: [2, 6],
     blurb: 'A family’s merciless house rules. Pile it on, jump in, swap hands, and don’t be the first to 1,000 points. For 1 to 6 players.',
-    cards: [{ text: '7', color: '#c4297a' }, { sprite: 'broom', color: '#0b7a75' }, { text: '+9', color: '#171225' }],
+    cards: [{ text: '+8', color: '#c81d25' }, { sprite: 'skull', color: '#171225' }, { text: '7', color: '#1c5fbd' }],
   },
   {
     name: 'Solitaire', slug: 'solitaire', path: '/solitaire', topper: 'spades',
@@ -54,7 +54,7 @@ const CASINO_GAMES = [
 
 const BOARD_GAMES = [
   {
-    name: 'Four in a Row', slug: 'fourinarow', path: '/fourinarow', topper: 'four', seats: [2, 2],
+    name: 'Connect 4', slug: 'connectfour', path: '/connectfour', topper: 'four', seats: [2, 2],
     blurb: 'Drop your discs and line up four of them, against the computer or a friend.',
     cards: [{ sprite: 'disc', color: '#d92b2b' }, { sprite: 'disc', color: '#e59a00' }, { sprite: 'disc', color: '#d92b2b' }],
   },
@@ -64,7 +64,7 @@ const BOARD_GAMES = [
     cards: [{ sprite: 'disc', color: '#171225' }, { sprite: 'queen', color: '#c81d25' }],
   },
   {
-    name: 'Hidden Fleet', slug: 'hiddenfleet', path: '/hiddenfleet', topper: 'ship', seats: [2, 2],
+    name: 'Battleship', slug: 'battleship', path: '/battleship', topper: 'ship', seats: [2, 2],
     blurb: 'Hide your fleet, and find theirs first. Against the computer or a friend.',
     cards: [{ sprite: 'ship', color: '#33507a' }, { sprite: 'blast', color: '#d92b2b' }],
   },
@@ -82,12 +82,12 @@ const BOARD_GAMES = [
 
 const PARTY_GAMES = [
   {
-    name: 'Pointless Court', short: 'Court', slug: 'pointlesscourt', path: '/pointlesscourt', topper: 'gavel', seats: [3, 8], friendsOnly: true,
+    name: 'The Jury', short: 'Jury', slug: 'jury', path: '/jury', topper: 'gavel', seats: [3, 8], friendsOnly: true,
     blurb: 'Argue out loud about things that don’t matter, with a secret word to slip in. The rest of the room is the jury. For 3 to 8 friends.',
     cards: [{ sprite: 'gavel', color: '#8a4b1f' }, { sprite: 'question', color: '#2468d6' }, { sprite: 'hearts', color: '#d92b2b' }],
   },
   {
-    name: 'Kick the Jukebox', short: 'Jukebox', slug: 'kickthejukebox', path: '/kickthejukebox', topper: 'jukebox', seats: [2, 8], friendsOnly: true,
+    name: 'Control Room', short: 'Control', slug: 'controlroom', path: '/controlroom', topper: 'jukebox', seats: [2, 8], friendsOnly: true,
     blurb: 'Keep a falling-apart arcade running together. One sees what’s wrong, one has the manual, one has the machine, so start shouting. For 2 to 8 friends.',
     cards: [{ sprite: 'jukebox', color: '#8440c4' }, { sprite: 'boot', color: '#8a4b1f' }, { sprite: 'blast', color: '#d92b2b' }],
   },

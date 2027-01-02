@@ -10,7 +10,7 @@ public enum CourtStage { Ready, FirstPlea, Swap, SecondPlea, Vote, Result }
 /// Each of the two also gets a secret word to slip into their plea. Once both have spoken, the jury hears the words,
 /// votes for the better plea and says who really used their word. Everyone argues equally often, and as often first as second.
 /// </summary>
-public class PointlessCourtGame : ITableGame<PointlessCourtGame>
+public class JuryGame : ITableGame<JuryGame>
 {
     public const int WordBonus = 1;
     private static readonly TimeSpan PleaTime = TimeSpan.FromSeconds(30);
@@ -79,7 +79,7 @@ public class PointlessCourtGame : ITableGame<PointlessCourtGame>
     [NonSerialized] private DateTime endsAt;
     [NonSerialized] private DateTime lastTick;
 
-    private PointlessCourtGame(int players)
+    private JuryGame(int players)
     {
         var count = players < 5 ? players * 2 : players;
         cases = [.. AllCases.OrderBy(_ => Random.Shared.Next()).Take(count)];
@@ -94,7 +94,7 @@ public class PointlessCourtGame : ITableGame<PointlessCourtGame>
     public static int MinSeats => 3;
     public static int MaxSeats => 8;
     public static bool AllowsComputers => false;
-    public static PointlessCourtGame Create(int players, int firstSeat) => new(players);
+    public static JuryGame Create(int players, int firstSeat) => new(players);
 
     public int Players => scores.Length;
     public int CaseCount => cases.Length;

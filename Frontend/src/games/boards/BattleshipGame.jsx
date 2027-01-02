@@ -97,7 +97,7 @@ const Placing = ({ game, send, sending, waitingFor }) => {
   );
 };
 
-const HiddenFleetTable = ({ room, act, leave, error }) => {
+const BattleshipTable = ({ room, act, leave, error }) => {
   const { game, players, you, over } = room;
   const [sending, setSending] = useState(false);
   const other = 1 - you;
@@ -119,7 +119,7 @@ const HiddenFleetTable = ({ room, act, leave, error }) => {
   const [mine, theirs] = [game.shots.at(-1), game.theirShots.at(-1)];
 
   return (
-    <Cabinet game="hiddenfleet" title="Hidden Fleet" outcome={over ? outcome : null} options={<button className="button quiet" onClick={leave}>Leave</button>}>
+    <Cabinet game="battleship" title="Battleship" outcome={over ? outcome : null} options={<button className="button quiet" onClick={leave}>Leave</button>}>
       {error && <p className="error" role="alert">{error}</p>}
       {game.placing ? <Placing game={game} send={send} sending={sending} waitingFor={nameOf(other)} /> : (
         <>
@@ -152,5 +152,5 @@ const HiddenFleetTable = ({ room, act, leave, error }) => {
   );
 };
 
-const HiddenFleetGame = () => <RoomGame name="hiddenfleet" title="Hidden Fleet" Table={HiddenFleetTable} />;
-export default HiddenFleetGame;
+const BattleshipGame = () => <RoomGame name="battleship" title="Battleship" Table={BattleshipTable} />;
+export default BattleshipGame;

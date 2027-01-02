@@ -73,7 +73,7 @@ public class SavingTests
         PlayToTheEnd(PokerGame.Create(players, 0), game => game.NextHand());
         PlayToTheEnd(CrazyEightsGame.Create(players, 0), _ => { });
         PlayToTheEnd(HeartsGame.Create(4, 0), _ => { });
-        PlayToTheEnd(HouseOfAndersonGame.Create(players, 0), game => { if (!game.NextRound()) game.PassTime(TimeSpan.FromSeconds(9)); game.Tick(_ => true); });
+        PlayToTheEnd(AndersonUnoGame.Create(players, 0), game => { if (!game.NextRound()) game.PassTime(TimeSpan.FromSeconds(9)); game.Tick(_ => true); });
         PlayToTheEnd(MemoryGame.Create(players, 0), _ => { });
         PlayToTheEnd(BlackjackTable.Create(players, 0), _ => { });
         PlayToTheEnd(VideoPokerTable.Create(players, 0), _ => { });
@@ -81,9 +81,9 @@ public class SavingTests
         PlayToTheEnd(DominoesGame.Create(Math.Min(players, 4), 0), game => game.NextRound());
         PlayToTheEnd(AllFivesGame.Create(Math.Min(players, 4), 0), game => game.NextRound());
         PlayToTheEnd(FortyTwoGame.Create(4, 0), game => game.NextHand());
-        PlayToTheEnd(FourInARowGame.Create(2, 0), _ => { });
+        PlayToTheEnd(ConnectFourGame.Create(2, 0), _ => { });
         PlayToTheEnd(CheckersGame.Create(2, 0), _ => { });
-        PlayToTheEnd(HiddenFleetGame.Create(2, 0), _ => { });
+        PlayToTheEnd(BattleshipGame.Create(2, 0), _ => { });
     }
 
     private static void PlayToTheEnd<T>(T game, Action<T> between) where T : class, ITableGame<T>
@@ -100,7 +100,7 @@ public class SavingTests
     [Fact]
     public void LookingAtAGameDoesNotChangeWhatIsSaved()
     {
-        var game = HouseOfAndersonGame.Create(3, 0);
+        var game = AndersonUnoGame.Create(3, 0);
         game.Tick(_ => false);
         var before = Show(game);
         Thread.Sleep(20);
@@ -111,7 +111,7 @@ public class SavingTests
     [Fact]
     public void ManyRoomsFitAtOnce()
     {
-        var rooms = new RoomManager<FourInARowGame>();
+        var rooms = new RoomManager<ConnectFourGame>();
         var first = rooms.Create(isSolo: true);
         for (var i = 0; i < 4000; i++) rooms.Create(isSolo: true);
         Assert.Same(first, rooms.Find(first.Code));

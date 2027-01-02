@@ -47,9 +47,9 @@
 
 .anderson { --paint: #e2692c; --trim: #6b2409; --on-paint: #2a0f04; --glass: #251a35; }
 
-.fourinarow { --paint: #2563c9; --trim: #12357a; --on-paint: #fff6dc; --glass: #0d1f42; }
+.connectfour { --paint: #2563c9; --trim: #12357a; --on-paint: #fff6dc; --glass: #0d1f42; }
 .checkers { --paint: #b5382c; --trim: #5d1710; --on-paint: #fff6dc; --glass: #2b1512; }
-.hiddenfleet { --paint: #4d6f96; --trim: #263b55; --on-paint: #fff6dc; --glass: #0c2236; }
+.battleship { --paint: #4d6f96; --trim: #263b55; --on-paint: #fff6dc; --glass: #0c2236; }
 .minesweeper { --paint: #8fa83a; --trim: #47561a; --on-paint: #171c06; --glass: #1d2411; }
 .twenty48 { --paint: #e8833a; --trim: #83410f; --on-paint: #2a1303; --glass: #2f1c0e; }
 
@@ -58,8 +58,8 @@
 .mexicantrain { --paint: #117f54; --trim: #084a2f; --on-paint: #fff6dc; --glass: #0a2a1f; }
 .fortytwo { --paint: #c4442c; --trim: #651c0e; --on-paint: #fff6dc; --glass: #1c2440; }
 
-.pointlesscourt { --paint: #8c4f2b; --trim: #43220f; --on-paint: #fff6dc; --glass: #1f2a3d; }
-.kickthejukebox { --paint: #c9357f; --trim: #5f1138; --on-paint: #fff6dc; --glass: #22173d; }
+.jury { --paint: #8c4f2b; --trim: #43220f; --on-paint: #fff6dc; --glass: #1f2a3d; }
+.controlroom { --paint: #c9357f; --trim: #5f1138; --on-paint: #fff6dc; --glass: #22173d; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -527,12 +527,13 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .picture .pixel-art { font-size: calc(var(--card-w) * 0.72); }
 .fan .domino { height: var(--card-h); width: calc(var(--card-h) / 2); margin-inline: 3px; }
 
-/* House of Anderson */
+/* Anderson UNO */
 .house-card.house-card { --ink: #fff; position: relative; display: grid; place-items: center; flex: none; width: var(--house-w, 58px); aspect-ratio: 5 / 7; padding: 0; overflow: hidden; border-radius: calc(var(--house-w, 58px) * 0.1); color: var(--ink); background: linear-gradient(155deg, rgb(255 255 255 / 20%), transparent 45%) var(--house); box-shadow: inset 0 0 0 calc(var(--house-w, 58px) * 0.055) #fffaf0, 0 3px 6px rgb(0 0 0 / 50%); }
-.teal { --house: #0b7a75; } .orange { --house: #f08a24; } .house-card.house-card.orange { --ink: #241700; } .pink { --house: #c4297a; } .purple { --house: #6a3fc0; }
+.green { --house: #177a43; } .yellow { --house: #f2b705; } .house-card.house-card.yellow { --ink: #241700; } .red { --house: #c4202a; } .blue { --house: #1b57b5; }
+.house-card.red.red { color: #fff; }
 .house-card.wild { --house: #1a1628; }
 .house-corner { position: absolute; top: 9%; left: 12%; right: 12%; display: flex; justify-content: space-between; font-size: calc(var(--house-w, 58px) * 0.2); }
-.house-wild { width: 1em; height: 1em; border-radius: 50%; background: conic-gradient(#e0458f 25%, #8f63e8 0 50%, #14a098 0 75%, #f08a24 0); }
+.house-wild { width: 1em; height: 1em; border-radius: 50%; background: conic-gradient(#c4202a 25%, #1b57b5 0 50%, #177a43 0 75%, #f2b705 0); }
 .house-face { margin-top: 18%; font: 400 calc(var(--house-w, 58px) * 0.56)/1 var(--sign); }
 .house-face:not(.number) { font-size: calc(var(--house-w, 58px) * 0.42); }
 .house-face.long { font-size: calc(var(--house-w, 58px) * 0.32); }
@@ -563,7 +564,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .house-way { font-size: 2.4rem; color: var(--text-soft); transition: transform 300ms var(--ease-in-out); }
 .house-way.back { transform: rotate(180deg); }
 .house-next { padding: 10px 4px; border-radius: 8px; background: var(--house); color: #fff; }
-.house-next.orange { color: #241700; }
+.house-next.yellow { color: #241700; }
 .house-next .pixel-art { font-size: 2rem; }
 .house-pending { position: absolute; left: 50%; bottom: -8px; translate: -50%; padding: 2px 12px; border-radius: 99px; background: var(--red); color: #fff; font: 400 1.7rem/1.4 var(--sign); box-shadow: 0 0 0 3px #fffaf0, 0 5px 10px rgb(0 0 0 / 60%); animation: put-down 240ms var(--ease-out) backwards; }
 .house-news { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; color: var(--text-soft); line-height: 1.35; }
@@ -575,7 +576,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .house-seat.loser { border-color: var(--red); }
 .button.house-color { --top: var(--house); --side: color-mix(in srgb, var(--house), black 50%); color: #fff; padding-inline: 16px; }
 .house-color .pixel-art { margin-right: 0.35em; }
-.button.house-color.orange { color: #241700; }
+.button.house-color.yellow { color: #241700; }
 .one-left { margin: 0; text-align: center; }
 .one-left span { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--red); color: #fff; font-size: 1.1875rem; font-weight: 700; line-height: 1.25; animation: put-down 240ms var(--ease-out) backwards; }
 .house-seat .count.last-one { padding: 0 0.4em; border-radius: 4px; background: var(--red); color: #fff; }
@@ -647,7 +648,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .needs { min-width: 34px; padding: 4px; border-radius: 6px; background: var(--paper); color: var(--ink); font: 1rem/1.4 var(--pixel); text-align: center; }
 .open-flag { padding: 0 8px; border-radius: 99px; background: var(--amber); color: var(--ink); font-size: 0.9375rem; font-weight: 700; }
 
-/* Four in a Row */
+/* Connect 4 */
 .disc { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, transparent 46%, rgb(0 0 0 / 22%) 48% 54%, transparent 56%) var(--disc); box-shadow: inset 0 3px 3px rgb(255 255 255 / 35%), inset 0 -4px 5px rgb(0 0 0 / 30%); }
 .seat-0 { --disc: #df3030; } .seat-1 { --disc: #ffc02e; }
 .tally .disc, .tally .checker { display: inline-block; width: 1.3em; margin-right: 0.6em; vertical-align: -0.3em; }
@@ -677,7 +678,7 @@ button.slot:disabled { cursor: default; opacity: 0.5; }
 .checker.moved { position: relative; z-index: 3; animation: slide-in 340ms 90ms var(--ease-in-out) backwards; }
 @keyframes slide-in { from { transform: translate(calc(var(--dx) * 125%), calc(var(--dy) * 125%)); } }
 
-/* Hidden Fleet */
+/* Battleship */
 .seas { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; max-width: 860px; margin: 0 auto; }
 .seas h2 { margin-bottom: 10px; font-size: 1.15rem; overflow-wrap: anywhere; }
 .sea { display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr); width: min(100%, 460px, calc(100dvh - 330px)); min-width: min(100%, 290px); aspect-ratio: 1; margin: 0 auto; border-radius: 6px; overflow: hidden; background: linear-gradient(160deg, #1d5f8f, #123f68); box-shadow: 0 0 0 4px #0b1a2e, 0 14px 18px rgb(0 0 0 / 45%); touch-action: manipulation; }

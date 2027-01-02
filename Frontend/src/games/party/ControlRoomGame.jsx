@@ -3,8 +3,8 @@ import { play } from '../../audio/sound';
 import Cabinet from '../shared/Cabinet';
 import RoomGame, { RoomResult } from '../shared/RoomGame';
 
-const NAME = 'kickthejukebox';
-const TITLE = 'Kick the Jukebox';
+const NAME = 'controlroom';
+const TITLE = 'Control Room';
 
 const newsOf = ({ game, players, you }) => {
   const { last } = game;
@@ -27,7 +27,7 @@ const Breakdown = ({ breakdown }) => (
   </div>
 );
 
-const JukeboxTable = ({ room, act, leave, error }) => {
+const ControlRoomTable = ({ room, act, leave, error }) => {
   const { game, players, you, over, winners } = room;
   const { shift, shifts, isBreak, power, done, goal, fixes, machines, pages, breakdown, last, repairs } = game;
   const isPlaying = !isBreak && !over;
@@ -89,5 +89,5 @@ const JukeboxTable = ({ room, act, leave, error }) => {
   );
 };
 
-const KickTheJukeboxGame = () => <RoomGame name={NAME} title={TITLE} Table={JukeboxTable} />;
-export default KickTheJukeboxGame;
+const ControlRoomGame = () => <RoomGame name={NAME} title={TITLE} Table={ControlRoomTable} />;
+export default ControlRoomGame;

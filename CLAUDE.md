@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-An arcade with five rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and House of Anderson for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Four in a Row, Checkers and Hidden Fleet for two; Minesweeper and 2048 for one), dominoes (Dominoes, All Fives, Mexican Train and 42) and a party room for people in the same room (Pointless Court and Kick the Jukebox): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQLite.
+An arcade with five rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and Anderson UNO for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Connect 4, Checkers and Battleship for two; Minesweeper and 2048 for one), dominoes (Dominoes, All Fives, Mexican Train and 42) and a party room for people in the same room (The Jury and Control Room): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQLite.
 
 ## Commands
 
@@ -30,7 +30,7 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/games/shared/Invite.jsx`: invite link and QR code. `/network-address` in `vite.config.js` tells it the address other devices can reach
 - `Frontend/src/pages/RecordPage.jsx`: the record page, and what a player earned after a game
 - `Frontend/src/pages/LegalPage.jsx`: privacy policy, terms and refund policy. They describe what the code really does, so change them (and `UPDATED`) along with anything that is stored, logged, sent elsewhere or sold. `Frontend/src/legal.js` has the owner's details, and the pages are marked as drafts until those are filled in
-- `Frontend/src/components/Featured.jsx`: the poster for House of Anderson on both homepages
+- `Frontend/src/components/Featured.jsx`: the poster for Anderson UNO on both homepages
 - `Frontend/src/components/Failure.jsx`: catches a page that crashes, so the rest of the site stays. `Close.jsx`: the close button (and Escape) of the pages on top of the arcade, such as the login and the record
 - `Frontend/src/games/shared/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines
 - `Frontend/src/games/shared/Cabinet.jsx`: the arcade machine every game is played on (marquee, screen, control panel); put a player's moves in `controls`. `games/catalog.js` lists the rooms and their machines (`ROOMS`; `Picture.jsx` and `textures.js` draw what `cards` says is on their screens), and `app.css` holds the design tokens and each machine's colors
@@ -70,9 +70,9 @@ Stop a running API before building the solution; it locks its own output files.
 - Don't save anything that changes when a player is only looking (mark it `[NonSerialized]`): every poll would make `GameSaver` write the game again.
 - Changing the fields of a game class drops the saved games of that kind at the next start; the frontend then starts a new one. Without the `SavedGames` table games still work, but don't survive a restart. Guests can play, but only logged-in players' wins are saved.
 - Standoff is a variation on War in which players choose their cards. Its rules are described on `StandoffGame` and on its rules card (`Rules.jsx`).
-- House of Anderson runs on a clock, because people act out of turn (jumping in): `ITableGame.Tick` and `IsWaiting` give the computer its time, `game.live` in the view makes the browser poll twice a second even in solo games, and a game can end during a poll. Tests use `PassTime` instead of waiting. Its name, card designs and wording are our own: never use the names, colors, icons or draw numbers of the commercial game it resembles (ours are teal, orange, pink and purple, +3 to +11, and out at 26 cards).
-- Four in a Row and Hidden Fleet are named that way because the better-known names are trademarks. Check the name of a new game before using it.
+- Anderson UNO runs on a clock, because people act out of turn (jumping in): `ITableGame.Tick` and `IsWaiting` give the computer its time, `game.live` in the view makes the browser poll twice a second even in solo games, and a game can end during a poll. Tests use `PassTime` instead of waiting. Its deck is that of UNO Show 'Em No Mercy with its expansion, without Final Attack, and with our own pixel art and house rules (`Rules.jsx`).
+- Connect 4, Battleship and Anderson UNO use names that are trademarks. That's fine because the owner only hosts the site at home. Before it goes public or charges money, they need other names, and Anderson UNO another deck (commit `4b1ca43` has one).
 - 42 is played in teams (`ITableGame.HasTeams`): players 1 and 3 against 2 and 4. `GameRoom.Start` seats two friends as partners.
-- The party games are only for people (`ITableGame.AllowsComputers`, `friendsOnly` in the catalog): no solo rooms, results or leaderboard, and `games.spec.js` leaves them out. They run on a clock that isn't saved, and waits while nobody polls. Each player may only be sent their own secrets: in Pointless Court the word until both have spoken, in Kick the Jukebox their own breakdown, manual pages and machines.
+- The party games are only for people (`ITableGame.AllowsComputers`, `friendsOnly` in the catalog): no solo rooms, results or leaderboard, and `games.spec.js` leaves them out. They run on a clock that isn't saved, and waits while nobody polls. Each player may only be sent their own secrets: in The Jury the word until both have spoken, in Control Room their own breakdown, manual pages and machines.
 - `games/dominoes/layout.js` works out where the tiles of a line lie; a test checks that none overlap.
 - Per IP address and minute: 20 login/register requests and 30 new or joined games.

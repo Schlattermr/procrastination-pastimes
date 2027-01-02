@@ -19,7 +19,7 @@ const HouseRule = ({ cards, name, children }) => (
 
 // What each game's rules card says. "facts" holds what only a game in progress knows.
 const RULES = {
-  pointlesscourt: () => (
+  jury: () => (
     <>
       <h3>Goal</h3>
       <p>Win the most votes by arguing well about questions nobody needed an answer to.</p>
@@ -39,7 +39,7 @@ const RULES = {
       <p>You need 3 to 8 people in the same room, each with their own phone or computer. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
     </>
   ),
-  kickthejukebox: () => (
+  controlroom: () => (
     <>
       <h3>Goal</h3>
       <p>Get the arcade through 4 shifts together, before the power runs out. You all win or all lose.</p>
@@ -209,7 +209,7 @@ const RULES = {
       </ol>
     </>
   ),
-  fourinarow: () => (
+  connectfour: () => (
     <>
       <h3>Goal</h3>
       <p>Be the first to get four of your discs in a row: across, up and down, or diagonally.</p>
@@ -236,7 +236,7 @@ const RULES = {
       <p>It&apos;s a draw after 40 turns each in which nobody jumps or moves an ordinary piece.</p>
     </>
   ),
-  hiddenfleet: () => (
+  battleship: () => (
     <>
       <h3>Goal</h3>
       <p>Sink the other fleet before yours is gone.</p>
@@ -328,39 +328,39 @@ const RULES = {
         <li>When someone has one card left, the game announces it. The last card doesn&apos;t do anything any more: it just wins the round.</li>
       </ul>
       <h3>Out of turn</h3>
-      <HouseRule cards={[['Four', 'Purple'], ['Four', 'Purple']]} name="Jump in">If you have exactly the same card as the last one, play it at any time. The game goes on from you.</HouseRule>
+      <HouseRule cards={[['Four', 'Blue'], ['Four', 'Blue']]} name="Jump in">If you have exactly the same card as the last one, play it at any time. The game goes on from you.</HouseRule>
       <h3>Two at once</h3>
-      <HouseRule cards={[['DrawFive', 'Teal'], ['DrawFive', 'Teal']]} name="Double stack">You can play two identical cards together. They count twice, so these make 10.</HouseRule>
-      <HouseRule cards={[['UTurn', 'Orange'], ['UTurn', 'Orange']]} name="Double U-turn">You play again.</HouseRule>
-      <HouseRule cards={[['BoomerangFive'], ['BoomerangFive']]} name="Double boomerang">You play again, but the 10 or 18 cards come back to you, too. Be careful: if you don&apos;t have another draw card to pass them on, you have to draw them yourself.</HouseRule>
+      <HouseRule cards={[['DrawFour', 'Green'], ['DrawFour', 'Green']]} name="Double stack">You can play two identical cards together. They count twice, so these make 8.</HouseRule>
+      <HouseRule cards={[['Reverse', 'Yellow'], ['Reverse', 'Yellow']]} name="Double reverse">You play again.</HouseRule>
+      <HouseRule cards={[['WildReverseDrawFour'], ['WildReverseDrawFour']]} name="Double wild reverse">You play again, but the 8 or 16 cards come back to you, too. Be careful: if you don&apos;t have another draw card to pass them on, you have to draw them yourself.</HouseRule>
       <h3>Draw cards</h3>
-      <p>The next player draws that many and loses their turn, unless they add a draw card that is at least as high. It also has to be wild, or have the same color or face. Then the total goes to the player after them: a pink +5 on a pink +3 makes 8.</p>
-      <HouseRule cards={[['DrawThree', 'Pink'], ['DrawFive', 'Purple']]} name="+3 and +5">Have a color, and go on the same color or face.</HouseRule>
-      <HouseRule cards={[['WildDrawSeven'], ['WildDrawEleven']]} name="Wild +7 and +11">Go on anything.</HouseRule>
-      <HouseRule cards={[['BoomerangFive'], ['BoomerangNine']]} name="Boomerang +5 and +9">Wild, too, but they turn the direction around first, so they hit the player before you.</HouseRule>
+      <p>The next player draws that many and loses their turn, unless they add a draw card that is at least as high. It also has to be wild, or have the same color or face. Then the total goes to the player after them: a red +4 on a red +2 makes 6.</p>
+      <HouseRule cards={[['DrawTwo', 'Red'], ['DrawFour', 'Blue']]} name="+2 and +4">Have a color, and go on the same color or face.</HouseRule>
+      <HouseRule cards={[['WildDrawSix'], ['WildDrawTen']]} name="Wild +6 and +10">Go on anything.</HouseRule>
+      <HouseRule cards={[['WildReverseDrawFour'], ['WildReverseDrawEight']]} name="Wild reverse +4 and +8">These turn the direction around first, so they hit the player before you.</HouseRule>
       <h3>Special cards</h3>
-      <HouseRule cards={[['Zero', 'Teal']]} name="Zero">Everyone passes their hand on in the direction of play, including those who are out.</HouseRule>
-      <HouseRule cards={[['Seven', 'Orange']]} name="Seven">Swap hands with someone.</HouseRule>
-      <HouseRule cards={[['Ten', 'Pink']]} name="Ten">Play again.</HouseRule>
-      <HouseRule cards={[['Detour', 'Purple']]} name="Detour">The next player loses their turn. With two players, you play again.</HouseRule>
-      <HouseRule cards={[['Encore', 'Teal']]} name="Encore">Play again.</HouseRule>
-      <HouseRule cards={[['UTurn', 'Orange']]} name="U-turn">Turns the direction around. With only two players left, the other one is next as usual, and it just changes which way a zero passes the hands.</HouseRule>
-      <HouseRule cards={[['CleanSweep', 'Pink']]} name="Clean sweep">Throw away all your cards of its color.</HouseRule>
-      <HouseRule cards={[['WildSweep']]} name="Wild sweep">Throw away all your cards of a color you choose.</HouseRule>
-      <HouseRule cards={[['ColorHunt']]} name="Color hunt">You name a color. The next player draws until it turns up, and loses their turn.</HouseRule>
-      <HouseRule cards={[['PackedHouse']]} name="Packed house">Everyone draws until they have 25 cards, in the order of play. Whoever played it draws last.</HouseRule>
+      <HouseRule cards={[['Zero', 'Green']]} name="Zero">Everyone passes their hand on in the direction of play, including those who are out.</HouseRule>
+      <HouseRule cards={[['Seven', 'Yellow']]} name="Seven">Swap hands with someone.</HouseRule>
+      <HouseRule cards={[['Ten', 'Red']]} name="Ten">Play again.</HouseRule>
+      <HouseRule cards={[['Skip', 'Blue']]} name="Skip">The next player loses their turn. With two players, you play again.</HouseRule>
+      <HouseRule cards={[['SkipEveryone', 'Green']]} name="Skip everyone">Play again.</HouseRule>
+      <HouseRule cards={[['Reverse', 'Yellow']]} name="Reverse">Turns the direction around. With only two players left, the other one is next as usual, and it just changes which way a zero passes the hands.</HouseRule>
+      <HouseRule cards={[['DiscardAll', 'Red']]} name="Discard all">Throw away all your cards of its color.</HouseRule>
+      <HouseRule cards={[['WildDiscardAll']]} name="Wild discard all">Throw away all your cards of a color you choose.</HouseRule>
+      <HouseRule cards={[['WildRoulette']]} name="Wild color roulette">You name a color. The next player draws until it turns up, and loses their turn.</HouseRule>
+      <HouseRule cards={[['WildSuddenDeath']]} name="Sudden death">Everyone draws until they have 24 cards, in the order of play. Whoever played it draws last.</HouseRule>
       <h3>Out</h3>
-      <p>With 26 cards you&apos;re out, and all 26 count against you at the end of the round. A zero can bring you a smaller hand before that, and then you&apos;re back. If only one player is left, they win the round.</p>
+      <p>With 25 cards you&apos;re out, and all 25 count against you at the end of the round. A zero can bring you a smaller hand before that, and then you&apos;re back. If only one player is left, they win the round.</p>
       <p>Whoever wins a round gets 0 points for it, even with cards left.</p>
       <h3>Points</h3>
       <table className="points">
         <thead><tr><th>Card</th><th>Points</th></tr></thead>
         <tbody>
           {[
-            [[['Zero', 'Teal'], ['Seven', 'Orange'], ['Ten', 'Pink']], 'Numbers', 'What they show: 0 to 10'],
-            [[['Detour', 'Purple'], ['Encore', 'Teal'], ['UTurn', 'Orange'], ['CleanSweep', 'Pink'], ['DrawThree', 'Purple'], ['DrawFive', 'Teal']], 'Other cards with a color', '15'],
-            [[['BoomerangFive'], ['WildDrawSeven'], ['BoomerangNine'], ['WildDrawEleven'], ['ColorHunt'], ['WildSweep']], 'Wild cards', '25'],
-            [[['PackedHouse']], 'Packed house', '50'],
+            [[['Zero', 'Green'], ['Seven', 'Yellow'], ['Ten', 'Red']], 'Numbers', 'What they show: 0 to 10'],
+            [[['Skip', 'Blue'], ['SkipEveryone', 'Green'], ['Reverse', 'Yellow'], ['DiscardAll', 'Red'], ['DrawTwo', 'Blue'], ['DrawFour', 'Green']], 'Other cards with a color', '15'],
+            [[['WildReverseDrawFour'], ['WildDrawSix'], ['WildReverseDrawEight'], ['WildDrawTen'], ['WildRoulette'], ['WildDiscardAll']], 'Wild cards', '25'],
+            [[['WildSuddenDeath']], 'Sudden death', '50'],
           ].map(([cards, name, points]) => (
             <tr key={name}><td>{name}<HouseCards cards={cards} /></td><td>{points}</td></tr>
           ))}

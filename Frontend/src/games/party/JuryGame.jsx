@@ -3,8 +3,8 @@ import { play } from '../../audio/sound';
 import Cabinet from '../shared/Cabinet';
 import RoomGame, { RoomResult } from '../shared/RoomGame';
 
-const NAME = 'pointlesscourt';
-const TITLE = 'Pointless Court';
+const NAME = 'jury';
+const TITLE = 'The Jury';
 
 const Side = ({ room, side, number }) => {
   const { players, you } = room;
@@ -101,5 +101,5 @@ const CourtTable = ({ room, act, leave, error }) => {
   );
 };
 
-const PointlessCourtGame = () => <RoomGame name={NAME} title={TITLE} Table={CourtTable} />;
-export default PointlessCourtGame;
+const JuryGame = () => <RoomGame name={NAME} title={TITLE} Table={CourtTable} />;
+export default JuryGame;

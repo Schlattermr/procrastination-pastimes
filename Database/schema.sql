@@ -41,11 +41,16 @@ CREATE TABLE IF NOT EXISTS SavedGames (
     PRIMARY KEY (Kind, Id)
 );
 
+-- games that were renamed keep their wins
+UPDATE OR IGNORE Games SET GameName = 'Connect 4' WHERE GameName = 'Four in a Row';
+UPDATE OR IGNORE Games SET GameName = 'Battleship' WHERE GameName = 'Hidden Fleet';
+UPDATE OR IGNORE Games SET GameName = 'Anderson UNO' WHERE GameName = 'House of Anderson';
+
 -- a player's record shows the games in this order; add new ones at the end
 INSERT INTO Games (GameName)
 SELECT column1 FROM (VALUES ('Solitaire'), ('Standoff'), ('Blackjack'), ('Poker'),
     ('Crazy Eights'), ('Memory Match'), ('Hearts'), ('Video Poker'),
-    ('Four in a Row'), ('Checkers'), ('Hidden Fleet'), ('Minesweeper'), ('2048'),
+    ('Connect 4'), ('Checkers'), ('Battleship'), ('Minesweeper'), ('2048'),
     ('Dominoes'), ('All Fives'), ('Mexican Train'), ('42'),
-    ('House of Anderson'))
+    ('Anderson UNO'))
 WHERE column1 NOT IN (SELECT GameName FROM Games);

@@ -18,7 +18,7 @@ public record RepairEvent(int Number, RepairNews News, int Seat, int Machine);
 /// another has the page of the manual that says what helps against that, and a third stands next to the machine.
 /// Every shift the machines and pages are handed out again, the manual says something else, and there is less time.
 /// </summary>
-public class KickTheJukeboxGame : ITableGame<KickTheJukeboxGame>
+public class ControlRoomGame : ITableGame<ControlRoomGame>
 {
     public const int Shifts = 4;
     public const int MachinesEach = 3;
@@ -54,7 +54,7 @@ public class KickTheJukeboxGame : ITableGame<KickTheJukeboxGame>
     [NonSerialized] private DateTime[]? nextAt; // When each player gets to see another one
     [NonSerialized] private DateTime lastTick;
 
-    private KickTheJukeboxGame(int players)
+    private ControlRoomGame(int players)
     {
         away = new bool[players];
         repairs = new int[players];
@@ -66,7 +66,7 @@ public class KickTheJukeboxGame : ITableGame<KickTheJukeboxGame>
     public static int MinSeats => 2;
     public static int MaxSeats => 8;
     public static bool AllowsComputers => false;
-    public static KickTheJukeboxGame Create(int players, int firstSeat) => new(players);
+    public static ControlRoomGame Create(int players, int firstSeat) => new(players);
 
     public int Players => away.Length;
     public int Shift { get; private set; } = 1;
