@@ -21,6 +21,7 @@ const ROOMS = {
   memory: { flip: ['index'] },
   mexicantrain: { play: ['handIndex', 'train'], draw: [], ...NEXT },
   poker: { act: ['action', 'raiseTo'], next: ['afterHand'] },
+  scribblegossip: { write: ['text'], draw: ['drawing'], turn: ['after'], like: ['book', 'page'] },
   standoff: { play: ['handIndex'] },
   videopokertable: { deal: ['bet'], draw: ['held'] },
 };
@@ -34,6 +35,7 @@ const ALONE = {
 const JUNK = [
   -1, 0, 999, 2147483647, -2147483648, 1e30, 1.5, null, true, '', '-1', "'; DROP TABLE Users;--", 'x'.repeat(5000), {}, [], [-1, -1, -1], [0, 0, 0], [999, 1, 2],
   [null, null, null, null, null], Array(5).fill({ size: -1, cell: 999, across: true }), Array(5).fill({ size: 2147483647, cell: 2147483647, across: false }),
+  [{ color: 99, size: -1, points: [1] }], [{ color: 1, size: 1, points: null }], [{ color: 1, size: 1, points: [1, 2147483647] }],
 ];
 
 const sendJunk = async (api, path, moves) => {
@@ -53,7 +55,9 @@ for (const [name, moves] of Object.entries(ROOMS)) {
     const room = await (await api.post(`/api/${name}/host`, { data: { name: 'Ana' } })).json();
     const seat = `${name}/${room.code}/${room.seatId}`;
     expect(await sendJunk(api, seat, moves), 'before the start').toEqual([]);
-    const computers = ['hearts', 'fortytwo'].includes(name) ? 3 : 1;
+    const friends = name === 'scribblegossip' ? ['Ben', 'Cas'] : []; // The computer can't play this one
+    for (const friend of friends) await api.post(`/api/${name}/join/${room.code}`, { data: { name: friend } });
+    const computers = friends.length ? 0 : ['hearts', 'fortytwo'].includes(name) ? 3 : 1;
     expect((await api.post(`/api/${seat}/start`, { data: { computers } })).status()).toBe(200);
     expect(await sendJunk(api, seat, moves), 'during the game').toEqual([]);
     expect((await api.get(`/api/${seat}`)).status()).toBe(200);

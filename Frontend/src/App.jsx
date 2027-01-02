@@ -18,6 +18,7 @@ import PokerGame from './games/cards/PokerGame';
 import LegalPage from './pages/LegalPage';
 import RecordPage from './pages/RecordPage';
 import Settings, { MuteButton, Sounds } from './components/Settings';
+import ScribbleGossipGame from './games/party/ScribbleGossipGame';
 import SolitaireGame from './games/cards/SolitaireGame';
 import StandoffGame from './games/cards/StandoffGame';
 import VideoPokerGame from './games/cards/VideoPokerGame';
@@ -109,6 +110,7 @@ const Pages = () => {
         <Route path="/anderson" element={<HouseOfAndersonGame />} />
         <Route path="/mexicantrain" element={<MexicanTrainGame />} />
         <Route path="/fortytwo" element={<FortyTwoGame />} />
+        <Route path="/scribblegossip" element={<ScribbleGossipGame />} />
         <Route path="*" element={<Navigate to="/homepage" replace />} />
       </Routes>
     </Failure>

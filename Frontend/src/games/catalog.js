@@ -1,6 +1,6 @@
 // The machines of the arcade, from left to right. "topper" is the pixel art on a machine's roof. "slug" picks a machine's
 // colors in app.css. "seats" is the fewest and most players of a game that people can play together. "cards" are the pictures on
-// its screen: playing cards, dominoes, or tiles with pixel art or text.
+// its screen: playing cards, dominoes, or tiles with pixel art or text. "friendsOnly" games have no computer players and no wins.
 const CARD_GAMES = [
   {
     name: 'House of Anderson', short: 'Anderson', slug: 'anderson', path: '/anderson', topper: 'house', seats: [2, 6],
@@ -80,6 +80,14 @@ const BOARD_GAMES = [
   },
 ];
 
+const PARTY_GAMES = [
+  {
+    name: 'Scribble Gossip', short: 'Scribble', slug: 'scribblegossip', path: '/scribblegossip', topper: 'pencil', seats: [3, 8], friendsOnly: true,
+    blurb: 'Write a rumor, draw somebody else’s, guess what a drawing was, and see what became of yours. For 3 to 8 friends.',
+    cards: [{ sprite: 'pencil', color: '#2468d6' }, { sprite: 'question', color: '#d92b2b' }, { sprite: 'hearts', color: '#8440c4' }],
+  },
+];
+
 const DOMINO_GAMES = [
   {
     name: 'Dominoes', slug: 'dominoes', path: '/dominoes', topper: 'domino', seats: [2, 4],
@@ -109,6 +117,7 @@ export const ROOMS = [
   { name: 'Casino', games: CASINO_GAMES },
   { name: 'Game Room', games: BOARD_GAMES },
   { name: 'Domino Room', games: DOMINO_GAMES },
+  { name: 'Party Room', games: PARTY_GAMES },
 ];
 export const GAMES = ROOMS.flatMap(({ games }) => games);
 

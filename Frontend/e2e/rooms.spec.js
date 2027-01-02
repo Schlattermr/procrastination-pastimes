@@ -106,3 +106,83 @@ test('four friends sit down for 42, two against two', async ({ page: ana, newPla
   await ana.getByRole('button', { name: 'Start game' }).click();
   for (const page of [ana, ...friends]) await expect(page.getByRole('group', { name: 'Your tiles' }).locator('.domino')).toHaveCount(7);
 });
+
+test('three friends play Scribble Gossip on their phones, and only see what they should', async ({ page: ana, newPlayer }) => {
+  test.slow();
+  const friends = { Ana: ana, Ben: await newPlayer(), Cas: await newPlayer() };
+  const everyone = Object.values(friends);
+  for (const page of everyone) await page.setViewportSize({ width: 375, height: 667 });
+  const fits = async () => {
+    for (const page of everyone) expect(await page.evaluate(() => document.documentElement.clientWidth - document.documentElement.scrollWidth)).toBeGreaterThanOrEqual(0);
+  };
+  const { invite, code } = await host(ana, '/scribblegossip', 'Ana');
+  await accept(friends.Ben, invite, 'Ben');
+  await expect(ana.getByText('One more player has to join.')).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Start game' })).toBeDisabled();
+  await accept(friends.Cas, invite, 'Cas');
+  await ana.getByRole('button', { name: 'Start game' }).click();
+
+  for (const [name, page] of Object.entries(friends)) {
+    await page.getByLabel('Write something fun to draw').fill(`${name} on a horse`);
+    if (name === 'Ana') {
+      await page.reload(); // What she wrote is still there
+      await expect(page.getByLabel('Write something fun to draw')).toHaveValue('Ana on a horse');
+    }
+    await page.getByRole('button', { name: 'Done' }).click();
+    if (name !== 'Cas') await expect(page.getByRole('status')).toContainText('Waiting for');
+  }
+  // Everyone draws what the player before them wrote, and can't look at the other books
+  await expect(friends.Ben.getByRole('heading', { name: 'Ana on a horse' })).toBeVisible();
+  const look = (page, book, number) => page.evaluate(async ([room, path]) => {
+    const seat = sessionStorage.getItem('scribblegossip-seat').split('/')[1];
+    return (await fetch(`/api/scribblegossip/${room}/${seat}/drawing/${path}`)).status;
+  }, [code, `${book}/${number}`]);
+  await fits();
+  for (const page of everyone) {
+    await page.getByRole('button', { name: 'Red' }).click();
+    const paper = page.getByRole('img', { name: 'Your drawing' });
+    await paper.evaluate((element) => element.scrollIntoView({ block: 'start' }));
+    const { x, y, width, height } = await paper.boundingBox();
+    await page.mouse.move(x + width * 0.2, y + height * 0.3);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 0.8, y + height * 0.7, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.locator('.pad path')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await paper.evaluate((element) => element.scrollIntoView({ block: 'start' }));
+    const now = await paper.boundingBox();
+    await page.mouse.click(now.x + width / 2, now.y + height / 2); // A dot
+    await page.getByRole('button', { name: 'Done' }).click();
+  }
+  for (const page of everyone) await expect(page.getByRole('img', { name: 'The drawing to describe' }).locator('path')).toHaveCount(1);
+  expect([await look(friends.Cas, 0, 1), await look(friends.Cas, 1, 1), await look(friends.Cas, 2, 1)]).toEqual([200, 404, 404]);
+  await fits();
+  for (const page of everyone) {
+    await page.getByLabel('Write down what you see').fill('A red dot');
+    await page.getByRole('button', { name: 'Done' }).click();
+  }
+
+  // Each of them opens their own book
+  await expect(friends.Ben.getByRole('status').first()).toHaveText('Ana turns the pages.');
+  await expect(friends.Ben.getByText('Ana on a horse')).toBeVisible();
+  await expect(friends.Ben.getByText('A red dot')).toHaveCount(0);
+  await ana.getByRole('button', { name: 'Next page' }).click();
+  await friends.Cas.getByRole('button', { name: "Heart for Ben's page, 0 so far" }).click();
+  await expect(ana.getByRole('button', { name: "Heart for Ben's page, 1 so far" })).toBeVisible();
+  await ana.getByRole('button', { name: 'Next page' }).click();
+  await ana.getByRole('button', { name: 'Next book' }).click();
+  for (const page of [friends.Ben, friends.Cas]) {
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await page.getByRole('button', { name: /Next book|Finish/ }).click();
+  }
+  await expect(ana.getByRole('alert').filter({ hasText: 'Ben got the most hearts!' })).toBeVisible();
+  await expect(friends.Ben.getByRole('alert').filter({ hasText: 'You got the most hearts!' })).toBeVisible();
+  await ana.getByLabel('Look through the books again').selectOption("Cas's book");
+  await expect(ana.getByText('Cas on a horse')).toBeVisible();
+  await fits();
+
+  await ana.getByRole('button', { name: 'Play again' }).click();
+  await expect(friends.Cas.getByLabel('Write something fun to draw')).toHaveValue('');
+});

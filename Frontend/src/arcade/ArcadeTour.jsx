@@ -259,11 +259,11 @@ const Row = ({ games, title, leaders, goToRoom }) => {
                 <FlowLink to={game.path} className="button">Play {game.name}</FlowLink>
                 <Rules game={game.slug} title={game.name} />
               </div>
-              <div className="stop-scores">
+              {!game.friendsOnly && <div className="stop-scores">
                 <h3>Most wins</h3>
                 <GameScores game={game} leaders={leaders} />
                 {game.seats && <p className="muted">Only solo wins count.</p>}
-              </div>
+              </div>}
             </div>
           </section>
         ))}

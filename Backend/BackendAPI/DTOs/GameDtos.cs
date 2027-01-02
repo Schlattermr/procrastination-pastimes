@@ -39,6 +39,15 @@ public record DominoPlayDto(int HandIndex, [property: JsonConverter(typeof(JsonS
 
 public record TrainPlayDto(int HandIndex, int Train);
 
+public record ScribbleWriteDto([Required, StringLength(ScribbleGossipGame.MaxText)] string Text);
+
+public record ScribbleDrawDto([Required, Length(1, ScribbleGossipGame.MaxStrokes)] Stroke[] Drawing);
+
+/// <param name="After">The number of pages that were turned so far</param>
+public record ScribbleTurnDto(int After);
+
+public record ScribbleLikeDto(int Book, int Page);
+
 public record NextRoundDto(int AfterRound);
 
 public record FortyTwoBidDto(int Amount);

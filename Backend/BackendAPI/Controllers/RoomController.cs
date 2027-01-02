@@ -78,6 +78,18 @@ public abstract class RoomController<TGame>(RoomManager<TGame> rooms, ResultReco
     protected Task<IActionResult> PlayAsync(string code, Guid seatId, Func<TGame, int, bool> action, string error) =>
         RecordAsync(code, seatId, (room, seat) => room.Play(seat, action), error);
 
+    /// <summary>Gets something for one player that is too big to send with every poll, or a 404 if they may not see it</summary>
+    protected IActionResult Look(string code, Guid seatId, Func<TGame, int, object?> find)
+    {
+        var room = rooms.Find(code);
+        if (room == null) return NotFound();
+        lock (room)
+        {
+            var seat = room.Seats.ToList().FindIndex(s => s.Id == seatId && !s.IsComputer && !s.HasLeft);
+            return room.Game != null && seat >= 0 && find(room.Game, seat) is { } found ? Ok(found) : NotFound();
+        }
+    }
+
     // In some games the computer takes its time, so they can also end while the player is only looking
     private async Task<IActionResult> RecordAsync(string code, Guid seatId, Func<GameRoom<TGame>, RoomSeat, bool> action, string error = "")
     {
