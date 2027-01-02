@@ -29,7 +29,6 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/hooks/useGame.js` (one-player games) and `useRoom.js` (room games, polls every second in multiplayer; `useReveal` keeps a finished round on screen for a moment): all server requests go through `api.js`
 - `Frontend/src/games/shared/Invite.jsx`: invite link and QR code. `/network-address` in `vite.config.js` tells it the address other devices can reach
 - `Frontend/src/pages/RecordPage.jsx`: the record page, and what a player earned after a game
-- `Frontend/src/pages/LegalPage.jsx`: privacy policy, terms and refund policy. They describe what the code really does, so change them (and `UPDATED`) along with anything that is stored, logged, sent elsewhere or sold. `Frontend/src/legal.js` has the owner's details, and the pages are marked as drafts until those are filled in
 - `Frontend/src/components/Featured.jsx`: the poster for Anderson UNO on both homepages
 - `Frontend/src/components/Failure.jsx`: catches a page that crashes, so the rest of the site stays. `Close.jsx`: the close button (and Escape) of the pages on top of the arcade, such as the login and the record
 - `Frontend/src/games/shared/Rules.jsx`: the rules card of every game, opened from the machine and the homepage. Keep it in step with the engines

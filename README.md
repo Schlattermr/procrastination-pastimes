@@ -133,10 +133,6 @@ The server makes its database the first time it starts, and logs where: `%LOCALA
 
 Did you use this project when it still needed SQL Server? Stop the server and run `dotnet run Database/move-from-sql-server.cs` once in the main folder to bring your accounts and wins along. It only reads the old database.
 
-### Before you put it online
-
-Fill in your name, contact address and law in `Frontend/src/legal.js`. Until then, the privacy policy, terms and refund policy are marked as drafts.
-
 ### Play with other devices
 
 Run `npm run lan` instead of `npm start`, host a game, and let your friends scan its QR code. If Windows asks, allow Node.js through the firewall for private networks.

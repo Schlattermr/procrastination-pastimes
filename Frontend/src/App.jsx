@@ -16,7 +16,6 @@ import Homepage from './pages/Homepage';
 import MemoryGame from './games/cards/MemoryGame';
 import PokerGame from './games/cards/PokerGame';
 import ControlRoomGame from './games/party/ControlRoomGame';
-import LegalPage from './pages/LegalPage';
 import JuryGame from './games/party/JuryGame';
 import RecordPage from './pages/RecordPage';
 import Settings, { MuteButton, Sounds } from './components/Settings';
@@ -90,9 +89,6 @@ const Pages = () => {
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/record" element={<RecordPage />} />
-        <Route path="/privacy" element={<LegalPage key="privacy" name="privacy" />} />
-        <Route path="/terms" element={<LegalPage key="terms" name="terms" />} />
-        <Route path="/refunds" element={<LegalPage key="refunds" name="refunds" />} />
         <Route path="/standoff" element={<StandoffGame />} />
         <Route path="/blackjack" element={<BlackjackGame />} />
         <Route path="/poker" element={<PokerGame />} />

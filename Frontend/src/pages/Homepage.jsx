@@ -8,7 +8,6 @@ import ArcadeTour from '../arcade/ArcadeTour';
 import Featured from '../components/Featured';
 import GameScores from '../components/GameScores';
 import Picture from '../games/shared/Picture';
-import { LegalLinks } from './LegalPage';
 import { Streak } from './RecordPage';
 
 let poweredOn = false; // The lights only come on once per visit
@@ -70,7 +69,6 @@ const FlatFloor = ({ leaders }) => {
         </div>
         <p className="muted">For games with several players, only solo wins count.</p>
       </section>
-      <LegalLinks />
     </div>
   );
 };

@@ -6,7 +6,6 @@ import { GAMES } from '../games/catalog';
 import { pauseMusic, playMusic } from '../audio/music';
 import { changeSettings, DEFAULTS, useSettings } from '../settings';
 import { play } from '../audio/sound';
-import { LegalLinks } from '../pages/LegalPage';
 import PixelArt from './PixelArt';
 
 // Clicks, and music that fits the page. Browsers keep a page silent until the player does something on it.
@@ -142,7 +141,6 @@ const Settings = () => {
             <Switch name="fourColors" label="Four colors" hint="Green clubs and blue diamonds, so suits are easier to tell apart." />
 
             <button className="button quiet reset" onClick={() => changeSettings(DEFAULTS)}>Reset all settings</button>
-            <div onClick={close}><LegalLinks /></div>
           </div>
         </dialog>,
         document.body

@@ -14,34 +14,6 @@ test('the homepage leads to a game, and its rules open and close', async ({ page
   await expect(page.getByRole('heading', { level: 1, name: 'Procrastination Pastimes' })).toBeVisible();
 });
 
-test('someone who registers can read the terms without losing what they typed', async ({ page, context }) => {
-  await page.goto('/register');
-  await page.getByLabel('Username').fill('someone');
-  const opened = context.waitForEvent('page');
-  await page.getByRole('link', { name: 'terms' }).click();
-  await expect((await opened).getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible();
-  await expect(page.getByLabel('Username')).toHaveValue('someone');
-});
-
-test('the policies fit a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/homepage');
-  for (const name of ['Privacy', 'Terms', 'Refunds']) {
-    await page.getByRole('link', { name, exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1, name: new RegExp(name.slice(0, -1)) })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    await page.getByRole('button', { name: 'Close' }).click();
-  }
-});
-
-test('the settings lead to the policies from any page', async ({ page }) => {
-  await page.goto('/solitaire');
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'Privacy' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
-  await expect(page.getByRole('dialog')).toBeHidden();
-});
-
 test('an unknown address goes to the homepage', async ({ page }) => {
   await page.goto('/no-such-page');
   await expect(page).toHaveURL(/homepage/);
@@ -82,7 +54,7 @@ test('a tablet and a large screen show the homepage without scrolling sideways',
 });
 
 // Checks such as enough contrast, and names for everything a screen reader comes across
-for (const path of ['/homepage', '/login', '/register', '/record', '/privacy', '/terms', '/refunds', ...GAMES.map((game) => game.path)]) {
+for (const path of ['/homepage', '/login', '/register', '/record', ...GAMES.map((game) => game.path)]) {
   test(`${path} has no serious accessibility problems`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' }); // Colors can't be judged while they fade in
     await page.goto(path);
