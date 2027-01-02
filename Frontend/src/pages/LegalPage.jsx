@@ -13,13 +13,13 @@ const Privacy = () => (
     <ul>
       <li><strong>Your account, if you make one:</strong> your username, and your password in a scrambled form (a bcrypt hash) that we can&apos;t turn back. We don&apos;t ask for your real name or email address.</li>
       <li><strong>Your results, if you&apos;re logged in:</strong> which games you finished and when, whether you won, and your number of moves in Solitaire.</li>
-      <li><strong>Games in progress:</strong> the cards, boards and moves, what you write and draw in Scribble Gossip, and the name you type in to play with others. They are removed some time after nobody has played them for 7 days, or 6 hours for games with several players.</li>
+      <li><strong>Games in progress:</strong> the cards, boards and moves, and the name you type in to play with others. They are removed some time after nobody has played them for 7 days, or 6 hours for games with several players.</li>
       <li><strong>Your login:</strong> a scrambled code and which account it belongs to. It stops working when you log out, or after 8 hours without activity.</li>
       <li><strong>Your IP address:</strong> held briefly in the server&apos;s memory to limit how many games and logins one address can start. If someone enters a wrong password, the address is also written to the server&apos;s log, so we can spot people guessing passwords.</li>
     </ul>
 
     <h2>What others can see</h2>
-    <p>Your username and wins can appear on the leaderboard, and your moves in the daily Solitaire scores. People in the same game see the name you typed in, and what you wrote and drew in Scribble Gossip once the books are opened. Don&apos;t use your real name if you&apos;d rather keep it private.</p>
+    <p>Your username and wins can appear on the leaderboard, and your moves in the daily Solitaire scores. People in the same game see the name you typed in. Don&apos;t use your real name if you&apos;d rather keep it private.</p>
 
     <h2>What stays in your browser</h2>
     <p>Logging in sets one cookie, which keeps you logged in and does nothing else. Your browser also remembers your settings, the name you last played with, and which games you were in. Clearing this site&apos;s data in your browser removes all of it.</p>

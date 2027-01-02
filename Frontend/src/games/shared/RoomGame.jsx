@@ -88,7 +88,7 @@ const Menu = ({ game, title, enter, error, playAlone, soloText }) => {
     <Cabinet game={game} title={title}>
       <p role="alert" className="error">{error}</p>
       <div className="menus">
-        {!gameWith(game).friendsOnly && <form className="menu" onSubmit={submit(playAlone ?? (() => enter('solo', { computers: opponents })))}>
+        <form className="menu" onSubmit={submit(playAlone ?? (() => enter('solo', { computers: opponents })))}>
           <h2>Solo</h2>
           {playAlone && <p>{soloText}</p>}
           {!playAlone && (fewest < most ? (
@@ -101,11 +101,10 @@ const Menu = ({ game, title, enter, error, playAlone, soloText }) => {
           ) : <p>{gameWith(game).teams ? 'With a computer as your partner, against two others.' : opponents === 1 ? 'Against the computer.' : `Against ${opponents} computers.`}</p>)}
           <button className="button">Play solo</button>
           <p className="muted">Solo wins count for the leaderboard.</p>
-        </form>}
+        </form>
 
         <div className="menu">
           <h2>Multiplayer</h2>
-          {gameWith(game).friendsOnly && <p>For {fewest} to {most} people, each with their own phone or computer.</p>}
           <label>
             Your name
             <input value={name} onChange={(e) => setTypedName(e.target.value)} maxLength={20} name="player" autoComplete="off" spellCheck={false} form="host-game" required />
@@ -138,9 +137,8 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
   const [chosen, setChosen] = useState(0);
   const people = players.length;
   const [min, max] = seatsOf(name);
-  const { friendsOnly } = gameWith(name);
   const fewest = Math.max(min - people, 0);
-  const computers = friendsOnly ? 0 : Math.min(Math.max(chosen, fewest), max - people);
+  const computers = Math.min(Math.max(chosen, fewest), max - people);
 
   return (
     <Cabinet game={name} title={title} options={<button className="button quiet" onClick={leave}>Leave</button>}>
@@ -157,7 +155,7 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
         {gameWith(name).teams && <p className="muted">Two friends play as a team. With more, the first and third to join are partners.</p>}
         {isHost ? (
           <form className="menu" onSubmit={(e) => { e.preventDefault(); act('start', { computers }); }}>
-            {friendsOnly ? fewest > 0 && <p>{fewest === 1 ? 'One more player has' : `${fewest} more players have`} to join.</p> : fewest < max - people ? (
+            {fewest < max - people ? (
               <label>
                 Add computer players
                 <select value={computers} onChange={(e) => setChosen(Number(e.target.value))}>
@@ -165,7 +163,7 @@ const Lobby = ({ name, title, room, act, leave, error }) => {
                 </select>
               </label>
             ) : computers > 0 && <p>{computers === 1 ? 'A computer player fills the empty seat.' : `${computers} computer players fill the empty seats.`}</p>}
-            <button className="button" disabled={friendsOnly && fewest > 0}>Start game</button>
+            <button className="button">Start game</button>
           </form>
         ) : (
           <p role="status">Waiting for the host to start…</p>
@@ -189,14 +187,12 @@ export const RoomResult = ({ room, title, won, act }) => {
   // Keep the same computers, and let more fill in for people who left if there would be too few players
   const [fewest] = seatsOf(pathname.slice(1));
   const people = room.players.filter((player) => !player.computer && !player.away).length;
-  const { friendsOnly } = gameWith(pathname.slice(1));
-  const computers = friendsOnly ? 0 : Math.max(room.players.filter((player) => player.computer).length, fewest - people);
-  const tooFew = friendsOnly && people < fewest;
+  const computers = Math.max(room.players.filter((player) => player.computer).length, fewest - people);
   return (
     <div className="panel result" role="alert">
       <h2>{title}</h2>
       {room.solo && <Earned won={won} />}
-      {tooFew ? <p>Too few players are left for another game.</p> : room.isHost ? (
+      {room.isHost ? (
         <button className="button" onClick={() => act('start', { computers })}>
           Play again
         </button>

@@ -19,27 +19,6 @@ const HouseRule = ({ cards, name, children }) => (
 
 // What each game's rules card says. "facts" holds what only a game in progress knows.
 const RULES = {
-  scribblegossip: () => (
-    <>
-      <h3>Goal</h3>
-      <p>Have a laugh at what becomes of a message that goes around. Whoever gets the most hearts for their pages wins.</p>
-      <h3>Passing it on</h3>
-      <ul>
-        <li>Everyone starts a book with a sentence that&apos;s fun to draw. You have a minute, and can ask for an idea.</li>
-        <li>The books go to the next player, who draws that sentence in 90 seconds. Don&apos;t use letters or numbers.</li>
-        <li>The player after that sees only the drawing, and has 45 seconds to write down what it shows.</li>
-        <li>It goes on like that, drawing and guessing, until everyone has a page in every book.</li>
-        <li>When the time is up, whatever you have so far counts. If that&apos;s nothing, the book goes on without your page.</li>
-      </ul>
-      <h3>Opening the books</h3>
-      <ul>
-        <li>The books are opened one by one. Whoever started a book turns its pages for everyone. If that takes longer than 20 seconds, anyone can.</li>
-        <li>Press the heart on the pages you like, as many as you want, but not your own.</li>
-      </ul>
-      <h3>Players</h3>
-      <p>You need 3 to 8 people, each with their own phone or computer. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
-    </>
-  ),
   solitaire: () => (
     <>
       <h3>Goal</h3>

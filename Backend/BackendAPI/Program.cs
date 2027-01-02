@@ -42,7 +42,6 @@ AddPersistent(new RoomManager<DominoesGame>());
 AddPersistent(new RoomManager<AllFivesGame>());
 AddPersistent(new RoomManager<MexicanTrainGame>());
 AddPersistent(new RoomManager<FortyTwoGame>());
-AddPersistent(new RoomManager<ScribbleGossipGame>());
 builder.Services.AddHostedService<GameSaver>();
 
 void AddPersistent<T>(T store) where T : class, IPersistent

@@ -61,7 +61,7 @@ const FlatFloor = ({ leaders }) => {
       <section className="scores" aria-labelledby="scores-title">
         <h2 id="scores-title">Most wins</h2>
         <div className="score-tables">
-          {GAMES.filter(({ friendsOnly }) => !friendsOnly).map((game) => (
+          {GAMES.map((game) => (
             <div className={`score-table ${game.slug}`} key={game.slug}>
               <h3>{game.name}</h3>
               <GameScores game={game} leaders={leaders} />

@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-An arcade with five rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and House of Anderson for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Four in a Row, Checkers and Hidden Fleet for two; Minesweeper and 2048 for one), dominoes (Dominoes, All Fives, Mexican Train and 42) and a party room (Scribble Gossip for 3 to 8 friends): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQLite.
+An arcade with four rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and House of Anderson for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Four in a Row, Checkers and Hidden Fleet for two; Minesweeper and 2048 for one) and dominoes (Dominoes, All Fives, Mexican Train and 42): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQLite.
 
 ## Commands
 
@@ -20,11 +20,11 @@ Stop a running API before building the solution; it locks its own output files.
 
 - `Backend/BackendAPI`: controllers, DTOs, startup (`Program.cs`)
 - `Backend/Managers`: keeps games in progress in memory (`GameManager<T>` for the one-player games; `RoomManager<T>` and `GameRoom<T>` for the lobbies, seats and computer turns of the room games, which are the ones for several players)
-- `Backend/Engines`: game rules and models, no I/O; covered by `Backend/UnitTests`. The `...Game` classes are the entry points. Cards, Solitaire, Blackjack, the poker games, `Boards`, `Dominoes` and `Party` have their own folders, but everything is in the `Engines` namespace. Room games implement `ITableGame`, whose `MinSeats` and `MaxSeats` must match `seats` in `games/catalog.js`
+- `Backend/Engines`: game rules and models, no I/O; covered by `Backend/UnitTests`. The `...Game` classes are the entry points. Cards, Solitaire, Blackjack, the poker games, `Boards` and `Dominoes` have their own folders, but everything is in the `Engines` namespace. Room games implement `ITableGame`, whose `MinSeats` and `MaxSeats` must match `seats` in `games/catalog.js`
 - `Backend/Accessors`: all SQL, using parameterized queries through `Database`, which opens the SQLite file and lets one thing write at a time
 - `Backend/BackendAPI/Services/GameSaver.cs`: copies games in progress and logins to the `SavedGames` table every 2 seconds and loads them at startup. `Managers/Snapshot.cs` turns a game into bytes by copying its fields, so rules classes need nothing extra; it handles simple values, arrays, lists and the project's own classes. Mark a field `[NonSerialized]` to leave it out
 - `Backend/Engines/Solitaire/DailyDeal.cs` (Solitaire deal of the day, checked to be winnable) and `PlayerStats.cs` (streaks and achievements, worked out from the `GameResults` table)
-- `Frontend/src`: `games` has every game (`cards`, `boards`, `dominoes`, `party`) and what they share (`shared`), `pages` the homepage, login and record, `components` the parts used all over, `hooks`, `audio`, and `arcade` for the 3D room
+- `Frontend/src`: `games` has every game (`cards`, `boards`, `dominoes`) and what they share (`shared`), `pages` the homepage, login and record, `components` the parts used all over, `hooks`, `audio`, and `arcade` for the 3D room
 - `Backend/BackendAPI/Controllers/RoomController.cs` and `Frontend/src/games/shared/RoomGame.jsx`: menu, lobby and seats shared by the room games
 - `Frontend/src/hooks/useGame.js` (one-player games) and `useRoom.js` (room games, polls every second in multiplayer; `useReveal` keeps a finished round on screen for a moment): all server requests go through `api.js`
 - `Frontend/src/games/shared/Invite.jsx`: invite link and QR code. `/network-address` in `vite.config.js` tells it the address other devices can reach
@@ -73,6 +73,5 @@ Stop a running API before building the solution; it locks its own output files.
 - House of Anderson runs on a clock, because people act out of turn (jumping in): `ITableGame.Tick` and `IsWaiting` give the computer its time, `game.live` in the view makes the browser poll twice a second even in solo games, and a game can end during a poll. Tests use `PassTime` instead of waiting. Its name, card designs and wording are our own: never use the names, colors, icons or draw numbers of the commercial game it resembles (ours are teal, orange, pink and purple, +3 to +11, and out at 26 cards).
 - Four in a Row and Hidden Fleet are named that way because the better-known names are trademarks. Check the name of a new game before using it.
 - 42 is played in teams (`ITableGame.HasTeams`): players 1 and 3 against 2 and 4. `GameRoom.Start` seats two friends as partners.
-- Scribble Gossip is only for people (`ITableGame.AllowsComputers`, `friendsOnly` in the catalog): no solo rooms, results or leaderboard, and `games.spec.js` leaves it out. Everyone plays at once against a clock. Drawings are lists of strokes, checked in `ScribbleGossipGame`, whose limits and number of colors must match `games/party/Drawing.jsx`. They're too big for polls, so the view only says there is one, and the browser fetches it once (`RoomController.Look`). Never send a page to anyone who shouldn't see it yet.
 - `games/dominoes/layout.js` works out where the tiles of a line lie; a test checks that none overlap.
 - Per IP address and minute: 20 login/register requests and 30 new or joined games.

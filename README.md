@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-A 3D arcade in the browser, with 19 games in five rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
+A 3D arcade in the browser, with 18 games in four rooms. Walk along the machines, pick one, and play alone, against the computer, or with friends on the same network.
 
 ![The Card Room: a row of glowing machines under a neon sign, and a poster for House of Anderson](docs/screenshots/arcade.jpg)
 
@@ -69,19 +69,7 @@ For play chips only.
 | ![The Domino Room](docs/screenshots/domino-room.jpg) | ![A game of Mexican Train](docs/screenshots/mexican-train.jpg) |
 | ![A game of All Fives](docs/screenshots/all-fives.jpg) | ![A hand of 42](docs/screenshots/fortytwo.jpg) |
 
-### Party Room
-
-| Game | Players | Goal |
-|---|---|---|
-| **Scribble Gossip** | 3–8 | Write a sentence, draw somebody else’s, guess what a drawing was, and laugh at what became of yours |
-
-Everyone plays at the same time, each on their own phone or computer. At the end the books are opened page by page, and the pages with the most hearts win. This one is only for people: the computer can’t draw.
-
-| | |
-|---|---|
-| ![Drawing somebody else's sentence](docs/screenshots/scribble-draw.jpg) | ![A book being opened, with a sentence and the drawing of it](docs/screenshots/scribble-book.jpg) |
-
-In the other rooms the computer fills empty seats, and every machine has a rules card.
+The computer fills empty seats, and every machine has a rules card.
 
 ## What else it does
 

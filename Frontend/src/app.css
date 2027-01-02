@@ -58,8 +58,6 @@
 .mexicantrain { --paint: #117f54; --trim: #084a2f; --on-paint: #fff6dc; --glass: #0a2a1f; }
 .fortytwo { --paint: #c4442c; --trim: #651c0e; --on-paint: #fff6dc; --glass: #1c2440; }
 
-.scribblegossip { --paint: #f2c230; --trim: #8a5f06; --on-paint: #2a1c03; --glass: #1d2352; }
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html[data-text='large'] { font-size: 112.5%; }
@@ -315,38 +313,6 @@ label small { font-size: 0.9375rem; font-weight: 500; color: var(--text-soft); }
 .password-rules .met::before { left: 6px; top: 0.1em; width: 7px; height: 13px; border: solid; border-width: 0 3px 3px 0; border-radius: 0; transform: rotate(45deg); }
 .password-rules .later::before { top: 0.6em; height: 0; border-width: 0 0 2px; border-radius: 0; }
 .password-rules p { color: var(--text-soft); }
-
-/* Scribble Gossip */
-.paper { display: block; width: 100%; max-width: 560px; aspect-ratio: 4 / 3; margin: 0 auto; border-radius: 6px; background: #fff; color: var(--ink); box-shadow: 0 5px 0 #b9ab88, 0 16px 20px rgb(0 0 0 / 50%); }
-.paper.loading, .paper.empty { display: grid; place-items: center; padding: 24px; font-weight: 700; }
-.paper.blank { touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
-.pad .paper { max-width: clamp(300px, (100dvh - 500px) * 4 / 3, 560px); }
-.scribble-form .paper { max-width: clamp(300px, (100dvh - 560px) * 4 / 3, 560px); }
-.pad-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; margin-top: 18px; }
-.inks, .pens { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.ink, .pen { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 3px solid var(--glass); border-radius: 50%; outline-offset: 1px; cursor: pointer; box-shadow: 0 0 0 1px rgb(255 255 255 / 45%); }
-.pen { background: var(--paper); }
-.pen i { border-radius: 50%; background: var(--ink); }
-.ink[aria-pressed='true'], .pen[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--bulb); }
-.hurry { color: #ffb3a6; }
-.scribble-prompt { margin: 8px 0 16px; overflow-wrap: anywhere; }
-.scribble-prompt small { display: block; margin-bottom: 6px; font: 500 1rem/1.4 var(--body); color: var(--text-soft); }
-.scribble-form { display: grid; gap: 18px; max-width: 560px; margin: 12px auto 0; }
-.scribble-form label { text-align: left; }
-.scribble-ready { list-style: none; max-width: 400px; margin: 0 auto; padding: 0; }
-.scribble-ready li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 4px; border-bottom: 1px solid rgb(255 255 255 / 20%); font-weight: 700; }
-.scribble-ready span { color: var(--text-soft); }
-.scribble-ready .done span { color: #8fe3b4; }
-.scribble-book { display: grid; gap: 26px; list-style: none; max-width: 560px; margin: 0 auto; padding: 0; }
-.scribble-page { display: grid; justify-items: start; gap: 8px; text-align: left; animation: rise 420ms var(--ease-out) backwards; }
-.scribble-page.mine-page { justify-items: end; }
-.scribble-author { font-weight: 700; color: var(--bulb); }
-.scribble-text { max-width: 100%; padding: 12px 18px; border-radius: 14px; overflow-wrap: anywhere; background: var(--paper); color: var(--ink); font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
-.heart { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px; border: 2px solid #7f89a6; border-radius: 99px; background: var(--plastic); color: var(--text); font-weight: 700; }
-button.heart { cursor: pointer; }
-.heart svg { width: 20px; height: 20px; color: #ff7d93; }
-.heart[aria-pressed='true'] { border-color: #ff7d93; background: #5a1628; }
-.scribble-choice { max-width: 320px; margin: 24px auto; text-align: left; }
 
 /* The settings screen */
 .settings { width: min(560px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 14px; overflow: hidden; color: var(--text); background: linear-gradient(#343a49, var(--metal) 120px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 30px 50px rgb(0 0 0 / 60%); }

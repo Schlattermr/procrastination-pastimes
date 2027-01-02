@@ -1,7 +1,5 @@
-import { GAMES as ALL } from '../src/games/catalog';
+import { GAMES } from '../src/games/catalog';
 import { expect, test } from './test';
-
-const GAMES = ALL.filter(({ friendsOnly }) => !friendsOnly); // rooms.spec.js plays those
 
 const widthToSpare = (page) => page.evaluate(() => document.documentElement.clientWidth - document.documentElement.scrollWidth);
 const start = async (page, { path, seats }) => {
