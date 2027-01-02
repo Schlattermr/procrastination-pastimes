@@ -51,6 +51,30 @@ public record AlarmDto(int Button);
 
 public record NextRoundDto(int AfterRound);
 
+/// <summary>The color in the middle of a phone's camera</summary>
+public record ScanDto(byte Red, byte Green, byte Blue);
+
+/// <param name="Photo">A JPEG, in base64</param>
+public record PhotoDto([MaxLength(ScavengerGame.MaxPhotoBytes)] byte[] Photo);
+
+/// <param name="Approved">The players whose photos fit the task</param>
+public record JudgeDto([MaxLength(8)] int[] Approved);
+
+/// <param name="Finder">Null if nobody found it</param>
+public record FoundDto(int? Finder);
+
+/// <param name="Level">How loud it was, from 0 to 100</param>
+public record LevelDto(int Level);
+
+/// <param name="Turn">The turn in which the phone heard something</param>
+public record TurnDto(int Turn);
+
+public record PointDto(int Turn, int Degrees);
+
+public record BabyStartDto([Length(BabyGame.MinPlayers, BabyGame.MaxPlayers)] string[] Names, [MaxLength(20)] BabyNeed[] Needs, BabyPace Pace);
+
+public record SootheDto(int Number);
+
 public record FortyTwoBidDto(int Amount);
 
 public record FortyTwoTrumpDto(int Trump);

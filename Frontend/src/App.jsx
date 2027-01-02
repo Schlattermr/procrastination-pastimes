@@ -16,7 +16,11 @@ import Homepage from './pages/Homepage';
 import MemoryGame from './games/cards/MemoryGame';
 import PokerGame from './games/cards/PokerGame';
 import ControlRoomGame from './games/party/ControlRoomGame';
+import BabyGame from './games/party/BabyGame';
+import FridgeGame from './games/party/FridgeGame';
 import JuryGame from './games/party/JuryGame';
+import ScavengerGame from './games/party/ScavengerGame';
+import VolumeKnobGame from './games/party/VolumeKnobGame';
 import RecordPage from './pages/RecordPage';
 import Settings, { MuteButton, Sounds } from './components/Settings';
 import SolitaireGame from './games/cards/SolitaireGame';
@@ -109,6 +113,10 @@ const Pages = () => {
         <Route path="/fortytwo" element={<FortyTwoGame />} />
         <Route path="/jury" element={<JuryGame />} />
         <Route path="/controlroom" element={<ControlRoomGame />} />
+        <Route path="/scavenger" element={<ScavengerGame />} />
+        <Route path="/volumeknob" element={<VolumeKnobGame />} />
+        <Route path="/fridge" element={<FridgeGame />} />
+        <Route path="/thebaby" element={<BabyGame />} />
         <Route path="*" element={<Navigate to="/homepage" replace />} />
       </Routes>
     </Failure>

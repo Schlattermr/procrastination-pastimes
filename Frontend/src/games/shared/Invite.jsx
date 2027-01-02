@@ -13,17 +13,34 @@ const findOrigin = async () => {
   }
 };
 
-// A link and a QR code that open the lobby on a friend's device
-const Invite = ({ name, code }) => {
+const useOrigin = () => {
   const [origin, setOrigin] = useState(isThisComputer ? undefined : window.location.origin); // undefined while loading
-  const [copied, setCopied] = useState(false);
-  const linkRef = useRef(null);
 
   useEffect(() => {
     let gone = false;
     findOrigin().then((found) => !gone && setOrigin(found));
     return () => { gone = true; };
   }, []);
+  return origin;
+};
+
+// For a game without a lobby that belongs on a phone: how to get it there from this computer
+export const OnPhone = ({ path }) => {
+  const origin = useOrigin();
+  if (!isThisComputer || origin === undefined) return null;
+  return (
+    <div className="invite">
+      {origin ? <><QrCode text={`${origin}${path}`} label="QR code of this page" /><p>Scan this with the phone that should play it.</p></>
+        : <p>To play this on a phone, start the arcade with <strong>npm run lan</strong>.</p>}
+    </div>
+  );
+};
+
+// A link and a QR code that open the lobby on a friend's device
+const Invite = ({ name, code }) => {
+  const origin = useOrigin();
+  const [copied, setCopied] = useState(false);
+  const linkRef = useRef(null);
 
   const link = `${origin ?? window.location.origin}/${name}?join=${code}`;
 
@@ -40,7 +57,7 @@ const Invite = ({ name, code }) => {
   return (
     <div className="invite">
       {origin && <QrCode text={link} />}
-      {origin && <p>Friends on your network can scan this with their phone&apos;s camera, or open the link.</p>}
+      {origin && <p>Friends on your network can scan this with their phone&apos;s camera, or open the link. The first time, the phone warns that the connection isn&apos;t private: this computer made the certificate itself. Go on anyway, under Advanced or Show Details.</p>}
       {origin === null && <p>This link only works in another window on this computer. To invite other devices, start the arcade with <strong>npm run lan</strong>.</p>}
       <div className="join">
         <input ref={linkRef} className="link" aria-label="Invite link" value={link} readOnly onFocus={(e) => e.target.select()} />
@@ -50,7 +67,7 @@ const Invite = ({ name, code }) => {
   );
 };
 
-const QrCode = ({ text }) => {
+const QrCode = ({ text, label = 'QR code of the invite link' }) => {
   const code = qrcode(0, 'M'); // 0 picks the smallest size that fits
   code.addData(text);
   code.make();
@@ -62,7 +79,7 @@ const QrCode = ({ text }) => {
     }
   }
   return ( // Scanners need the white edge
-    <svg className="qr" viewBox={`-4 -4 ${size + 8} ${size + 8}`} role="img" aria-label="QR code of the invite link" shapeRendering="crispEdges">
+    <svg className="qr" viewBox={`-4 -4 ${size + 8} ${size + 8}`} role="img" aria-label={label} shapeRendering="crispEdges">
       <path fill="#fff" d={`M-4-4h${size + 8}v${size + 8}h-${size + 8}z`} />
       <path fill="#000" d={path} />
     </svg>

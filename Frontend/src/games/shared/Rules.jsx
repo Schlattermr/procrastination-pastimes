@@ -76,6 +76,78 @@ const RULES = {
       <p>You need 2 to 8 people in the same room, each with their own phone or computer. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
     </>
   ),
+  scavenger: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Have the most points after 8 rounds of running through the house with your phone&apos;s camera. There are four kinds of rounds.</p>
+      <h3>Color hunt</h3>
+      <p>Point the ring at something that has the color, and scan it. Your phone checks it. The first gets 3 points, the second 2, and everybody else who finds one 1.</p>
+      <h3>Photo hunt</h3>
+      <p>Take a photo of what the game asks for. Then everybody votes on whether the photos of the others fit. Yours counts if at least half of them say so: 2 points, or 3 for the first photo that counts.</p>
+      <h3>Color bank</h3>
+      <p>Scan as many different colors as you can. Once anybody has brought a shade to the bank, it&apos;s gone for everyone. The most colors get 3 points, then 2, then 1.</p>
+      <h3>Tiny world</h3>
+      <p>Take a photo of something from very close. Then everybody has 45 seconds to find each other&apos;s things. The photographer says who was first: 2 points for them, and 1 for the photographer, so it shouldn&apos;t be impossible.</p>
+      <h3>Your photos</h3>
+      <p>Colors are measured on your phone. Photos only go to the computer that runs the arcade, and are gone when the next round starts.</p>
+      <h3>Players</h3>
+      <p>You need 2 to 8 people in the same house, each with their own phone. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
+    </>
+  ),
+  volumeknob: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Have the most points after 6 rounds. Two kinds of rounds take turns.</p>
+      <h3>Volume knob</h3>
+      <ul>
+        <li>First your phone learns how loud silence and your loudest shout are. That&apos;s 0 and 100.</li>
+        <li>On your turn you get a sentence and a number. Press the button, and say it exactly that loud within 4 seconds.</li>
+        <li>Up to 4 away gives 5 points, up to 10 away 3, and up to 20 away 1.</li>
+      </ul>
+      <h3>Snack burglar</h3>
+      <ul>
+        <li>One player&apos;s phone sleeps in the middle of the table and listens. Its owner picks how deep it sleeps.</li>
+        <li>The others take turns to do something noisy next to it, such as opening a bag of chips. You have 20 seconds, twice per round.</li>
+        <li>Each time it stays asleep you get 1 point. If you wake it or are too slow, you&apos;re out of this round, and its owner gets 1 point.</li>
+      </ul>
+      <p>Phones measure the sound themselves. Nothing is recorded or sent.</p>
+      <h3>Players</h3>
+      <p>You need 2 to 8 people in the same house, each with their own phone. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
+    </>
+  ),
+  fridge: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Point at things in the house with your eyes closed, and have the most points in the end.</p>
+      <h3>Your turn</h3>
+      <ul>
+        <li>Hold your phone flat, like a remote control. Point its top at the thing you get, and press the button.</li>
+        <li>Close your eyes and spin around until you hear a sound. There are more spins in later rounds, and something that makes it harder.</li>
+        <li>Keep your eyes closed, point at the same thing again, and tap the screen.</li>
+      </ul>
+      <p>The others make room and keep you away from stairs and sharp corners.</p>
+      <h3>Points</h3>
+      <p>Up to 10 degrees off gives 5 points, up to 20 degrees 3, and up to 45 degrees 1. There are 4 rounds, or 3 with more than 5 players.</p>
+      <h3>Players</h3>
+      <p>You need 2 to 8 people in the same house, each with their own phone. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
+    </>
+  ),
+  thebaby: () => (
+    <>
+      <h3>Goal</h3>
+      <p>Have the fewest meltdowns when the evening is over.</p>
+      <h3>The baby</h3>
+      <ul>
+        <li>One phone is the baby. Leave it in the room with the sound on, and do something else, such as playing another game on the other phones.</li>
+        <li>At some point it wakes up and calls for one of you. Everybody is called equally often.</li>
+        <li>Within 60 seconds you have to give it the 1 to 3 things it wants, such as being rocked, shushed, patted or left in the dark.</li>
+        <li>If you&apos;re too late, it has a meltdown, and that one is yours.</li>
+      </ul>
+      <p>The night goes on until you press End the night. What the phone hears, sees and feels stays on that phone.</p>
+      <h3>Players</h3>
+      <p>You need 2 to 10 people and one phone that nobody uses. Nothing counts for the leaderboard.</p>
+    </>
+  ),
   solitaire: () => (
     <>
       <h3>Goal</h3>

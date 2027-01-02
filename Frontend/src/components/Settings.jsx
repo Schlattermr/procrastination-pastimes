@@ -14,7 +14,9 @@ export const Sounds = () => {
   const { pathname } = useLocation();
   const [awake, setAwake] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const inGame = GAMES.some(({ path }) => path === pathname);
+  const game = GAMES.find(({ path }) => path === pathname);
+  const inGame = game !== undefined;
+  const isQuiet = game?.listens || (inGame && !gameMusic);
 
   useEffect(() => {
     const wake = () => setAwake(true);
@@ -35,8 +37,8 @@ export const Sounds = () => {
   useEffect(() => {
     if (!awake) return;
     if (hidden) pauseMusic();
-    else playMusic(muted || (inGame && !gameMusic) ? null : inGame ? 'table' : 'floor', music);
-  }, [awake, hidden, muted, music, gameMusic, inGame]);
+    else playMusic(muted || isQuiet ? null : inGame ? 'table' : 'floor', music);
+  }, [awake, hidden, muted, music, isQuiet, inGame]);
   return null;
 };
 

@@ -75,12 +75,23 @@ For play chips only.
 |---|---|---|
 | **The Jury** | 3–8 | Argue out loud about things that don’t matter, slip in a secret word, and win over the jury |
 | **Control Room** | 2–8 | Keep a falling-apart arcade running together, by shouting at each other |
+| **Scavenger Hunt** | 2–8 | Run through the house with your camera for colors, strange things and each other’s close-ups |
+| **Volume Knob** | 2–8 | Say it exactly as loud as you’re told, and steal snacks without waking the phone |
+| **Where’s the Fridge?** | 2–8 | Close your eyes, spin around, and point your phone at the fridge |
+| **The Baby** | 2–10 | One phone is a baby that sleeps in the room all evening, and wakes up when it likes |
 
-For when people come over: everyone sits in the same room, each with their own phone or computer. Only people can play these, not the computer.
+For when people come over: everyone is in the same house, each with their own phone. Only people can play these, not the computer. The last four use the phone’s camera, microphone and motion sensors. What those measure stays on the phone; only photos go to your own computer, which forgets them after the round.
 
 | | |
 |---|---|
 | ![Arguing a case in The Jury](docs/screenshots/the-jury.jpg) | ![A broken machine in Control Room](docs/screenshots/control-room.jpg) |
+
+<p>
+  <img src="docs/screenshots/phone-scavenger.jpg" alt="Looking for a color in Scavenger Hunt" width="210">
+  <img src="docs/screenshots/phone-volume.jpg" alt="Aiming for a volume in Volume Knob" width="210">
+  <img src="docs/screenshots/phone-fridge.jpg" alt="Where everybody pointed in Where's the Fridge?" width="210">
+  <img src="docs/screenshots/phone-baby.jpg" alt="The Baby is asleep" width="210">
+</p>
 
 In the other rooms the computer fills empty seats, and every machine has a rules card.
 
@@ -137,7 +148,9 @@ Did you use this project when it still needed SQL Server? Stop the server and ru
 
 Run `npm run lan` instead of `npm start`, host a game, and let your friends scan its QR code. If Windows asks, allow Node.js through the firewall for private networks.
 
-Only do this on a network you trust: the connection isn't encrypted, so don't use a password you use elsewhere.
+The first time, each phone warns that the connection isn't private. That's because your computer made the certificate itself, as websites on a home network can't get an official one. Go on anyway: on an iPhone under **Show Details**, on Android under **Advanced**. Phones need this secure page (port 3443) for the camera, microphone and motion sensors. iPhones can't vibrate in a browser; everything else works on them too.
+
+Only do this on a network you trust. Nobody can read along, but other people on it can open the arcade.
 
 ## How it's built
 

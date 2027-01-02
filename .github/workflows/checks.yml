@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: # Each group has its own server and database, so they run at the same time
-        tests: [accounts, api, games, rooms, security, site]
+        tests: [accounts, api, games, phones, rooms, security, site]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

@@ -1,6 +1,6 @@
 // The machines of the arcade, from left to right. "topper" is the pixel art on a machine's roof. "slug" picks a machine's
 // colors in app.css. "seats" is the fewest and most players of a game that people can play together. "cards" are the pictures on
-// its screen: playing cards, dominoes, or tiles with pixel art or text. "friendsOnly" games have no computer players and no wins.
+// its screen: playing cards, dominoes, or tiles with pixel art or text. "friendsOnly" games have no computer players and no wins. In those that "listens", no music plays.
 const CARD_GAMES = [
   {
     name: 'Anderson UNO', short: 'Anderson', slug: 'anderson', path: '/anderson', topper: 'house', seats: [2, 6],
@@ -90,6 +90,26 @@ const PARTY_GAMES = [
     name: 'Control Room', short: 'Control', slug: 'controlroom', path: '/controlroom', topper: 'jukebox', seats: [2, 8], friendsOnly: true,
     blurb: 'Keep a falling-apart arcade running together. One sees what’s wrong, one has the manual, one has the machine, so start shouting. For 2 to 8 friends.',
     cards: [{ sprite: 'jukebox', color: '#8440c4' }, { sprite: 'boot', color: '#8a4b1f' }, { sprite: 'blast', color: '#d92b2b' }],
+  },
+  {
+    name: 'Scavenger Hunt', short: 'Hunt', slug: 'scavenger', path: '/scavenger', topper: 'camera', seats: [2, 8], friendsOnly: true,
+    blurb: 'Run through the house with your camera: find colors, strange things, and what’s in each other’s close-ups. For 2 to 8 friends with phones.',
+    cards: [{ sprite: 'camera', color: '#1c5fbd' }, { sprite: 'question', color: '#8440c4' }, { sprite: 'boot', color: '#1d8a4b' }],
+  },
+  {
+    name: 'Volume Knob', short: 'Volume', slug: 'volumeknob', path: '/volumeknob', topper: 'knob', seats: [2, 8], friendsOnly: true, listens: true,
+    blurb: 'Say it exactly as loud as you’re told, and steal snacks without waking the phone. For 2 to 8 friends with phones.',
+    cards: [{ sprite: 'knob', color: '#b5541c' }, { sprite: 'speaker', color: '#2468d6' }],
+  },
+  {
+    name: "Where's the Fridge?", short: 'Fridge', slug: 'fridge', path: '/fridge', topper: 'fridge', seats: [2, 8], friendsOnly: true,
+    blurb: 'Close your eyes, spin around, and point your phone at the fridge. For 2 to 8 friends with phones.',
+    cards: [{ sprite: 'fridge', color: '#1f7f95' }, { sprite: 'again', color: '#c4442c' }],
+  },
+  {
+    name: 'The Baby', short: 'Baby', slug: 'thebaby', path: '/thebaby', topper: 'baby', friendsOnly: true, listens: true,
+    blurb: 'One phone is a baby that sleeps in the room all evening. When it cries for you, drop everything. For 2 to 10 friends and one phone.',
+    cards: [{ sprite: 'baby', color: '#2b6f9e' }, { sprite: 'speaker', color: '#d92b2b' }, { sprite: 'hearts', color: '#c9357f' }],
   },
 ];
 

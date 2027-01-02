@@ -22,11 +22,15 @@ const ROOMS = {
   controlroom: { repair: ['machine', 'fix'], alarm: ['button'], ...NEXT },
   mexicantrain: { play: ['handIndex', 'train'], draw: [], ...NEXT },
   jury: { go: ['stage'], object: [], vote: ['side', 'firstSaidIt', 'secondSaidIt'], ...NEXT },
+  fridge: { other: [], point: ['turn', 'degrees'] },
+  scavenger: { begin: ['afterRound'], scan: ['red', 'green', 'blue'], photo: ['photo'], judge: ['approved'], found: ['finder'], ...NEXT },
+  volumeknob: { begin: ['afterRound'], speak: ['level'], sneak: [], escape: [], wake: ['turn'] },
   poker: { act: ['action', 'raiseTo'], next: ['afterHand'] },
   standoff: { play: ['handIndex'] },
   videopokertable: { deal: ['bet'], draw: ['held'] },
 };
 const ALONE = {
+  baby: { start: 'baby', './start': ['names', 'needs', 'pace'], soothe: ['number'], finish: [] },
   blackjack: { start: 'blackjack', deal: ['bet'], ...CHIPS },
   minesweeper: { start: 'minesweeper/easy', open: ['cell'], flag: ['cell'] },
   solitaire: { start: 'solitaire', draw: [], move: ['from', 'cardIndex', 'to'], undo: [], finish: [] },
@@ -55,7 +59,7 @@ for (const [name, moves] of Object.entries(ROOMS)) {
     const room = await (await api.post(`/api/${name}/host`, { data: { name: 'Ana' } })).json();
     const seat = `${name}/${room.code}/${room.seatId}`;
     expect(await sendJunk(api, seat, moves), 'before the start').toEqual([]);
-    const friends = ['jury', 'controlroom'].includes(name) ? ['Ben', 'Cas'] : []; // The computer can't play these
+    const friends = ['jury', 'controlroom', 'fridge', 'scavenger', 'volumeknob'].includes(name) ? ['Ben', 'Cas'] : []; // The computer can't play these
     for (const friend of friends) await api.post(`/api/${name}/join/${room.code}`, { data: { name: friend } });
     const computers = friends.length ? 0 : ['hearts', 'fortytwo'].includes(name) ? 3 : 1;
     expect((await api.post(`/api/${seat}/start`, { data: { computers } })).status()).toBe(200);

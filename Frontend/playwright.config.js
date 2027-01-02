@@ -4,6 +4,7 @@ import { defineConfig } from '@playwright/test';
 // Starts the API and the built app, as "npm run lan" serves it, and uses the Chrome on this computer.
 // CHROMIUM_PATH picks another browser.
 const { CHROMIUM_PATH: executablePath, CI } = process.env;
+const args = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']; // A camera and microphone for the party games
 
 // The tests have a database of their own, so their players don't end up in yours
 process.env.DatabaseFile = fileURLToPath(new URL('node_modules/.e2e/arcade.db', import.meta.url));
@@ -15,7 +16,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:3000',
-    ...(executablePath ? { launchOptions: { executablePath } } : { channel: 'chrome' }),
+    ...(executablePath ? { launchOptions: { executablePath, args } } : { channel: 'chrome', launchOptions: { args } }),
   },
   webServer: [
     {

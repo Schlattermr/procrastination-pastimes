@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-An arcade with five rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and Anderson UNO for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Connect 4, Checkers and Battleship for two; Minesweeper and 2048 for one), dominoes (Dominoes, All Fives, Mexican Train and 42) and a party room for people in the same room (The Jury and Control Room): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQLite.
+An arcade with five rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and Anderson UNO for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Connect 4, Checkers and Battleship for two; Minesweeper and 2048 for one), dominoes (Dominoes, All Fives, Mexican Train and 42) and a party room for people in the same house (The Jury, Control Room, Scavenger Hunt, Volume Knob, Where's the Fridge? and The Baby): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQLite.
 
 ## Commands
 
@@ -8,7 +8,7 @@ Run from the repo root unless noted.
 
 - API: `dotnet run --project Backend/BackendAPI/BackendAPI.csproj` (http://localhost:5013)
 - Frontend: `npm start` in `Frontend/` (http://localhost:3000)
-- Share on the local network: `npm run lan` in `Frontend/` (serves the built app, not the source)
+- Share on the local network: `npm run lan` in `Frontend/` (serves the built app, not the source, to other devices at port 3443 over HTTPS)
 - Backend tests: `dotnet test Backend/UnitTests/UnitTests.csproj`
 - Frontend tests: `npm test -- --run` in `Frontend/` (plain `npm test` stays in watch mode)
 - Browser tests: `npm run e2e` in `Frontend/`. Needs Chrome (or `CHROMIUM_PATH`), and nothing else on ports 3000 and 5013. Uses a database of its own (`playwright.config.js`)
@@ -28,6 +28,7 @@ Stop a running API before building the solution; it locks its own output files.
 - `Backend/BackendAPI/Controllers/RoomController.cs` and `Frontend/src/games/shared/RoomGame.jsx`: menu, lobby and seats shared by the room games
 - `Frontend/src/hooks/useGame.js` (one-player games) and `useRoom.js` (room games, polls every second in multiplayer; `useReveal` keeps a finished round on screen for a moment): all server requests go through `api.js`
 - `Frontend/src/games/shared/Invite.jsx`: invite link and QR code. `/network-address` in `vite.config.js` tells it the address other devices can reach
+- `Frontend/src/hooks/sensors.js`: the phone's camera, microphone, motion sensors, vibration and wake lock, for the party games; `games/party/Sensor.jsx` is the button that asks for them. Browsers only allow them on HTTPS or localhost, which is why `npm run lan` shares the site over HTTPS with a certificate of its own (`vite.config.js`)
 - `Frontend/src/pages/RecordPage.jsx`: the record page, and what a player earned after a game
 - `Frontend/src/components/Featured.jsx`: the poster for Anderson UNO on both homepages
 - `Frontend/src/components/Failure.jsx`: catches a page that crashes, so the rest of the site stays. `Close.jsx`: the close button (and Escape) of the pages on top of the arcade, such as the login and the record
@@ -40,7 +41,7 @@ Stop a running API before building the solution; it locks its own output files.
 - `Database/schema.sql`: the tables and the list of games. It is built into the API, which runs it at every start, so every statement must be safe to run again. `Database/move-from-sql-server.cs` copies accounts from the SQL Server database used before
 - `README.md`: what the project is and how to run it, with pictures in `docs/screenshots`. Keep its table of games in step with `games/catalog.js`
 - `.github/workflows/checks.yml`: tests, builds, browser tests, and searches for vulnerable packages, leaked secrets and unsafe workflows, on every push and weekly. It runs on Linux, so paths are case-sensitive there. `codeql.yml` is GitHub's code analysis, which fails while it has open findings: fix them, or dismiss a false alarm in the Security tab. Pin actions to a commit, and tools and images to a hash. `.github/dependabot.yml` updates packages and actions; the tools and images have to be updated by hand
-- `Frontend/e2e`: browser tests, in which each file is a job of its own in `checks.yml`, so add a new one to its matrix. `games` has a robot that plays every game, `rooms` friends playing together, `accounts` logins and records, `site` settings, lost connections and accessibility, `api` senseless requests to every endpoint (add new moves to its list) and a crash of the server, and `security` the promises below. Import from `test.js`: it logs in (`account`), opens windows for more players (`newPlayer`), and waits when the tests get near the API's limits per minute
+- `Frontend/e2e`: browser tests, in which each file is a job of its own in `checks.yml`, so add a new one to its matrix. `games` has a robot that plays every game, `rooms` friends playing together, `accounts` logins and records, `site` settings, lost connections and accessibility, `phones` the games that use a phone's sensors (with Chrome's pretend camera and microphone), `api` senseless requests to every endpoint (add new moves to its list) and a crash of the server, and `security` the promises below. Import from `test.js`: it logs in (`account`), opens windows for more players (`newPlayer`), and waits when the tests get near the API's limits per minute
 
 ## Rules
 
@@ -73,5 +74,7 @@ Stop a running API before building the solution; it locks its own output files.
 - Connect 4, Battleship and Anderson UNO use names that are trademarks. That's fine because the owner only hosts the site at home. Before it goes public or charges money, they need other names, and Anderson UNO another deck (commit `4b1ca43` has one).
 - 42 is played in teams (`ITableGame.HasTeams`): players 1 and 3 against 2 and 4. `GameRoom.Start` seats two friends as partners.
 - The party games are only for people (`ITableGame.AllowsComputers`, `friendsOnly` in the catalog): no solo rooms, results or leaderboard, and `games.spec.js` leaves them out. They run on a clock that isn't saved, and waits while nobody polls. Each player may only be sent their own secrets: in The Jury the word until both have spoken, in Control Room their own breakdown, manual pages and machines, and the button of an alarm only if they're the one who knows it. The cases, words, twists and objections of The Jury are in `JuryIdeas.cs`; the machines, symptoms, fixes and shift events of Control Room in its game class.
+- Scavenger Hunt, Volume Knob, Where's the Fridge? and The Baby measure on the phone and send only a number (or a color), so cheating is possible; that's fine, since nothing is recorded. Photos of Scavenger Hunt stay in memory (`[NonSerialized]`), are only served to seats of that room once the vote or search has begun, and go away with the next round. Their time limits are a `StageClock`. Their ideas are in `...Ideas.cs`; `CameraColor` names colors, and its names have to match `ScavengerIdeas.Colors`.
+- The Baby is a one-player game (`GameManager`) that one phone plays for everybody, and The Baby and Volume Knob are marked `listens` in the catalog, so no music plays. iPhones can't vibrate, and stop the sensors when the phone is locked.
 - `games/dominoes/layout.js` works out where the tiles of a line lie; a test checks that none overlap.
 - Per IP address and minute: 20 login/register requests and 30 new or joined games.

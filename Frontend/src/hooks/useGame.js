@@ -53,6 +53,9 @@ export function useGame(name, variant) {
     [name, request, storageKey]
   );
 
+  // For games that go on by themselves
+  const refresh = useCallback(() => request(`${name}/${localStorage.getItem(storageKey)}`), [name, request, storageKey]);
+
   // Keeps trying until there is a game, for example while the server restarts. Only a game that's really gone is replaced.
   useEffect(() => {
     let gone = false;
@@ -72,5 +75,5 @@ export function useGame(name, variant) {
     };
   }, [name, newGame, request, storageKey]);
 
-  return { game, error, newGame, act };
+  return { game, error, newGame, act, refresh };
 }
