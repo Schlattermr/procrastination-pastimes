@@ -23,15 +23,13 @@ public class AuthController : ControllerBase
     private readonly LoginSessions _sessions;
     private readonly IMemoryCache _cache;
     private readonly ILogger<AuthController> _logger;
-    private readonly string _connectionString;
 
-    public AuthController(UserAccessor userAccessor, LoginSessions sessions, IMemoryCache cache, IConfiguration configuration, ILogger<AuthController> logger)
+    public AuthController(UserAccessor userAccessor, LoginSessions sessions, IMemoryCache cache, ILogger<AuthController> logger)
     {
         _userAccessor = userAccessor;
         _sessions = sessions;
         _cache = cache;
         _logger = logger;
-        _connectionString = configuration.GetConnectionString("DefaultConnection")!; // checked at startup
     }
 
     // Endpoint for user registration
@@ -44,7 +42,7 @@ public class AuthController : ControllerBase
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
             // Add user to database, unless the username is taken
-            if (!await _userAccessor.AddNewUserAsync(dto.Username, hashedPassword, _connectionString))
+            if (!await _userAccessor.AddNewUserAsync(dto.Username, hashedPassword))
             {
                 return BadRequest("Username already exists.");
             }
@@ -64,8 +62,8 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var user = await _userAccessor.FindAsync(dto.Username, _connectionString);
-            var passwordHash = user == null ? null : await _userAccessor.GetPasswordHashAsync(user.UserId, _connectionString);
+            var user = await _userAccessor.FindAsync(dto.Username);
+            var passwordHash = user == null ? null : await _userAccessor.GetPasswordHashAsync(user.UserId);
 
             var isPasswordValid = VerifyPassword(dto.Password, passwordHash ?? DummyHash);
             if (passwordHash == null || !isPasswordValid)
@@ -124,14 +122,14 @@ public class AuthController : ControllerBase
 
         try
         {
-            var passwordHash = await _userAccessor.GetPasswordHashAsync(userId, _connectionString);
+            var passwordHash = await _userAccessor.GetPasswordHashAsync(userId);
             if (passwordHash == null || !VerifyPassword(dto.Password, passwordHash))
             {
                 _logger.LogWarning("Wrong password for deleting an account from {RemoteIp}", HttpContext.Connection.RemoteIpAddress);
                 return BadRequest("That's not your password.");
             }
 
-            await _userAccessor.DeleteAsync(userId, _connectionString);
+            await _userAccessor.DeleteAsync(userId);
             _sessions.EndAll(userId);
             _cache.Remove(LeaderboardController.CacheKey);
             await HttpContext.SignOutAsync();

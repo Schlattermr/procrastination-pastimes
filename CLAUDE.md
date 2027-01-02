@@ -1,6 +1,6 @@
 # Procrastination Pastimes
 
-An arcade with four rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and House of Anderson for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Four in a Row, Checkers and Hidden Fleet for two; Minesweeper and 2048 for one) and dominoes (Dominoes, All Fives, Mexican Train and 42): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQL Server LocalDB.
+An arcade with four rooms: cards (Solitaire for one player; Crazy Eights, Standoff, Memory Match, Hearts and House of Anderson for several), a casino with play chips (Blackjack, Poker and Video Poker), board games (Four in a Row, Checkers and Hidden Fleet for two; Minesweeper and 2048 for one) and dominoes (Dominoes, All Fives, Mexican Train and 42): ASP.NET Core API on .NET 11, React 19 + Vite frontend, SQLite.
 
 ## Commands
 
@@ -11,7 +11,7 @@ Run from the repo root unless noted.
 - Share on the local network: `npm run lan` in `Frontend/` (serves the built app, not the source)
 - Backend tests: `dotnet test Backend/UnitTests/UnitTests.csproj`
 - Frontend tests: `npm test -- --run` in `Frontend/` (plain `npm test` stays in watch mode)
-- Browser tests: `npm run e2e` in `Frontend/`. Needs the database and Chrome (or `CHROMIUM_PATH`), and nothing else on port 3000
+- Browser tests: `npm run e2e` in `Frontend/`. Needs Chrome (or `CHROMIUM_PATH`), and nothing else on ports 3000 and 5013. Uses a database of its own (`playwright.config.js`)
 - Build everything: `dotnet build ProcrastinationPastimes.sln`, and `npm run build` in `Frontend/`
 
 Stop a running API before building the solution; it locks its own output files.
@@ -21,7 +21,7 @@ Stop a running API before building the solution; it locks its own output files.
 - `Backend/BackendAPI`: controllers, DTOs, startup (`Program.cs`)
 - `Backend/Managers`: keeps games in progress in memory (`GameManager<T>` for the one-player games; `RoomManager<T>` and `GameRoom<T>` for the lobbies, seats and computer turns of the room games, which are the ones for several players)
 - `Backend/Engines`: game rules and models, no I/O; covered by `Backend/UnitTests`. The `...Game` classes are the entry points. Cards, Solitaire, Blackjack, the poker games, `Boards` and `Dominoes` have their own folders, but everything is in the `Engines` namespace. Room games implement `ITableGame`, whose `MinSeats` and `MaxSeats` must match `seats` in `games/catalog.js`
-- `Backend/Accessors`: all SQL, using parameterized queries through `DatabaseUtilities`
+- `Backend/Accessors`: all SQL, using parameterized queries through `Database`, which opens the SQLite file and lets one thing write at a time
 - `Backend/BackendAPI/Services/GameSaver.cs`: copies games in progress and logins to the `SavedGames` table every 2 seconds and loads them at startup. `Managers/Snapshot.cs` turns a game into bytes by copying its fields, so rules classes need nothing extra; it handles simple values, arrays, lists and the project's own classes. Mark a field `[NonSerialized]` to leave it out
 - `Backend/Engines/Solitaire/DailyDeal.cs` (Solitaire deal of the day, checked to be winnable) and `PlayerStats.cs` (streaks and achievements, worked out from the `GameResults` table)
 - `Frontend/src`: `games` has every game (`cards`, `boards`, `dominoes`) and what they share (`shared`), `pages` the homepage, login and record, `components` the parts used all over, `hooks`, `audio`, and `arcade` for the 3D room
@@ -38,14 +38,14 @@ Stop a running API before building the solution; it locks its own output files.
 - `Frontend/src/settings.js` holds the player's settings (`components/Settings.jsx` is the screen) and puts them on `<html>` as classes for `app.css`. Use `isCalm()` and `.calm` for reduced motion, not the media query, and never lower the room's resolution below `QUALITIES`: it looks grainy
 - Without WebGL or a graphics chip the homepage is `FlatFloor` in `Homepage.jsx`; keep both working. The tests run without WebGL
 - `Frontend/src/hooks/useCardFlow.js` animates cards that move, turn over or are dealt; `PageFlow.jsx` has `FlowLink` for links between pages, which zooms between the flat floor and a game; `audio/sound.js` makes the sounds and `audio/music.js` the two tunes, which are written there as notes; no audio files
-- `Database/schema.sql`: schema and seed data; not safe to run twice. `Database/updates.sql`: later changes, run after it; every statement must be safe to run again. Neither names a database; pass it with `sqlcmd -d`
+- `Database/schema.sql`: the tables and the list of games. It is built into the API, which runs it at every start, so every statement must be safe to run again. `Database/move-from-sql-server.cs` copies accounts from the SQL Server database used before
 - `README.md`: what the project is and how to run it, with pictures in `docs/screenshots`. Keep its table of games in step with `games/catalog.js`
-- `.github/workflows/checks.yml`: tests, builds, browser tests against a real database, and searches for vulnerable packages, leaked secrets and unsafe workflows, on every push and weekly. It runs on Linux, so paths are case-sensitive there. `codeql.yml` is GitHub's code analysis, which fails while it has open findings: fix them, or dismiss a false alarm in the Security tab. Pin actions to a commit, and tools and images to a hash. `.github/dependabot.yml` updates packages and actions; the tools and images have to be updated by hand
+- `.github/workflows/checks.yml`: tests, builds, browser tests, and searches for vulnerable packages, leaked secrets and unsafe workflows, on every push and weekly. It runs on Linux, so paths are case-sensitive there. `codeql.yml` is GitHub's code analysis, which fails while it has open findings: fix them, or dismiss a false alarm in the Security tab. Pin actions to a commit, and tools and images to a hash. `.github/dependabot.yml` updates packages and actions; the tools and images have to be updated by hand
 - `Frontend/e2e`: browser tests, in which each file is a job of its own in `checks.yml`, so add a new one to its matrix. `games` has a robot that plays every game, `rooms` friends playing together, `accounts` logins and records, `site` settings, lost connections and accessibility, `api` senseless requests to every endpoint (add new moves to its list) and a crash of the server, and `security` the promises below. Import from `test.js`: it logs in (`account`), opens windows for more players (`newPlayer`), and waits when the tests get near the API's limits per minute
 
 ## Rules
 
-- Never commit credentials. The connection string is `ConnectionStrings:DefaultConnection`, from .NET user secrets or the `ConnectionStrings__DefaultConnection` environment variable. The API won't start without it.
+- Never commit credentials, or a database: it has the players' accounts. It is `arcade.db` in the user's local application data, or the file in the setting `DatabaseFile`.
 - The browser calls `/api` on port 3000, and Vite passes it on to the API at 5013. Don't bind the API itself to the network.
 - Take the user's identity from the session cookie (`User.Identity`), never from the request body. Seats in room games are separate: each browser window holds a secret seat id, so one browser can fill several seats. Never send a seat id to other players.
 - Game rules run on the server, which also records wins (`ResultRecorder`). The browser only sends moves, and never receives hidden cards.
@@ -63,7 +63,7 @@ Stop a running API before building the solution; it locks its own output files.
 
 - When a room game is over, nobody is next: `game.turn` is null, so don't look up a name with it.
 - Blackjack and Video Poker are two games each: solo (`BlackjackGame`, `VideoPokerGame`) has a goal of 1,000 chips and is an ordinary one-player game, and multiplayer (`BlackjackTable`, `VideoPokerTable`) is a room game of ten rounds without a goal. The tables pass no game name to `RoomController`, so they have no solo rooms and never record results. In `RoomGame.jsx`, `Solo` and `api` connect the two.
-- A new game needs a row in the `Games` table, added in `Database/updates.sql`, or its results aren't saved.
+- A new game needs a row in the `Games` table, added at the end of the list in `Database/schema.sql`, or its results aren't saved.
 - Of the room games, only solo games count for the leaderboard and a player's record, since anyone could win multiplayer against their own windows.
 - Players of room games who leave, or aren't heard from for 2 minutes, are played by the computer.
 - Only one copy of the API can run at a time: games, seats, logins, request limits and the leaderboard's cache are in its memory. A full `RoomManager` or `GameManager` drops its oldest game, so keep their limits well above the number of players.

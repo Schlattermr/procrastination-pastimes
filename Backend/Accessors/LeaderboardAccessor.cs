@@ -1,52 +1,26 @@
 namespace Accessors;
-/*
- *   Responsible for persisting and retrieving leaderboard data, such as 
- *   user wins in each game.
- */
-public class LeaderboardAccessor
+
+/// <summary>How often each player won each game</summary>
+public class LeaderboardAccessor(Database database)
 {
-    /*
-     *  Adds one win for a user in the given game
-     */
-    public async Task RecordWinAsync(int userId, string gameName, string connectionString)
-    {
-        // The locks make a second win at the same moment wait, so it doesn't add a duplicate row
-        var query = @"
-                UPDATE l SET Wins = l.Wins + 1
-                FROM Leaderboards l WITH (UPDLOCK, HOLDLOCK)
-                INNER JOIN Games g ON g.GameId = l.GameId
-                WHERE l.UserId = @UserId AND g.GameName = @GameName;
+    /// <summary>Adds one win for a player in the given game</summary>
+    public Task RecordWinAsync(int userId, string gameName) => database.ExecuteAsync(@"
+        INSERT INTO Leaderboards (UserId, GameId, Wins)
+        SELECT @UserId, GameId, 1 FROM Games WHERE GameName = @GameName
+        ON CONFLICT (UserId, GameId) DO UPDATE SET Wins = Wins + 1",
+        new() { { "@UserId", userId }, { "@GameName", gameName } });
 
-                IF @@ROWCOUNT = 0
-                    INSERT INTO Leaderboards (UserId, GameId, Wins)
-                    SELECT @UserId, GameId, 1 FROM Games WHERE GameName = @GameName;";
-        var parameters = new Dictionary<string, object>
-        {
-            {"@UserId", userId},
-            {"@GameName", gameName}
-        };
-
-        await DatabaseUtilities.ExecuteNonQueryAsync(query, parameters, connectionString);
-    }
-
-    /*
-     *  Grabs the top 5 players of each game to use on leaderboard in frontend
-     */
-    public async Task<List<Dictionary<string, object>>> GrabLeaderboardDataAsync(string connectionString)
-    {
-        var query = @"
-                SELECT GameName, Username, Wins
-                FROM (
-                    SELECT g.GameName, u.Username, l.Wins,
-                        ROW_NUMBER() OVER (PARTITION BY g.GameId ORDER BY l.Wins DESC, u.Username) AS Place
-                    FROM Leaderboards l
-                    INNER JOIN Users u ON l.UserId = u.UserId
-                    INNER JOIN Games g ON l.GameId = g.GameId
-                    WHERE l.Wins > 0
-                ) ranked
-                WHERE Place <= 5
-                ORDER BY GameName, Place";
-
-        return await DatabaseUtilities.ExecuteQueryAsync(query, null, connectionString);
-    }
+    /// <summary>The five best players of each game</summary>
+    public Task<List<Dictionary<string, object>>> GrabLeaderboardDataAsync() => database.QueryAsync(@"
+        SELECT GameName, Username, Wins
+        FROM (
+            SELECT g.GameName, u.Username, l.Wins,
+                ROW_NUMBER() OVER (PARTITION BY g.GameId ORDER BY l.Wins DESC, u.Username) AS Place
+            FROM Leaderboards l
+            INNER JOIN Users u ON l.UserId = u.UserId
+            INNER JOIN Games g ON l.GameId = g.GameId
+            WHERE l.Wins > 0
+        ) ranked
+        WHERE Place <= 5
+        ORDER BY GameName, Place");
 }

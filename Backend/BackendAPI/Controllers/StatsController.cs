@@ -7,7 +7,7 @@ namespace BackendAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StatsController(ResultAccessor results, IConfiguration configuration, ILogger<StatsController> logger) : ControllerBase
+public class StatsController(ResultAccessor results, ILogger<StatsController> logger) : ControllerBase
 {
     /// <summary>The logged-in player's own record</summary>
     [HttpGet]
@@ -20,9 +20,8 @@ public class StatsController(ResultAccessor results, IConfiguration configuratio
 
         try
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection")!;
-            var wins = await results.GetWinsAsync(userId, connectionString);
-            var played = (await results.GetAsync(userId, connectionString))
+            var wins = await results.GetWinsAsync(userId);
+            var played = (await results.GetAsync(userId))
                 .Select(row => new PlayedGame(row.GameName, row.Won, row.Moves, row.DailyDate, row.PlayedOn)).ToList();
             var earlier = wins.ToDictionary(game => game.Key, game => Math.Max(game.Value - played.Count(result => result.Won && result.Game == game.Key), 0));
             return Ok(new PlayerStats([.. wins.Keys], played, earlier, DateOnly.FromDateTime(DateTime.Now)));

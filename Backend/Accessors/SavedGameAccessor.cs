@@ -1,21 +1,28 @@
+using System.Globalization;
+
 namespace Accessors;
 
 public record SavedGameRow(string Kind, string Id, byte[] Data, DateTime SavedAt);
 
 /// <summary>Stores games in progress and logins, so they survive a restart of the API</summary>
-public class SavedGameAccessor
+public class SavedGameAccessor(Database database)
 {
-    public async Task<List<SavedGameRow>> LoadAllAsync(string connectionString)
+    public async Task<List<SavedGameRow>> LoadAllAsync()
     {
-        var rows = await DatabaseUtilities.ExecuteQueryAsync("SELECT Kind, Id, Data, SavedAt FROM SavedGames", null, connectionString);
-        return rows.Select(row => new SavedGameRow((string)row["Kind"], (string)row["Id"], (byte[])row["Data"], (DateTime)row["SavedAt"])).ToList();
+        var rows = await database.QueryAsync("SELECT Kind, Id, Data, SavedAt FROM SavedGames");
+        return rows.Select(row => new SavedGameRow((string)row["Kind"], (string)row["Id"], (byte[])row["Data"],
+            DateTime.Parse((string)row["SavedAt"], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind))).ToList();
     }
 
-    public Task SaveAsync(string kind, string id, byte[] data, string connectionString) => DatabaseUtilities.ExecuteNonQueryAsync(@"
-        UPDATE SavedGames SET Data = @Data, SavedAt = SYSUTCDATETIME() WHERE Kind = @Kind AND Id = @Id;
-        IF @@ROWCOUNT = 0 INSERT INTO SavedGames (Kind, Id, Data) VALUES (@Kind, @Id, @Data);",
-        new() { { "@Kind", kind }, { "@Id", id }, { "@Data", data } }, connectionString);
+    public Task SaveAsync(IEnumerable<SavedGameRow> games) => database.ExecuteManyAsync(@"
+        INSERT INTO SavedGames (Kind, Id, Data, SavedAt) VALUES (@Kind, @Id, @Data, @SavedAt)
+        ON CONFLICT (Kind, Id) DO UPDATE SET Data = excluded.Data, SavedAt = excluded.SavedAt",
+        games.Select(game => new Dictionary<string, object>
+        {
+            { "@Kind", game.Kind }, { "@Id", game.Id }, { "@Data", game.Data }, { "@SavedAt", game.SavedAt.ToString("O", CultureInfo.InvariantCulture) }
+        }));
 
-    public Task DeleteAsync(string kind, string id, string connectionString) => DatabaseUtilities.ExecuteNonQueryAsync(
-        "DELETE FROM SavedGames WHERE Kind = @Kind AND Id = @Id", new() { { "@Kind", kind }, { "@Id", id } }, connectionString);
+    public Task DeleteAsync(IEnumerable<(string Kind, string Id)> games) => database.ExecuteManyAsync(
+        "DELETE FROM SavedGames WHERE Kind = @Kind AND Id = @Id",
+        games.Select(game => new Dictionary<string, object> { { "@Kind", game.Kind }, { "@Id", game.Id } }));
 }

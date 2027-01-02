@@ -2,77 +2,30 @@ namespace Accessors;
 
 public record UserRow(int UserId, string Username);
 
-/*
- *  Handles all data operations related to user information, such as retrieving user profiles, 
- *  creating accounts, validating login credentials, and managing user sessions.
- */  
-public class UserAccessor
+/// <summary>The accounts</summary>
+public class UserAccessor(Database database)
 {
-    /*
-     *  Add a new user to database. Returns false if the username is already taken
-     */
-    public async Task<bool> AddNewUserAsync(string username, string password, string connectionString) 
-    {
-        // Insert and check the username doesn't already exist
-        var query = @"INSERT INTO Users (Username, PasswordHash) 
-                    SELECT @Username, @PasswordHash 
-                    WHERE NOT EXISTS (SELECT 1 FROM Users WITH (UPDLOCK, HOLDLOCK) WHERE Username = @Username)";
-        var parameters = new Dictionary<string, object>
-        {
-            {"@Username", username},
-            {"@PasswordHash", password}
-        };
+    /// <summary>Adds an account. Returns false if the username is already taken, in upper or lower case.</summary>
+    public async Task<bool> AddNewUserAsync(string username, string passwordHash) => await database.ExecuteAsync(
+        "INSERT INTO Users (Username, PasswordHash) VALUES (@Username, @PasswordHash) ON CONFLICT (Username) DO NOTHING",
+        new() { { "@Username", username }, { "@PasswordHash", passwordHash } }) > 0;
 
-        return await DatabaseUtilities.ExecuteNonQueryAsync(query, parameters, connectionString) > 0;
+    /// <summary>Finds a user, and their username as they registered it: upper and lower case don't matter for logging in</summary>
+    public async Task<UserRow?> FindAsync(string username)
+    {
+        var rows = await database.QueryAsync("SELECT UserId, Username FROM Users WHERE Username = @Username", new() { { "@Username", username } });
+        return rows.Count > 0 ? new UserRow((int)(long)rows[0]["UserId"], (string)rows[0]["Username"]) : null;
     }
 
-    /*
-     *  Finds a user, and their username as they registered it: upper and lower case don't matter for logging in
-     */
-    public async Task<UserRow?> FindAsync(string username, string connectionString)
+    public async Task<string?> GetPasswordHashAsync(int userId)
     {
-        var query = "SELECT UserId, Username FROM Users WHERE Username = @Username";
-        var parameters = new Dictionary<string, object>
-        {
-            {"@Username", username}
-        };
-
-        var result = await DatabaseUtilities.ExecuteQueryAsync(query, parameters, connectionString);
-
-        return result.Count > 0 ? new UserRow((int)result[0]["UserId"], (string)result[0]["Username"]) : null;
+        var rows = await database.QueryAsync("SELECT PasswordHash FROM Users WHERE UserId = @UserId", new() { { "@UserId", userId } });
+        return rows.Count > 0 ? (string)rows[0]["PasswordHash"] : null;
     }
 
-    /*
-     *  Gets PasswordHash for login verification
-     */  
-    public async Task<string?> GetPasswordHashAsync(int userId, string connectionString)
-    {
-        var query = "SELECT PasswordHash FROM Users WHERE UserId = @UserId";
-        var parameters = new Dictionary<string, object> 
-        { 
-            { "@UserId", userId } 
-        };
-
-        var result = await DatabaseUtilities.ExecuteQueryAsync(query, parameters, connectionString);
-
-        if (result.Count > 0)
-        {
-            return (string)result[0]["PasswordHash"];
-        }
-        else
-        {
-            return null;
-        }
-    }
-
-    /*
-     *  Deletes a user and everything that is kept about them, or nothing at all if that fails halfway
-     */
-    public Task DeleteAsync(int userId, string connectionString)
-    {
-        var query = @"DELETE FROM GameResults WHERE UserId = @UserId;
-                    DELETE FROM Leaderboards WHERE UserId = @UserId;
-                    DELETE FROM Users WHERE UserId = @UserId;";
-        return DatabaseUtilities.ExecuteNonQueryAsync(query, new() { { "@UserId", userId } }, connectionString);
-    }
+    /// <summary>Deletes a user and everything that is kept about them, or nothing at all if that fails halfway</summary>
+    public Task DeleteAsync(int userId) => database.ExecuteAsync(@"
+        DELETE FROM GameResults WHERE UserId = @UserId;
+        DELETE FROM Leaderboards WHERE UserId = @UserId;
+        DELETE FROM Users WHERE UserId = @UserId;", new() { { "@UserId", userId } });
 }

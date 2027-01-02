@@ -6,7 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace BackendAPI.Services;
 
 // Saves finished games for logged-in players: wins to the leaderboard, and every result to the player's own record
-public class ResultRecorder(LeaderboardAccessor leaderboard, ResultAccessor results, IMemoryCache cache, IConfiguration configuration, ILogger<ResultRecorder> logger)
+public class ResultRecorder(LeaderboardAccessor leaderboard, ResultAccessor results, IMemoryCache cache, ILogger<ResultRecorder> logger)
 {
     public static int? UserIdOf(ClaimsPrincipal user) =>
         int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ? userId : null;
@@ -18,16 +18,15 @@ public class ResultRecorder(LeaderboardAccessor leaderboard, ResultAccessor resu
             return; // Guests aren't on the leaderboard
         }
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection")!;
         try
         {
             // The game is over either way, so a problem here must not fail the request
             if (won)
             {
-                await leaderboard.RecordWinAsync(userId, gameName, connectionString);
+                await leaderboard.RecordWinAsync(userId, gameName);
                 cache.Remove(LeaderboardController.CacheKey);
             }
-            await results.AddAsync(userId, new ResultRow(gameName, won, moves, daily, DateOnly.FromDateTime(DateTime.Now)), connectionString);
+            await results.AddAsync(userId, new ResultRow(gameName, won, moves, daily, DateOnly.FromDateTime(DateTime.Now)));
         }
         catch (Exception ex)
         {

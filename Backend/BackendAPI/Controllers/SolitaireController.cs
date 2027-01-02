@@ -10,7 +10,7 @@ namespace BackendAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class SolitaireController(GameManager<SolitaireGame> games, ResultRecorder results, ResultAccessor scores, IConfiguration configuration,
+public class SolitaireController(GameManager<SolitaireGame> games, ResultRecorder results, ResultAccessor scores,
     ILogger<SolitaireController> logger) : ControllerBase
 {
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
@@ -37,7 +37,7 @@ public class SolitaireController(GameManager<SolitaireGame> games, ResultRecorde
     {
         try
         {
-            return Ok(await scores.GetDailyScoresAsync(Today, configuration.GetConnectionString("DefaultConnection")!));
+            return Ok(await scores.GetDailyScoresAsync(Today));
         }
         catch (Exception ex)
         {

@@ -27,6 +27,9 @@ Desktop.ini
 *.log
 *.mdf
 *.ldf
+*.db
+*.db-shm
+*.db-wal
 .playwright-mcp/
 
 # Playwright

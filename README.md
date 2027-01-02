@@ -88,34 +88,16 @@ The computer fills empty seats, and every machine has a rules card.
 
 ## Run it yourself
 
-You need the [.NET 11 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org) 22.22+ or 24.15+, `sqlcmd`, and SQL Server LocalDB, which only runs on Windows. On macOS or Linux, use another SQL Server and change the address below.
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org) 22.22+ or 24.15+. It runs on Windows, macOS and Linux, including a 64-bit Raspberry Pi.
 
 ### First time only
 
-Run these from the main folder of the project.
+Install the frontend packages:
 
-1. Create the database:
-
-   ```
-   sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "CREATE DATABASE Arcade"
-   sqlcmd -S "(localdb)\MSSQLLocalDB" -E -d Arcade -i Database/schema.sql
-   sqlcmd -S "(localdb)\MSSQLLocalDB" -E -d Arcade -i Database/updates.sql
-   ```
-
-   Run the last line again whenever `Database/updates.sql` changes. If your database has another name, use that instead of `Arcade`.
-
-2. Tell the server where the database is. This is stored outside the project, so it can't be committed by accident:
-
-   ```
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=Arcade;Integrated Security=True" --project Backend/BackendAPI/BackendAPI.csproj
-   ```
-
-3. Install the frontend packages:
-
-   ```
-   cd Frontend
-   npm ci
-   ```
+```
+cd Frontend
+npm ci
+```
 
 ### Every time
 
@@ -131,6 +113,12 @@ npm start
 ```
 
 Then open http://localhost:3000.
+
+### Where the data is
+
+The server makes its database the first time it starts, and logs where: `%LOCALAPPDATA%\ProcrastinationPastimes\arcade.db` on Windows, `~/.local/share/ProcrastinationPastimes/arcade.db` on Linux. Set the environment variable `DatabaseFile` to keep it somewhere else. To back it up, stop the server and copy that folder.
+
+Did you use this project when it still needed SQL Server? Stop the server and run `dotnet run Database/move-from-sql-server.cs` once in the main folder to bring your accounts and wins along. It only reads the old database.
 
 ### Before you put it online
 
@@ -148,7 +136,7 @@ Only do this on a network you trust: the connection isn't encrypted, so don't us
 |---|---|---|
 | Game rules | C#, no other dependencies | `Backend/Engines` |
 | Server | ASP.NET Core on .NET 11 | `Backend/BackendAPI`, `Backend/Managers` |
-| Database | SQL Server, plain parameterized SQL | `Backend/Accessors`, `Database` |
+| Database | SQLite, plain parameterized SQL | `Backend/Accessors`, `Database` |
 | Pages | React 19 and Vite | `Frontend/src` |
 | 3D room | three.js | `Frontend/src/arcade` |
 
@@ -162,7 +150,7 @@ The sounds and music are made by code, so there are no audio files.
 | Pages | `npm test -- --run` | `Frontend` |
 | The whole app in Chrome | `npm run e2e` | `Frontend` |
 
-The browser tests need the database, and nothing else running on port 3000. A robot plays all 18 games, friends play together in separate windows, and every move of every game gets nonsense thrown at it. They also crash the server to see if the games survive, and look for accessibility problems on every page.
+The browser tests use a database of their own, and need ports 3000 and 5013 to be free. A robot plays all 18 games, friends play together in separate windows, and every move of every game gets nonsense thrown at it. They also crash the server to see if the games survive, and look for accessibility problems on every page.
 
 GitHub runs all of this on every push and every week. It also looks for:
 

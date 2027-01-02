@@ -15,14 +15,12 @@ public class LeaderboardController : ControllerBase
     private readonly IMemoryCache _cache;
     private readonly LeaderboardAccessor _leaderboardAccessor;
     private readonly ILogger<LeaderboardController> _logger;
-    private readonly string _connectionString;
 
-    public LeaderboardController(LeaderboardAccessor leaderboardAccessor, IMemoryCache cache, IConfiguration configuration, ILogger<LeaderboardController> logger)
+    public LeaderboardController(LeaderboardAccessor leaderboardAccessor, IMemoryCache cache, ILogger<LeaderboardController> logger)
     {
         _leaderboardAccessor = leaderboardAccessor;
         _cache = cache;
         _logger = logger;
-        _connectionString = configuration.GetConnectionString("DefaultConnection")!; // checked at startup
     }
 
     [HttpGet]
@@ -34,7 +32,7 @@ public class LeaderboardController : ControllerBase
             var leaderboardData = await _cache.GetOrCreateAsync(CacheKey, entry =>
             {
                 entry.AbsoluteExpirationRelativeToNow = CacheTime;
-                return _leaderboardAccessor.GrabLeaderboardDataAsync(_connectionString);
+                return _leaderboardAccessor.GrabLeaderboardDataAsync();
             });
 
             return Ok(leaderboardData);

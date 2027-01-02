@@ -12,13 +12,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers();
 
-// The connection string holds credentials, so it must come from user secrets or an environment variable (see README).
-if (string.IsNullOrEmpty(builder.Configuration.GetConnectionString("DefaultConnection")))
-{
-    throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured. See README for setup.");
-}
-
-// Everything that uses the database.
+// The database, which is one file. DatabaseFile, such as an environment variable, can put it somewhere else.
+builder.Services.AddSingleton(_ => new Database(builder.Configuration["DatabaseFile"] is { Length: > 0 } file ? file : Database.DefaultFile));
 builder.Services.AddScoped<UserAccessor>();
 builder.Services.AddScoped<LeaderboardAccessor>();
 builder.Services.AddScoped<ResultRecorder>();
@@ -108,6 +103,10 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+var database = app.Services.GetRequiredService<Database>();
+await database.CreateAsync();
+app.Logger.LogInformation("The database is {File}", database.File);
+
 app.UseForwardedHeaders();
 
 // Apply the CORS policy.
@@ -124,4 +123,4 @@ app.UseAuthorization();    // Enable authorization for protected endpoints.
 app.UseRateLimiter();
 app.MapControllers();      // Map API controllers to endpoints.
 
-app.Run(); // Run the application.
+await app.RunAsync(); // Run the application.
