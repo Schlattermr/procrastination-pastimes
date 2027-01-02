@@ -6,6 +6,15 @@ import RoomGame, { RoomResult } from '../shared/RoomGame';
 const NAME = 'jury';
 const TITLE = 'The Jury';
 
+// What kind of speech it takes
+const KINDS = {
+  Argument: ['Argument', 'Defend your side, whatever you really think.'],
+  Pitch: ['Sales pitch', 'Sell it! The jury wants to buy only one.'],
+  Excuse: ['Excuse', 'Explain yourself, and make the jury believe it.'],
+  Farewell: ['Farewell speech', 'Say a moving goodbye to it.'],
+  Interview: ['Job interview', 'You are the candidate. Get yourself hired!'],
+};
+
 const Side = ({ room, side, number }) => {
   const { players, you } = room;
   const { speaker, stage } = room.game;
@@ -22,13 +31,14 @@ const Side = ({ room, side, number }) => {
 };
 
 const statusOf = ({ game, players, you }) => {
-  const { stage, speaker, sides, voted } = game;
+  const { stage, speaker, sides, voted, objection } = game;
   const isLawyer = sides.some(({ seat }) => seat === you);
   if (stage === 'Result') return 'The jury has spoken.';
   if (stage === 'Vote') {
     const busy = players.filter((_, seat) => !voted[seat] && sides.every((side) => side.seat !== seat)).map(({ name }) => name);
     return isLawyer || voted[you] ? `Waiting for the jury: ${new Intl.ListFormat('en').format(busy)}` : 'Who made the better case?';
   }
+  if (stage.endsWith('Plea') && objection) return `${objection.seat === you ? 'You object' : `${players[objection.seat].name} objects`}!`;
   if (stage.endsWith('Plea')) return speaker === you ? 'Talk! Slip your secret word in without being obvious.' : `${players[speaker].name} has the floor. Listen closely!`;
   return speaker === you ? "You're up. Press the button, then argue out loud." : `${players[speaker].name} is getting ready.`;
 };
@@ -64,7 +74,8 @@ const Ballot = ({ room, act }) => {
 
 const CourtTable = ({ room, act, leave, error }) => {
   const { game, players, you, over, winners } = room;
-  const { stage, number, count, secondsLeft, speaker, sides, scores, voted } = game;
+  const { stage, number, count, secondsLeft, speaker, sides, scores, voted, twist, objection } = game;
+  const [kind, hint] = KINDS[game.kind];
   const isJuror = sides.every(({ seat }) => seat !== you);
   const isPlea = stage.endsWith('Plea');
 
@@ -72,11 +83,16 @@ const CourtTable = ({ room, act, leave, error }) => {
     if (stage === 'Result') play('last');
     else if (number > 1 || stage !== 'Ready') play('press');
   }, [stage, number]);
+  const hasObjection = Boolean(objection);
+  useEffect(() => {
+    if (hasObjection) play('bad');
+  }, [hasObjection]);
 
   const controls = over ? null
     : stage === 'Result' ? <div className="buttons"><button className="button gold" onClick={() => act('next', { afterRound: number })}>{number === count ? 'Finish' : 'Next case'}</button></div>
       : speaker === you ? <div className="buttons"><button className="button gold" onClick={() => act('go', { stage })}>{isPlea ? 'I rest my case' : 'Start my plea'}</button></div>
-        : stage === 'Vote' && isJuror && !voted[you] ? <Ballot key={number} room={room} act={act} /> : null;
+        : stage === 'Vote' && isJuror && !voted[you] ? <Ballot key={number} room={room} act={act} />
+          : isPlea && isJuror && !objection ? <div className="buttons"><button className="button" onClick={() => act('object')}>Objection!</button></div> : null;
 
   const names = winners.map((seat) => (seat === you ? 'You' : players[seat].name));
   return (
@@ -89,8 +105,10 @@ const CourtTable = ({ room, act, leave, error }) => {
       {over && <RoomResult room={room} title={`${new Intl.ListFormat('en').format(names)} won the most arguments!`} act={act} />}
       {!over && (
         <>
+          <p className="court-kind"><strong>{kind}.</strong> {hint}</p>
           <h2 className="court-question">{game.question}</h2>
-          <p className="status" role="status">{statusOf(room)}</p>
+          {twist && <p className="court-twist"><strong>Twist:</strong> {twist}</p>}
+          <p className="status" role="status">{statusOf(room)}{objection && <strong className="court-objection">“{objection.text}”</strong>}</p>
           <ol className="court">{sides.map((side, i) => <Side key={side.seat} room={room} side={side} number={i} />)}</ol>
         </>
       )}

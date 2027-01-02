@@ -320,6 +320,16 @@ label small { font-size: 0.9375rem; font-weight: 500; color: var(--text-soft); }
 /* The party games */
 .hurry { color: #ffb3a6; }
 .court-question { margin: 10px 0; text-wrap: balance; }
+.court-kind, .court-twist, .shift-event { margin: 10px 0 0; text-align: center; text-wrap: balance; }
+.court-kind strong, .shift-event strong { color: var(--bulb); }
+.court-twist { width: fit-content; margin-inline: auto; padding: 8px 14px; border-radius: 8px; background: var(--bulb); color: var(--ink); }
+.court-objection { display: block; margin-top: 4px; font-size: 1.375rem; color: var(--bulb); }
+.alarm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.alarm-buttons .button { min-height: 72px; font-size: 1.375rem; touch-action: manipulation; }
+.button.alarm-red { --top: #c4202a; --side: #6d0d14; color: #fff; }
+.button.alarm-blue { --top: #1b57b5; --side: #0d2f66; color: #fff; }
+.button.alarm-green { --top: #177a43; --side: #0a4023; color: #fff; }
+.button.alarm-yellow { --top: #f2b705; --side: #8a6600; color: #241700; }
 .court { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; list-style: none; margin: 18px 0; padding: 0; }
 .court-side { padding: 14px 16px; border-radius: 10px; background: var(--paper); color: var(--ink); overflow-wrap: anywhere; }
 .court-side p { margin: 0; }
@@ -345,6 +355,15 @@ label small { font-size: 0.9375rem; font-weight: 500; color: var(--text-soft); }
 .manual h2 { margin: 12px 0 6px; font-size: 1.125rem; }
 .manual ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 24px; list-style: none; margin: 0; padding: 0; }
 .manual li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid rgb(255 255 255 / 20%); }
+@media (max-width: 480px) { /* So the manual isn't under the buttons */
+  .hud.shift-hud { gap: 2px 8px; font-size: .65rem; }
+  .breakdown { min-height: 78px; margin-top: 8px; padding: 8px 12px 14px; }
+  .shift-hud ~ .status, .shift-hud ~ .shift-event { margin-block: 6px 0; }
+  .repairs { gap: 8px; }
+  .repairs p { margin-bottom: 2px; }
+  .manual h2 { margin: 6px 0 0; font-size: 1rem; }
+  .manual li { padding-block: 4px; }
+}
 .manual strong { color: var(--bulb); }
 .repairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px 24px; list-style: none; margin: 0; padding: 0; }
 .repairs p { margin: 0 0 6px; font-weight: 700; }

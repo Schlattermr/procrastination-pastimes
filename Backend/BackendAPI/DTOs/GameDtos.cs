@@ -47,6 +47,8 @@ public record CourtVoteDto(int Side, bool FirstSaidIt, bool SecondSaidIt);
 
 public record RepairDto(int Machine, int Fix);
 
+public record AlarmDto(int Button);
+
 public record NextRoundDto(int AfterRound);
 
 public record FortyTwoBidDto(int Amount);

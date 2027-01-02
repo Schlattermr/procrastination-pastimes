@@ -137,6 +137,13 @@ test('three friends argue in The Jury, and the secret words stay secret', async 
     }
     for (const speaker of [first, second]) {
       await speaker.getByRole('button', { name: 'Start my plea' }).click();
+      if (number === 2 && speaker === first) {
+        await expect(juror.getByText('Twist:')).toBeVisible();
+        await juror.getByRole('button', { name: 'Objection!' }).click();
+        await expect(speaker.getByText(/ objects!/)).toBeVisible();
+        await expect(juror.getByRole('button', { name: 'Objection!' })).toHaveCount(0);
+        await fits(everyone);
+      }
       await speaker.getByRole('button', { name: 'I rest my case' }).click();
     }
     // Ben gets every vote he can, and the others only from him
@@ -164,34 +171,45 @@ test('three friends finish a shift of Control Room, and then lose the power', as
   await accept(everyone[2], invite, 'Cas');
   await expect(ana.getByRole('heading', { name: 'Players (3 of 8)' })).toBeVisible();
   await ana.getByRole('button', { name: 'Start game' }).click();
-  await everyone[1].getByRole('button', { name: 'Start shift 1' }).click();
-  for (const page of everyone) await expect(page.locator('.repairs li')).toHaveCount(3);
 
-  // What the friends tell each other
-  const manual = {};
-  const owners = {};
-  for (const page of everyone) {
-    for (const line of await page.locator('.manual li').all()) {
-      manual[(await line.locator('span').textContent()).replace("If it's ", '')] = (await line.locator('strong').textContent()).replace(' it', '');
-    }
-    for (const name of await page.locator('.repairs p').allTextContents()) owners[name] = page;
-  }
-  expect(Object.keys(owners)).toHaveLength(9);
-  await expect(ana.locator('.breakdown.broken')).toBeVisible();
-  await fits(everyone);
-
-  const finished = ana.getByRole('heading', { name: 'Shift 1 is done!' });
-  await expect(async () => {
+  const garbled = (text) => text[0] + text.slice(1).replace(/[aeiou]/g, '_'); // In a shift with bad reception
+  const playShift = async (number, finished) => {
+    await everyone[number % 3].getByRole('button', { name: `Start shift ${number}` }).click();
+    for (const page of everyone) await expect(page.locator('.repairs li')).toHaveCount(3);
+    // What the friends tell each other
+    const manual = {};
+    const owners = {};
     for (const page of everyone) {
-      const [machine, symptom] = await page.locator('.breakdown.broken strong').allTextContents();
-      if (!machine) continue;
-      await owners[machine].getByRole('button', { name: `${manual[symptom]} the ${machine}` }).click({ timeout: 2000 }).catch(() => {});
-      await expect(page.locator('.breakdown.broken', { hasText: machine })).toHaveCount(0);
+      for (const line of await page.locator('.manual li').all()) {
+        const symptom = (await line.locator('span').textContent()).replace("If it's ", '');
+        manual[symptom] = manual[garbled(symptom)] = (await line.locator('strong').textContent()).replace(' it', '');
+      }
+      for (const name of await page.locator('.repairs p').allTextContents()) owners[name] = owners[garbled(name)] = { page, name };
     }
-    await expect(finished).toBeVisible({ timeout: 100 });
-  }).toPass({ timeout: 50_000, intervals: [100] });
+    expect(new Set(Object.values(owners)).size).toBe(9);
+    await expect(ana.locator('.breakdown.broken')).toBeVisible();
+    await fits(everyone);
+    await expect(async () => {
+      for (const page of everyone) {
+        const [machine, symptom] = await page.locator('.breakdown.broken:not(.alarm) strong').allTextContents();
+        if (!owners[machine]) continue;
+        const { page: owner, name } = owners[machine];
+        await owner.getByRole('button', { name: `${manual[symptom]} the ${name}` }).click({ timeout: 2000 }).catch(() => {});
+        await expect(page.locator('.breakdown.broken', { hasText: machine })).toHaveCount(0);
+      }
+      await expect(finished).toBeVisible({ timeout: 100 });
+    }).toPass({ timeout: 50_000, intervals: [100] });
+  };
 
-  await ana.getByRole('button', { name: 'Start shift 2' }).click();
+  await playShift(1, ana.getByRole('heading', { name: 'Shift 1 is done!' }));
+  await expect(ana.locator('.shift-event')).toBeVisible();
+  await playShift(2, ana.locator('.alarm'));
+  await fits(everyone);
+  await expect(async () => expect(await Promise.all(everyone.map((page) => page.getByText('Only you know that!').count())).then((all) => all.filter(Boolean))).toHaveLength(1)).toPass({ timeout: 5000 });
+  const [button] = (await Promise.all(everyone.map((page) => page.locator('.alarm p').first().textContent()))).map((text) => text.match(/the (\w+) button\. Only/)?.[1]).filter(Boolean);
+  for (const page of everyone) await page.getByRole('group', { name: 'Alarm' }).getByRole('button', { name: button }).click();
+  for (const page of everyone) await expect(page.locator('.alarm')).toHaveCount(0);
+
   const lost = (page) => page.getByRole('alert').filter({ hasText: 'Lights out!' });
   while (!await lost(ana).isVisible()) await ana.locator('.repairs .button').first().click({ timeout: 1000 }).catch(() => {});
   for (const page of everyone) await expect(lost(page)).toBeVisible();

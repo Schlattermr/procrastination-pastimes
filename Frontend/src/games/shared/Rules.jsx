@@ -27,8 +27,18 @@ const RULES = {
       <ul>
         <li>Two players each get a side to defend, whether they agree with it or not, and a secret word that only they can see.</li>
         <li>Both have 30 seconds to argue out loud, one after the other. They should slip in their secret word without anyone noticing.</li>
+        <li>During each plea one juror can object. The speaker then has to answer a strange question, and gets 10 seconds more for it.</li>
         <li>Everyone else is the jury. After both pleas the secret words are shown, and each juror votes for the better plea and ticks the words they heard.</li>
       </ul>
+      <h3>Kinds of cases</h3>
+      <ul>
+        <li><strong>Argument:</strong> defend your side of a silly question.</li>
+        <li><strong>Sales pitch:</strong> sell something nobody needs.</li>
+        <li><strong>Excuse:</strong> explain something that looks very bad.</li>
+        <li><strong>Farewell speech:</strong> say goodbye to a thing you lost.</li>
+        <li><strong>Job interview:</strong> get hired as somebody who shouldn&apos;t be.</li>
+      </ul>
+      <p>Every second case also has a twist that tells both speakers how to talk, such as like a robot. If somebody ignores it, the jury can punish that.</p>
       <h3>Points</h3>
       <ul>
         <li>Every vote is worth 1 point.</li>
@@ -46,17 +56,22 @@ const RULES = {
       <h3>Repairing a machine</h3>
       <ul>
         <li>When a machine breaks, one player sees which machine it is and what&apos;s wrong with it. Shout it out!</li>
-        <li>Somebody has the page of the manual that says what helps against that: a kick, pulling the plug, oil or a hug.</li>
+        <li>Somebody has the page of the manual that says what helps against that, such as a kick, oil or a hug.</li>
         <li>Somebody has the buttons of that machine, and presses the right one. With 3 or more players, that usually takes three of you.</li>
       </ul>
+      <h3>Special shifts</h3>
+      <p>Shifts 2 to 4 each have something special, which you&apos;re told before they start. Your machines or pages might go to somebody else halfway, letters might be missing, or everybody has to whisper. Nobody checks how you talk but you.</p>
+      <h3>The alarm</h3>
+      <p>Once in each of those shifts an alarm goes off. Everyone has to press the same button within 15 seconds, but only one of you can see which. Repairs wait until it&apos;s over.</p>
       <h3>Power</h3>
       <ul>
         <li>A wrong button costs 5% power.</li>
         <li>A machine that isn&apos;t repaired in time costs more: 22% with 2 players, and down to 11% with 8.</li>
-        <li>Every repair gives back 2%, and every finished shift 30%.</li>
+        <li>A wrong alarm button costs 5%, and an alarm that isn&apos;t turned off in time 12%.</li>
+        <li>Every repair gives back 2%, turning off an alarm 5%, and every finished shift 30%.</li>
       </ul>
       <h3>Shifts</h3>
-      <p>After every shift you get other machines, the manual changes, and there&apos;s less time: 40 seconds for a repair in the first shift, and 24 in the last.</p>
+      <p>Every shift has other machines, buttons and pages, and there&apos;s less time: 40 seconds for a repair in the first shift, and 24 in the last.</p>
       <h3>Players</h3>
       <p>You need 2 to 8 people in the same room, each with their own phone or computer. The computer can&apos;t play along, and nothing counts for the leaderboard.</p>
     </>

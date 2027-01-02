@@ -100,6 +100,58 @@ public class PartyTests
         Assert.Equal(saved, Snapshot.Save(copy));
     }
 
+    [Fact]
+    public void EveryKindOfCaseComesUpAndNeverTwiceInARow()
+    {
+        Assert.Distinct(JuryIdeas.Cases.Select(item => (item.First, item.Second)));
+        Assert.Distinct(JuryIdeas.Words);
+        Assert.Distinct(JuryIdeas.Twists);
+        Assert.Distinct(JuryIdeas.Objections);
+        Assert.All(Enumerable.Range(3, 6), players =>
+        {
+            var game = JuryGame.Create(players, 0);
+            var kinds = new List<CaseKind>();
+            var words = new List<string>();
+            var twists = 0;
+            while (!game.IsOver)
+            {
+                kinds.Add(game.Case.Kind);
+                words.AddRange([game.WordOf(0), game.WordOf(1)]);
+                Assert.False(game.Case.Mentions(game.WordOf(0)) || game.Case.Mentions(game.WordOf(1)));
+                if (game.Twist != null) twists++;
+                Plead(game);
+                game.PassTime(TimeSpan.FromMinutes(1));
+                game.Tick(Nobody);
+                game.NextCase();
+            }
+            Assert.Equal(5, kinds.Distinct().Count());
+            Assert.All(kinds.Zip(kinds.Skip(1)), pair => Assert.NotEqual(pair.First, pair.Second));
+            Assert.Distinct(words);
+            Assert.Equal(game.CaseCount / 2, twists);
+        });
+    }
+
+    [Fact]
+    public void OneJurorCanObjectToEachPlea()
+    {
+        var game = JuryGame.Create(4, 0);
+        Assert.False(game.Object(2)); // Nobody is speaking yet
+        game.Go(0, CourtStage.Ready);
+        Assert.False(game.Object(1)); // The other speaker
+        Assert.Null(game.Objection);
+        Assert.True(game.Object(2));
+        Assert.False(game.Object(3));
+        Assert.Equal(2, game.Objector);
+        Assert.InRange(game.TimeLeft!.Value.TotalSeconds, 38, 40);
+        var first = Copy(game).Objection;
+        Assert.Equal(game.Objection, first);
+        game.Go(0, CourtStage.FirstPlea);
+        Assert.Null(game.Objection);
+        game.Go(1, CourtStage.Swap);
+        Assert.True(game.Object(2));
+        Assert.NotEqual(first, game.Objection);
+    }
+
     // --- Control Room ---
 
     private static void Skip(ControlRoomGame game, double seconds, Func<int, bool>? isAutomatic = null)
@@ -124,6 +176,124 @@ public class PartyTests
         return game.Repair(OwnerOf(game, breakdown.Machine), breakdown.Machine, game.CureFor(breakdown.Symptom));
     }
 
+    private static void TurnOffAlarm(ControlRoomGame game)
+    {
+        for (var seat = 0; seat < game.Players && game.Alarm is { } alarm; seat++) Assert.True(game.PressAlarm(seat, alarm.Button));
+    }
+
+    /// <summary>Repairs until something happens, which is different in every game</summary>
+    private static ControlRoomGame PlayUntil(int players, Func<ControlRoomGame, bool> happens, bool withAlarms = true)
+    {
+        for (var attempt = 0; attempt < 200; attempt++)
+        {
+            var game = ControlRoomGame.Create(players, 0);
+            while (!game.IsOver && !happens(game))
+            {
+                if (game.IsBreak) game.StartShift();
+                if (withAlarms) TurnOffAlarm(game);
+                Skip(game, 3);
+                for (var seat = 0; seat < players && !game.IsBreak && !game.IsOver && !happens(game); seat++)
+                {
+                    if (game.BreakdownOf(seat) != null) Solve(game, seat);
+                }
+            }
+            if (!game.IsOver) return game;
+        }
+        throw new InvalidOperationException("It never happened.");
+    }
+
+    [Fact]
+    public void EveryoneHasToTurnOffTheAlarm()
+    {
+        var game = PlayUntil(3, game => game.Alarm != null);
+        Assert.Equal(2, game.Shift);
+        game = Copy(game);
+        game.Tick(Nobody);
+        var alarm = game.Alarm!;
+        Assert.InRange(game.TimeLeft(alarm).TotalSeconds, 13, 15);
+        Assert.False(game.PressAlarm(0, 4));
+
+        var before = game.Power;
+        Assert.True(game.PressAlarm(0, (alarm.Button + 1) % 4));
+        Assert.InRange(before - game.Power, 5, 10);
+        Assert.Equal(RepairNews.AlarmWrong, game.Last!.News);
+        Assert.True(game.PressAlarm(0, alarm.Button));
+        Assert.True(game.PressAlarm(1, alarm.Button));
+        Assert.NotNull(game.Alarm);
+        game.Tick(seat => seat == 2); // Whoever leaves isn't missed
+        Assert.Null(game.Alarm);
+        Assert.Equal(RepairNews.AlarmOff, game.Last.News);
+        Assert.False(game.PressAlarm(0, alarm.Button));
+    }
+
+    [Fact]
+    public void RepairsWaitForTheAlarmWhichCostsPowerIfItIsMissed()
+    {
+        var game = PlayUntil(3, game => game.Alarm != null);
+        var waiting = Enumerable.Range(0, 3).Select(game.BreakdownOf).FirstOrDefault(breakdown => breakdown != null);
+        var left = waiting == null ? default : game.TimeLeft(waiting);
+        var power = game.Power;
+        Skip(game, 16);
+        Assert.Null(game.Alarm);
+        Assert.Equal(power - 12, game.Power);
+        Assert.Equal(RepairNews.AlarmMissed, game.Last!.News);
+        if (waiting != null) Assert.InRange(game.TimeLeft(waiting).TotalSeconds, left.TotalSeconds - 1, left.TotalSeconds + 1);
+    }
+
+    [Theory]
+    [InlineData(ShiftEvent.MovingDay)]
+    [InlineData(ShiftEvent.GustOfWind)]
+    public void HalfwayThroughSomeShiftsEverythingMoves(ShiftEvent shiftEvent)
+    {
+        var game = PlayUntil(3, game => game.Event == shiftEvent && !game.IsBreak);
+        IReadOnlyList<int>[] Owned() => [.. Enumerable.Range(0, 3).Select(seat => shiftEvent == ShiftEvent.MovingDay ? game.MachinesOf(seat) : game.SymptomsOf(seat))];
+        var before = Owned();
+        while (game.Last?.News != RepairNews.Moved)
+        {
+            TurnOffAlarm(game);
+            Skip(game, 3);
+            for (var seat = 0; seat < 3 && game.Last?.News != RepairNews.Moved; seat++) if (game.BreakdownOf(seat) != null) Solve(game, seat);
+        }
+        Assert.Equal(game.Goal / 2, game.Done);
+        var after = Owned();
+        for (var seat = 0; seat < 3; seat++) Assert.Equal(before[seat], after[(seat + 1) % 3]);
+        if (shiftEvent != ShiftEvent.MovingDay) return;
+        var power = game.Power;
+        Assert.True(game.Repair(0, before[0][0], 0)); // Their finger was already on the way
+        Assert.Equal(power, game.Power);
+    }
+
+    [Fact]
+    public void EveryShiftIsDifferent()
+    {
+        var seen = new HashSet<ShiftEvent>();
+        for (var i = 0; i < 60; i++)
+        {
+            var events = new List<ShiftEvent>();
+            PlayUntil(2, game =>
+            {
+                if (events.Count < game.Shift) events.Add(game.Event);
+                return events.Count == ControlRoomGame.Shifts;
+            });
+            Assert.Equal(ShiftEvent.None, events[0]);
+            Assert.Distinct(events);
+            Assert.Single(events, item => item >= ShiftEvent.Whispers);
+            seen.UnionWith(events);
+        }
+        Assert.Equal(Enum.GetValues<ShiftEvent>().Length, seen.Count);
+    }
+
+    [Fact]
+    public void BadReceptionLeavesEnoughToGuess()
+    {
+        Assert.Equal("J_k_b_x", ControlRoomGame.Garble("Jukebox"));
+        Assert.Distinct(ControlRoomGame.AllMachines.Select(ControlRoomGame.Garble));
+        Assert.Distinct(ControlRoomGame.AllSymptoms.Select(ControlRoomGame.Garble));
+        Assert.Distinct(ControlRoomGame.AllFixes);
+        Assert.All(ControlRoomGame.AllFixes, fix => Assert.InRange(fix.Length, 1, 6));
+        Assert.True(ControlRoomGame.AllMachines.Count >= ControlRoomGame.MaxSeats * ControlRoomGame.MachinesEach);
+    }
+
     [Theory]
     [InlineData(2)]
     [InlineData(3)]
@@ -137,6 +307,7 @@ public class PartyTests
             if (step % 9 == 0) { game = Copy(game); game.Tick(Nobody); }
             if (game.IsBreak) Assert.True(game.StartShift());
             Skip(game, 3);
+            TurnOffAlarm(game);
             for (var seat = 0; seat < players && !game.IsBreak && !game.IsOver; seat++)
             {
                 if (game.BreakdownOf(seat) != null) Assert.True(Solve(game, seat));
